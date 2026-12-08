@@ -39,6 +39,7 @@ The Sunless Horizon 1.5 Update (+associated post-jam additions!)
 - expand boolean show_text_during_instructions into enum instruction_text_mode
 - various ruby fixes
 - template: add search bar to history
+- add "current page" option to export dialogue
 
 DIISIS 0.9 2026-08-19
 post TDOHN update (Or: The hot reload fixes update, apparently)

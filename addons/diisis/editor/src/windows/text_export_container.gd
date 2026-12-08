@@ -94,6 +94,8 @@ func get_selected_page_range() -> Array:
 			return Pages.get_cascading_trail(%CascadeStartSpinbox.value)
 		3: # selection
 			return get_selected_page_button_indices()
+		4: # current page
+			return [Pages.editor.get_current_page_number()]
 	return []
 
 
