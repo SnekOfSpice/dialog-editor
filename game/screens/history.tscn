@@ -69,6 +69,7 @@ focus_mode = 0
 text = ">"
 
 [node name="EntryLabel" type="Label" parent="PanelContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=1798995406]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 text = "Entries: 0 - 99"
