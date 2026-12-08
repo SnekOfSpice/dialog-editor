@@ -79,8 +79,28 @@ var _auto_continue_duration:= auto_continue_delay
 @export_subgroup("Show Text During", "show_text_during")
 ## If [code]true[/code], shows [param text_container] when choices are being displayed.
 @export var show_text_during_choices := true
+var _text_container_smart_visibility := true:
+	set(value):
+		if value != _text_container_smart_visibility:
+			_text_container_smart_visibility = value
+		if text_container:
+			text_container.visible = _can_text_container_be_visible()
+enum InstructionTextMode {
+	## [param text_container] will always be visible while instructions are being executed.
+	SHOW,
+	## [param text_container] will always be hidden while instructions are being executed.
+	HIDE,
+	## Shows [param text_container] when called functions return [code]false[/code].
+	## Hides [param text_container] when called functions return [code]true[/code].
+	## i.e. if the Parser is waiting on some execution, the [param text_container] will be hidden.
+	## otherwise, it'll be shown.
+	SMART,
+}
+## Determines if [param text_container] is displayed while instructions are
+## being excecuted.
+@export var instruction_text_mode := InstructionTextMode.SMART
 ## If [code]true[/code], shows [param text_container] when instructions are being executed.
-@export var show_text_during_instructions := false
+#@export var show_text_during_instructions := false
 ## As opposed to [member show_text_during_choices] or [member show_text_during_instructions], this property [i]guarantees[/i] that the [member text_container] will be visible when text is being read.
 @export var show_text_during_text := true
 ## If disabled, [method advance] can only be called if the line reader is at the end of the current chunk
@@ -186,11 +206,11 @@ var name_container: Control:
 ## for global bbcode wrappers.
 @export var put_prefixes_after_prepends := true
 ## List of functions that get called with [method callv_custom] with the text of the [member body_label] as argument whenever that text gets set. (So referencing autoloads is also valid)
-## Each call will replace the text as it gets passed along the array.
-## This can be used to mangle the text in arbitrary ways before adding it to [member body_label], such as adding or replacing contents with your own custom text.
-## [br][b]For example:[/b] [code]h3h3[/code] in [member body_label_function_funnel] will call [code]h3h3(text)[/code]. Giving [LineReader] the function with the name [code]h3h3[/code] will transform the text in interesting ways!
+## Each call will replace the text as it gets passed along the array.[br][br][b]Any function named here should return [String].[/b]
+## [br][br]This can be used to mangle the text in arbitrary ways before adding it to [member body_label], such as adding or replacing contents with your own custom text.
+## [br][br][b]For example:[/b] [code]h3h3[/code] in [member body_label_function_funnel] will call [code]h3h3(text)[/code]. Giving [LineReader] the function with the name [code]h3h3[/code] will transform the text in interesting ways!
 ## [codeblock]
-## func h3h3(text:String):
+## func h3h3(text: String) -> String:
 ##     text = text.to_upper()
 ##     text = text.replace("E", "3")
 ##     text = text.replace("I", "1")
@@ -520,6 +540,7 @@ func _serialize() -> Dictionary:
 	result["handled_comments"] = _handled_comments
 	result["instruction_handler"] = _serialize_instruction_handler_data() 
 	result["is_last_actor_name_different"] = _is_last_actor_name_different
+	result["_text_container_smart_visibility"] = _text_container_smart_visibility
 	result["_last_raw_name"] = _last_raw_name
 	result["_last_skill"] = _last_skill
 	result["_last_skill_success"] = _last_skill_success
@@ -580,6 +601,7 @@ func _deserialize(data: Dictionary):
 	_handled_comments = data.get("handled_comments", [])
 	_deserialize_instruction_handler_data(data.get("instruction_handler", {}))
 	_is_last_actor_name_different = data.get("is_last_actor_name_different", true)
+	_text_container_smart_visibility = data.get("_text_container_smart_visibility", _text_container_smart_visibility)
 	_last_raw_name = data.get("_last_raw_name", "")
 	_last_skill = data.get("_last_skill", _last_skill)
 	_last_skill_success = data.get("_last_skill_success", _last_skill_success)
@@ -831,6 +853,7 @@ func _advance():
 	_last_visible_ratio = 0
 	_text_delay = 0
 	_yield_instruction_to_advance = false
+	_reverse_next_instruction = false
 	if auto_continue:
 		_auto_continue_duration = auto_continue_delay
 	if _showing_text:
@@ -975,8 +998,6 @@ func _read_line(new_line: Dictionary):
 				content = full_body_replacement
 	var content_name = _line_data.get("content").get("name")
 	
-	#for key in _UI_PROPERTIES:
-		#get(key).visible = get
 	text_container.visible = _can_text_container_be_visible()
 	_showing_text = line_type == DIISIS.LineType.TEXT
 	if choice_container:
@@ -1039,6 +1060,11 @@ func _read_line(new_line: Dictionary):
 	_remaining_prompt_delay = input_prompt_delay
 	
 	_reverse_next_instruction = false
+	
+	#text_container.visible = _can_text_container_be_visible()
+	#_showing_text = line_type == DIISIS.LineType.TEXT
+	#if choice_container:
+		#choice_container.visible = line_type == DIISIS.LineType.CHOICE
 	
 	# only add addresses to the trail if we actually visit them from a player's perspective
 	# if we skip them through conditionals, they shouldn't be added
@@ -1514,26 +1540,60 @@ func _update_input_prompt(delta:float):
 	
 	target_prompt.modulate.a = lerp(target_prompt.modulate.a, 1.0, input_prompt_lerp_weight)
 
+
+
+class TagSequenceEndFinder:
+	var tag_string : String
+	var end_index : int
+
+## Ok so: Having 2 or more tags at the same index (after parsing) deleted
+## all tags beyond the first one if the function funnel was enabled.[br][br]
+## e.g. [code]text, <comment:first comment><comment:second comment>more text[/code], would have the second
+## comment deleted.[br][br]
+## this finds the end of any chain of tags (assuming there's no spaces between them)
+## I think this works but maybe there's some obscure case where it breaks idk[br]
+## tldr: keep an eye out nyan
+func _get_tag_sequence_end(text : String, from := 0) -> TagSequenceEndFinder:
+	var scan_index := from
+	var better_text := ""
+	while scan_index != -1:
+		var pairs := [
+			["[", "]"],
+			["<", ">"],
+			["&", ";"],
+		]
+		var found_pair := false
+		for pair in pairs:
+			var s1 : String = pair[0]
+			var s2 : String = pair[1]
+			if scan_index >= text.length():
+				break
+			if text[scan_index] == s1 and text.find(s2, scan_index) != -1:
+				var sub = text.substr(scan_index, text.find(s2, scan_index + 1) + 1 - scan_index)
+				better_text += sub
+				scan_index = text.find(s2, scan_index + 1) + 1
+				found_pair = true
+		
+		if not found_pair:
+			break
+	var r := TagSequenceEndFinder.new()
+	r.end_index = scan_index
+	r.tag_string = better_text
+	return r
+	
+
 func _replace_tags(lines:Array) -> Array:
 	for call in body_label_function_funnel:
 		var i := 0
 		while i < lines.size():
 			var text : String = lines[i]
 			
-			var scan_index := 0
+			var a : TagSequenceEndFinder = _get_tag_sequence_end(text)
+			var scan_index :int= a.end_index
+			var better_text :String= a.tag_string
 			var security := 999
 			var last_tag : String
-			var better_text := ""
 			
-			if text.begins_with("[") and text.find("]") != -1:
-				better_text = text.substr(0, text.find("]") + 1)
-				scan_index = text.find("]") + 1
-			if text.begins_with("<") and text.find(">") != -1:
-				better_text = text.substr(0, text.find(">") + 1)
-				scan_index = text.find(">") + 1
-			if text.begins_with("&") and text.find(";") != -1:
-				better_text = text.substr(0, text.find(";") + 1)
-				scan_index = text.find(";") + 1
 			while scan_index < text.length():
 				security -= 1
 				if security < 0:
@@ -1559,32 +1619,14 @@ func _replace_tags(lines:Array) -> Array:
 					ampersand = true
 					segment_end_index = min(segment_end_index, text.find("&", segment_start_index))
 				scan_index = segment_end_index + 1
-				var end1 = INF
-				var end2 = INF
-				var end3 = INF
-				if text.find("]", scan_index) != -1:
-					end1 = text.find("]", scan_index)
-					end1 += 1
-				if text.find(">", scan_index) != -1:
-					end2 = text.find(">", scan_index)
-					end2 += 1
-				if text.find(";", scan_index) != -1 and ampersand:
-					end3 = text.find(";", scan_index)
-					end3 += 1
-				if end1 < INF and end2 < INF and end3 < INF:
-					scan_index = min(end3, min(end1, end2))
-				elif end1 < INF and end2 < INF:
-					scan_index = min(end1, end2)
-				elif end2 < INF and end3 < INF:
-					scan_index = min(end2, end3)
-				elif end1 < INF and end3 < INF:
-					scan_index = min(end1, end3)
-				elif end1 < INF:
-					scan_index = end1
-				elif end2 < INF:
-					scan_index = end2
-				elif end3 < INF:
-					scan_index = end3
+				
+				# NOTE before, there was some other horrible hack here
+				# I *think* this fixes the dual-tag bug and makes the code shorter
+				# idk blame this in git if you wanna know where we came from
+				var b : TagSequenceEndFinder = _get_tag_sequence_end(text, scan_index)
+				if b.end_index > 0:
+					scan_index = b.end_index
+				
 				var nontag_text := text.substr(segment_start_index, segment_end_index - segment_start_index)
 				last_tag = text.substr(segment_end_index, scan_index - segment_end_index)
 				
@@ -2262,6 +2304,11 @@ func _build_rubies(on_label:RichTextLabel=body_label, ruby_indices: Array = _rub
 		var segment_index := 0
 		_ruby_containers_by_label.get(on_label).global_position = on_label.global_position
 		var last_index_end : = -1
+		for i in ruby_segment_indices.size():
+			var segment : Vector2i = ruby_segment_indices[i]
+			if i == ruby_segment_indices.size() - 1:
+				segment.y  -= 1
+			ruby_segment_indices[i] = segment
 		while segment_index < ruby_segment_indices.size():
 			var indices : Vector2i = ruby_segment_indices[segment_index]
 			var ruby = _build_ruby(on_label, indices, word_segments[segment_index])
@@ -2310,7 +2357,9 @@ func _build_ruby(on_label := body_label, indices:=Vector2i.ZERO, text := "") -> 
 	ruby_label.set_height(draw_pos_x.y)
 	ruby_label.set_stretch(_is_ruby_stretch(ruby_label.get_text()))
 	if _is_ruby_stretch(ruby_label.get_text()):
-		ruby_label.set_minimum_width(draw_pos_y.x - draw_pos_x.x)
+		var draw_span : int = draw_pos_y.x - draw_pos_x.x
+		#var text_width := ruby_label.get_size().x
+		ruby_label.set_minimum_width(draw_span)
 	else:
 		var base_width : float = (draw_pos_y - draw_pos_x).x
 		var ruby_label_width : float = ruby_label.get_size().x
@@ -3088,6 +3137,13 @@ func _evaluate_conditionals(conditionals, enabled_as_default := true) -> Array:
 
 
 func _set_dialog_line_index(value: int, skip_preserving := false):
+	# pahimc had a weird  bug of randomly skipping to the end of dialines, this might fix it?
+	if value > _dialog_line_index:
+		if value - 1 > _dialog_line_index:
+			if OS.has_feature("debug"):
+				assert(false, "check what happened")
+			return
+		
 	_dialog_line_index = value
 	
 	if not skip_preserving:
@@ -3238,7 +3294,13 @@ func _can_text_container_be_visible() -> bool:
 	if line_type == DIISIS.LineType.CHOICE:
 		return show_text_during_choices
 	if line_type == DIISIS.LineType.INSTRUCTION:
-		return show_text_during_instructions
+		match instruction_text_mode:
+			InstructionTextMode.SHOW:
+				return true
+			InstructionTextMode.HIDE:
+				return false
+			InstructionTextMode.SMART:
+				return not _text_container_smart_visibility
 	return false
 
 
@@ -3290,7 +3352,7 @@ func _on_body_label_text_changed(old_text: String,
 	if _currently_speaking_name in blank_names:
 		name_prefix = "    "
 	elif _currently_speaking_visible:
-		name_prefix = str("[b]", _get_full_prefix(_currently_speaking_name, false), "[/b]: ")
+		name_prefix = str(_get_full_prefix(_currently_speaking_name, false), ": ")
 	else:
 		name_prefix == ""
 	Parser.call_deferred("append_to_history", (str(name_prefix, new_text)))
@@ -3317,7 +3379,8 @@ func _get_full_prefix(actor_key : String, include_separator := true) -> String:
 
 
 func _on_comment(comment: String, pos : int):
-	prints(str(Parser.get_address(), ":", pos), comment)
+	#Color("7a7a7ad9")
+	print_rich(str("[color=7a7a7ad9]", Parser.get_address(), ":", pos, " "), comment, "[/color]")
 
 
 #region InstructionHandler
@@ -3390,6 +3453,7 @@ func _get_property_from_self_or_autoload(property:String):
 	
 	return result
 
+
 ## Calls a function in itself with the signalute of [param text].[br]
 ## If [param call_mode] is Call, [signal ParserEvents.function_called] will be emitted. A [param call_position] of -1 means it was called by an instruction line. Positive integers are the text indices for inline calls using the [code]<call:>[/code] tag.[br][br]
 ## CallMode Func returns the string representation of the return value. This is used internally for [code]<func:>[/code] tags.
@@ -3456,6 +3520,16 @@ func _execute(instruction_text: String) -> bool:
 		push_error(str("Function ", instruction_name, " not found in ", name,"."))
 		return false
 	var result = call_from_string(instruction_text)
+	if result is bool:
+		var r : bool = result
+		if _delay_after_max > 0:
+			r = true
+		if _delay_before > 0:
+			r = true
+		_text_container_smart_visibility = r
+	else:
+		_text_container_smart_visibility = false
+		
 	if not result is bool:
 		if warn_on_non_bool_function_return:
 			push_warning(str("Function ", instruction_name, " in ", name, " should return true or false."))

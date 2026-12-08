@@ -26,7 +26,11 @@ func handle_parent_visible_characters(index:int):
 		index = end_index
 	var ratio : float = clamp(float(index - start_index) / float(end_index - start_index), 0, 1)
 	if stretch:
-		custom_minimum_size.x = %RubyLabel.custom_minimum_size.x * ratio
+		var width_to_use : float = %RubyLabel.custom_minimum_size.x
+		if width_to_use < %RubyLabel.get_content_width():
+			width_to_use = %RubyLabel.get_content_width()
+			
+		custom_minimum_size.x = width_to_use * ratio
 	else:
 		%RubyLabel.visible_ratio = ratio
 
@@ -59,6 +63,7 @@ func set_stretch(value:bool):
 	if stretch:
 		%RubyLabel.horizontal_alignment = HORIZONTAL_ALIGNMENT_FILL
 		%RubyLabel.visible_ratio = 1
+		%RubyLabel.custom_minimum_size.x = %RubyLabel.size.x
 	else:
 		%RubyLabel.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 

@@ -218,7 +218,7 @@ func _process(delta: float) -> void:
 	# hot reload support
 	var source_path := _get_current_path(true)
 	var modified_time = FileAccess.get_modified_time(source_path)
-	if modified_time != _last_modified_time:
+	if modified_time != _last_modified_time and (not address_trail.is_empty()) and address_trail_index > -1:
 		var current_address : String = address_trail[address_trail_index]
 		var current_id : String = get_line_data(current_address).get("id")
 		while not FileAccess.file_exists(source_path):
@@ -743,7 +743,7 @@ func rollback():
 		line_reader._go_to_start_of_dialog_line()
 	elif trail_shift != 0:
 		line_reader._go_to_end_of_dialog_line()
-	address_trail_index = max(address_trail.size() - 1, 0)
+	address_trail_index = address_trail.size() - 1
 	address_trail.resize(address_trail_index + 1)
 
 
