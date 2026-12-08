@@ -2507,6 +2507,16 @@ func change_text_id(old_id : String, new_id : String) -> void:
 ## ids once they've been changed via the dialogue but that's overkill for now?
 ## this one goes out to the l10n talk at inerga 2026
 func bake_readable_text_ids() -> void:
+	# first do this to avoid collisions
+	var keys := text_data.keys()
+	for i in keys.size():
+		var old_key : String = keys[i]
+		change_text_id(old_key, "OLDKEYAAAAA%s" % i)
+		await get_tree().process_frame
+	
+	await get_tree().process_frame
+	
+	# then bake
 	for page in page_data.values():
 		var page_index : int = page.get("number")
 		var broken := false
