@@ -42,6 +42,7 @@ The Sunless Horizon 1.5 Update (+associated post-jam additions!)
 - add "current page" option to export dialogue
 - Fix bug where moving a page wouldn't update the word count of the current page in page view
 - add "include skipped" checkbox to text export
+- add Utility option to bake readable text ids
 
 DIISIS 0.9 2026-08-19
 post TDOHN update (Or: The hot reload fixes update, apparently)

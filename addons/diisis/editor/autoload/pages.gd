@@ -2462,7 +2462,7 @@ func get_text_line_adrs_with_speakers(speakers:Array, search_mode := ActorSearch
 				results.append(line.get("address"))
 	return results
 
-func change_text_id(old_id:String, new_id:String) -> void:
+func change_text_id(old_id : String, new_id : String) -> void:
 	for page in page_data.values():
 		var page_index = page.get("number")
 		var broken:=false
@@ -2494,7 +2494,48 @@ func change_text_id(old_id:String, new_id:String) -> void:
 		var old_value : String = text_data.get(old_id)
 		text_data[new_id] = old_value
 		text_data.erase(old_id)
+
+
+## Takes all things that have a text id
+## (text lines, choice lines, choice line titles,
+## choice items (enabled&disabled))
+## and gives them a context-sensitive text id.
+## note that this becomes nonsense as soon as you add another item anywhere
+## so this is usually better used towards script finalization
+## it also overrides ALL text ids, even if you set them yourself (sorry)
+## I could add a feature tzhat prevents this by tracking all manually-set
+## ids once they've been changed via the dialogue but that's overkill for now?
+## this one goes out to the l10n talk at inerga 2026
+func bake_readable_text_ids() -> void:
+	for page in page_data.values():
+		var page_index : int = page.get("number")
+		var broken := false
+		for line in page.get("lines"):
+			var line_index : int = line.get("meta.line_index")
+			var content = line.get("content")
+			if line.get("line_type") == DIISIS.LineType.CHOICE:
+				var title_id = content.get("title_id")
+				var readable_title_id = "page%s.choice%s.title" % [page_index, line_index]
+				change_text_id(title_id, readable_title_id)
+				var choice_index := 0
+				for choice in content.get("choices"):
+					var text_id_enabled : String = choice.get("text_id_enabled")
+					var text_id_disabled : String = choice.get("text_id_disabled")
+					var readable_enabled_id = "page%s.choice%s.item%s.enabled" % [page_index, line_index, choice_index]
+					var readable_disabled_id = "page%s.choice%s.item%s.disabled" % [page_index, line_index, choice_index]
+					
+					change_text_id(text_id_enabled, readable_enabled_id)
+					change_text_id(text_id_disabled, text_id_disabled)
+					choice_index += 1
+					
+			elif line.get("line_type") == DIISIS.LineType.TEXT:
+				var text_id = content.get("text_id")
+				var readable_text_id = "page%s.text%s" % [page_index, line_index]
+				change_text_id(text_id, readable_text_id)
 	
+	await get_tree().process_frame
+	editor.refresh(false)
+
 func get_new_id() -> String:
 	id_counter += 1
 	return str(str("%0.3f" % Time.get_unix_time_from_system()), "-", id_counter)

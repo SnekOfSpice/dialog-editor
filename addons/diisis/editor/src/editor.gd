@@ -1117,6 +1117,11 @@ func _on_utility_id_pressed(id: int) -> void:
 			open_window_by_string("ActorSearchWindow")
 		7:
 			open_window_by_string("MassTextPrettificationWindow")
+		8:
+			refresh()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			await Pages.bake_readable_text_ids()
 
 
 func _on_setup_id_pressed(id: int) -> void:
@@ -1219,7 +1224,7 @@ func step_through_pages():
 
 
 func _on_funny_debug_button_pressed() -> void:
-	notify("uwu")
+	Pages.bake_readable_text_ids()
 	#print(Pages.custom_method_stringkit_limiters)
 
 func _on_fd_export_locales_file_selected(path: String) -> void:
