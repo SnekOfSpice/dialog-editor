@@ -13,13 +13,22 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	super(event)
+	
+	if %SearchLineEdit.has_focus():
+		return
+	
 	if event.is_action_pressed("history"):
 		close()
 
 
 func update_labels():
-	%HistoryLabel.text = Parser.build_history_string("\n", index * 100, index * 100 + 99)
-	%EntryLabel.text = str("Entries: ", index * 100, "-", index * 100 + 99)
+	var filter : String = %SearchLineEdit.text
+	if filter.length() >= 2:
+		%HistoryLabel.text = Parser.build_history_string("\n", 0, -1, filter)
+		%EntryLabel.text = "Showing search results"
+	else:
+		%HistoryLabel.text = Parser.build_history_string("\n", index * 100, index * 100 + 99)
+		%EntryLabel.text = str("Entries: ", index * 100, "-", index * 100 + 99)
 
 func _on_forward_button_pressed() -> void:
 	index += 1
@@ -36,4 +45,8 @@ func _on_back_button_pressed() -> void:
 		%BackButton.disabled = true
 	if index < max_index:
 		%ForwardButton.disabled = false
+	update_labels()
+
+
+func _on_search_line_edit_text_changed(_new_text: String) -> void:
 	update_labels()

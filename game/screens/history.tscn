@@ -74,9 +74,17 @@ custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 text = "Entries: 0 - 99"
 
+[node name="SearchLineEdit" type="LineEdit" parent="PanelContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=1803701166]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Search history..."
+clear_button_enabled = true
+
 [node name="CloseWidget" parent="." unique_id=544278775 instance=ExtResource("4_3pa67")]
 layout_mode = 0
 
 [connection signal="pressed" from="PanelContainer/PanelContainer/VBoxContainer/HBoxContainer/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="PanelContainer/PanelContainer/VBoxContainer/HBoxContainer/ForwardButton" to="." method="_on_forward_button_pressed"]
+[connection signal="text_changed" from="PanelContainer/PanelContainer/VBoxContainer/HBoxContainer/SearchLineEdit" to="." method="_on_search_line_edit_text_changed"]
 [connection signal="close_requested" from="CloseWidget" to="." method="close"]

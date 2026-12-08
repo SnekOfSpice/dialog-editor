@@ -398,7 +398,7 @@ func _on_choice_pressed(
 
 
 
-func build_history_string(separator_string:="\n", from:=0, to:=-1) -> String:
+func build_history_string(separator_string:="\n", from:=0, to:=-1, filter := "") -> String:
 	var result  := ""
 	
 	var i := 0
@@ -407,6 +407,9 @@ func build_history_string(separator_string:="\n", from:=0, to:=-1) -> String:
 			i += 1
 			continue
 		if to != -1 and i > to:
+			i += 1
+			continue
+		if not filter.is_empty() and not s.containsn(filter):
 			i += 1
 			continue
 		result += s
