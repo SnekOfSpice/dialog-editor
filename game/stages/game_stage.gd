@@ -5,7 +5,11 @@ class_name GameStage
 const PATH := "res://game/stages/game_stage.tscn"
 
 @export_group("Devmode", "devmode_")
-@export var devmode_enabled := false
+@export var devmode_enabled := false:
+	get():
+		if OS.has_feature("release"):
+			return false
+		return devmode_enabled
 @export var devmode_start_page := 0
 @export var devmode_start_line := 0
 
@@ -22,6 +26,7 @@ var background : String = ""
 var callable_upon_blocker_clear:Callable
 var meta_blocker := false
 var screen_close_blocker := false
+var text_container := "default"
 
 
 func _ready():
@@ -45,7 +50,6 @@ func _ready():
 	for character in %Characters.get_children():
 		character.visible = false
 	%DevModeLabel.visible = devmode_enabled
-	hide_cg()
 	
 	await get_tree().process_frame
 	if devmode_enabled and OS.is_debug_build():
@@ -69,6 +73,18 @@ func get_character(character_name:String) -> Character:
 		if child.character_name == character_name:
 			return child
 	return null
+
+
+func set_x_position(
+	character_name : String,
+	index : int,
+	time : float,
+	wait_for_reposition : bool,
+) -> bool:
+	var character : Character = get_character(character_name)
+	character.set_x_position(index, time, wait_for_reposition)
+	
+	return wait_for_reposition
 
 
 func set_background(new_bg_key:String, fade_time:=0.0) -> bool:
@@ -132,6 +148,7 @@ func serialize() -> Dictionary:
 	result["cg_position"] = cg_position
 	result["base_cg_offset"] = base_cg_offset
 	result["background"] = background
+	result["text_container"] = text_container
 	
 	result["start_cover_visible"] = %StartCover.visible
 
@@ -150,15 +167,18 @@ func go_to_main_menu(_unused):
 func serialize_text_content(root:Control) -> Dictionary:
 	var result := {}
 	result["root_visible"] = root.visible
+	result["name_container_visible"] = root.find_child("NameContainer").visible
 	result["rotation_degrees"] = root.rotation_degrees
 	result["body_text"] = root.find_child("BodyLabel").text
 	result["visible_characters"] = root.find_child("BodyLabel").visible_characters
 	return result
+
 func deserialize_text_content(root:Control, data:Dictionary) -> void:
 	root.visible = data.get("root_visible", false)
 	root.rotation_degrees = data.get("rotation_degrees", 0)
 	root.find_child("BodyLabel").text = data.get("body_text", "")
 	root.find_child("BodyLabel").visible_characters = data.get("visible_characters", -1)
+	root.find_child("NameContainer").visible = data.get("name_container_visible", false)
 
 func deserialize(data:Dictionary):
 	var character_data : Dictionary = data.get("character_data", {})
@@ -326,13 +346,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if (event.is_action_pressed("advance")):
 		attempt_advance(event)
 	if event.is_action_pressed("history"):
-		if Game.screen == CONST.SCREEN_HISTORY:
-			Game.set_screen("")
-		else:
+		if Game.screen.is_empty():
 			Game.set_screen(CONST.SCREEN_HISTORY)
-		
-	elif event.is_action_pressed("rollback"):
-		Parser.line_reader.request_rollback()
+		else:
+			Game.set_screen("")
+	
+	# cut because we have several text boxes
+	#elif event.is_action_pressed("rollback"):
+		#if OS.has_feature("debug"):
+			#Parser.line_reader.request_rollback()
 
 
 func _clear_cg():

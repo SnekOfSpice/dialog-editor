@@ -1,9 +1,17 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://44cw5qgkdvgg"]
 
-[ext_resource type="Shader" uid="uid://bjc0tl7n3j8f5" path="res://game/characters/active.gdshader" id="1_0pyal"]
+[ext_resource type="Shader" uid="uid://pr3uvjj804g6" path="res://game/characters/outline.gdshader" id="1_0pyal"]
 
 [resource]
 resource_local_to_scene = true
 shader = ExtResource("1_0pyal")
-shader_parameter/outline_c = Color(0.0051104, 0.000858558, 1.88011e-10, 1)
-shader_parameter/progress = 0.0
+shader_parameter/thickness = 2.32400011039
+shader_parameter/ring_count = 36
+shader_parameter/ring_offset = 0.999999977648
+shader_parameter/outline_color = Color(0.51, 0.51, 0.51, 0.03137255)
+shader_parameter/border_clipping_fix = false
+shader_parameter/aspect_ratio = 3.16999993286948
+shader_parameter/square_border = false
+shader_parameter/offset = Vector2(0, 0)
+shader_parameter/max_or_add = true
+shader_parameter/opaqueness = 1.0

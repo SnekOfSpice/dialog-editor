@@ -12,6 +12,7 @@ var camera : GameCamera
 var screenshot_to_save:Image
 var game_stage : GameStage
 
+
 @export var creating_slideshow := false
 @export var performance_test := false
 
@@ -145,3 +146,17 @@ func str_to_vec2(s) -> Vector2:
 	var segments = s.split(",")
 	
 	return Vector2(float(segments[0]), float(segments[1]))
+
+
+func hidden_cleanup():
+	if not game_stage:
+		return
+	game_stage.set_text_container("default")
+	game_stage.hide_cg()
+	game_stage.set_x_position("lacuna", 440, 0, false)
+	game_stage.set_x_position("edna", 1050, 0, false)
+	game_stage.set_x_position("ochre", 1050, 0, false)
+	game_stage.set_x_position("doll", 700, 0, false)
+	if camera:
+		camera.set_sway_intensity(0)
+	Parser.line_reader.hide_all_characters()

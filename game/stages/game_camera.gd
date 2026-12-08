@@ -3,7 +3,7 @@ class_name GameCamera
 
 @export var fade = 5.0
 @export var move_cg_with_camera := false
-@onready var cg_bottom_container : Control = find_child("CGBottomContainer")
+@export var cg_bottom_container : Control
 
 var shake_strength := 0.0
 var zoom_tween:Tween
@@ -20,7 +20,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if shake_strength > 0:
+	if abs(shake_strength) > 0:
 		shake_strength = lerpf(shake_strength, 0, fade * delta)
 	
 	var x:float

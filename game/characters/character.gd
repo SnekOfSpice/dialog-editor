@@ -1,7 +1,13 @@
+@tool
 extends Node2D
 class_name Character
 
-@export var character_name := ""
+@export var character_name := "":
+	set(value):
+		if value != character_name:
+			character_name = value
+			if ResourceLoader.exists("res://game/characters/sprites/%s-neutral.png" % character_name):
+				set_emotion("neutral")
 
 ## dictionary for overlay-style sprites. should be laid out like so:
 ## [codeblock]
@@ -31,9 +37,12 @@ var emotion := ""
 var target_x := 0.0
 var target_visibility := visible
 
-@onready var active_mat : Material = $Sprite.get_material()
+#@onready var active_mat : Material = $Sprite.get_material()
+@onready var outline : Material = $Sprite.get_material()
 
 func _ready():
+	if Engine.is_editor_hint():
+		return
 	for emotion_name in extras.keys():
 		var group =  Node2D.new()
 		group.name = emotion_name
@@ -54,17 +63,14 @@ func _ready():
 	add_to_group("character")
 	set_emotion("invisible")
 	ParserEvents.dialog_line_args_passed.connect(on_dialog_line_args_passed)
+	ParserEvents.actor_name_changed.connect(on_actor_name_changed)
 	ParserEvents.rollback_accepted.connect(on_rollback_accepted)
 	target_x = position.x
 	
 	visibility_changed.connect(on_visibility_changed)
 
-func set_x_position(idx:int, time := 0, advance_instruction_after_reposition:=false):
-	var position0 = 195
-	var position6 = 822
-	@warning_ignore("integer_division")
-	var fraction = (position6 - position0) / 7
-	target_x = position0 + idx * fraction
+func set_x_position(idx:int, time := 0.0, advance_instruction_after_reposition := false):
+	target_x = idx
 	
 	var t = create_tween()
 	t.tween_property(self, "position:x", target_x, time)
@@ -72,13 +78,31 @@ func set_x_position(idx:int, time := 0, advance_instruction_after_reposition:=fa
 	if advance_instruction_after_reposition and Parser.line_reader:
 		t.finished.connect(Parser.function_acceded)
 
+
+func on_actor_name_changed(
+		actor_name: String,
+		_is_name_visible: bool
+	):
+	if actor_name == character_name:
+		outline.set_shader_parameter("thickness", 2.324)
+		outline.set_shader_parameter("ring_count", 36)
+		
+		var outline_color : Color = Color.html("ebebeb")#Parser.line_reader._get_actor_color(character_name)
+		outline_color.a = 0.031
+		outline.set_shader_parameter("outline_color", outline_color)
+		
+	else:
+		outline.set_shader_parameter("thickness", 0.0)
+		outline.set_shader_parameter("ring_count", 0)
+
+
 func serialize() -> Dictionary:
 	var result := {}
 	
 	result["visible"] = target_visibility
 	result["emotion"] = emotion
 	result["target_x"] = target_x
-	result["progress"] = active_mat.get_shader_parameter("progress")
+	result["thickness"] = outline.get_shader_parameter("thickness")
 	
 	var extra_data := {}
 	for group : Node2D in $Extras.get_children():
@@ -90,13 +114,20 @@ func serialize() -> Dictionary:
 	
 	return result
 
+
+
+func _process(_delta: float) -> void:
+	# the hacks we do for a pretty outline
+	outline.set_shader_parameter("opaqueness", modulate.a if visible else 0.0)
+
+
 func deserialize(data: Dictionary):
 	set_emotion(data.get("emotion", "neutral"))
 	position.x = data.get("target_x", position.x)
 	target_x = data.get("target_x", position.x)
 	visible = data.get("visible", false)
 	target_visibility = data.get("visible", false)
-	active_mat.set_shader_parameter("progress", data.get("progress", 0.0))
+	outline.set_shader_parameter("thickness", data.get("thickness", 0.0))
 	
 	var extra_data : Dictionary = data.get("extras", {})
 	for group : Dictionary in extra_data.values():
@@ -104,10 +135,6 @@ func deserialize(data: Dictionary):
 			set_extra_visible(item_name, group.get(item_name))
 
 func on_dialog_line_args_passed(actor_name: String, dialog_line_args: Dictionary):
-	if actor_name == character_name:
-		active_mat.set_shader_parameter("progress", 0.469)
-	else:
-		active_mat.set_shader_parameter("progress", 0.0)
 	if emotion != "invisible" and actor_name == character_name:
 		visible = true
 	if dialog_line_args.has(str(character_name, "-emotion")):
@@ -137,7 +164,7 @@ func set_emotion(emotion_name:String):
 		else:
 			group.visible = false
 	
-	if not special_extra and $Extras.get_node("default"):
+	if not special_extra and $Extras.find_child("default"):
 		$Extras.get_node("default").visible = true
 
 func set_extra_visible(extra_name : String, visibility : bool, hide_others:=false):
@@ -153,6 +180,7 @@ func on_visibility_changed():
 	if visible and fade_in == 0:
 		return
 	if not visible:
+		emotion = "invisible"
 		return
 	
 	if fade_tween:

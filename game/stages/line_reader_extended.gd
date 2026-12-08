@@ -60,10 +60,12 @@ func set_x_position(
 	index:int,
 	time:float,
 	wait_for_reposition:bool) -> bool:
-	var character : Character = Game.game_stage.get_character(character_name)
-	@warning_ignore("narrowing_conversion")
-	character.set_x_position(int(index), time, wait_for_reposition)
-	return wait_for_reposition
+	return Game.game_stage.set_x_position(
+		character_name,
+		index,
+		time,
+		wait_for_reposition,
+	)
 
 
 func set_character_name(character: String, new_name: String) -> bool:
@@ -148,5 +150,35 @@ func chapter_break(
 	
 	var callback_timer := get_tree().create_timer(transition_time)
 	callback_timer.timeout.connect(Parser.function_acceded)
+	
 	return true
+	
+func spell(
+	spell_key : String
+):
+	Game.game_stage.spell_visual.anim(
+		spell_key
+	)
+	return true
+
+
+func black_fade(
+	new_background : String,
+	new_bgm : String,
+) -> bool:
+	Game.game_stage.black_fade.anim(new_background, new_bgm)
+	return true
+
+
+func set_text_container(container_name : String) -> bool:
+	Game.game_stage.set_text_container(container_name)
+	return false
 #endregion
+
+
+func _pad_fucked_apostrophes(text : String) -> String:
+	var label_font = body_label.get_theme_font("normal_font")
+	var is_manifesto_font : bool = label_font == load("res://game/visuals/theme/fonts/manifesto_font.tres")
+	if is_manifesto_font:
+		text = text.replace("\'", "\'[font_size=4] [/font_size]")
+	return text
