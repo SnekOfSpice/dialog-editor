@@ -39,6 +39,12 @@ func init():
 	%EndSpinBox.value = Pages.preferences_export.get("range_end", 0)
 	%CascadeStartSpinbox.value = Pages.preferences_export.get("cascade_start", 0)
 	
+	%IncludeSkippedCheckBox.set_pressed_no_signal(
+		Pages.preferences_export.get(
+			"include_skipped",
+			%IncludeSkippedCheckBox.button_pressed)
+	)
+	
 	var line_types_to_include : Array = Pages.preferences_export.get("line_types_to_include", [0,1,2,3])
 	for i in line_types_to_include.size():
 		line_types_to_include[i] = int(line_types_to_include[i])
@@ -63,6 +69,7 @@ func generate_export(page_range:=get_selected_page_range()) -> String:
 	var modifiers := {
 		"syntax_detail" : %SyntaxDetailButton.get_selected_id(),
 		"line_types_to_include" : get_line_types_to_include(),
+		"include_skipped" : %IncludeSkippedCheckBox.button_pressed,
 	}
 	var result := ""
 	if %SyntaxDetailButton.get_selected_id() != 2:
@@ -171,6 +178,7 @@ func get_preferences() -> Dictionary:
 		"range_end" : %EndSpinBox.value,
 		"cascade_start" : %CascadeStartSpinbox.value,
 		"selection" : get_selected_page_button_indices(),
+		"include_skipped" : %IncludeSkippedCheckBox.button_pressed,
 	}
 
 

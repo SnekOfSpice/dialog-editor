@@ -42,7 +42,10 @@ func set_number(n: int):
 	find_child("AddressModeButton").set_mode(Pages.page_data.get(n).get("meta.address_mode_next", Pages.default_address_mode_pages))
 	find_child("AddressModeButton").visible = not terminates
 	
-	find_child("WordCountLabel").text = str(get_word_count())
+	update()
+
+func update():
+	%WordCountLabel.text = str(get_word_count())
 
 
 func get_word_count() -> int:

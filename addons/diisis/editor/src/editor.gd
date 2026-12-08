@@ -248,7 +248,6 @@ func init(active_file_path:="") -> void:
 		
 		await get_tree().process_frame
 		
-		
 		var d = DirAccess.remove_absolute("user://import_override_temp.json")
 		await get_tree().process_frame
 		load_page(0)

@@ -1497,6 +1497,7 @@ func stringify_page(page_index:int, modifiers := {}) -> String:
 	
 	var syntax_detail : int = modifiers.get("syntax_detail", 0)
 	var line_types_to_include : Array = modifiers.get("line_types_to_include",[0,1,2,3])
+	var include_skipped : bool = modifiers.get("include_skipped", false)
 	var include_ids := syntax_detail == 0
 	var exclude_args := syntax_detail == 2
 	var include_file_outline := syntax_detail != 2
@@ -1510,6 +1511,9 @@ func stringify_page(page_index:int, modifiers := {}) -> String:
 	for line : Dictionary in data.get("lines", []):
 		var line_type : int = line.get("line_type")
 		if not line_type in line_types_to_include:
+			line_index += 1
+			continue
+		if line.get("skip") and not include_skipped:
 			line_index += 1
 			continue
 		result += "\n"

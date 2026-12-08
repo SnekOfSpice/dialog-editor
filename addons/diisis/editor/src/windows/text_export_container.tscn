@@ -126,14 +126,22 @@ fit_content = true
 [node name="HSeparator2" type="HSeparator" parent="VBoxContainer/HSplitContainer/VBoxContainer" unique_id=1130083253]
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="VBoxContainer/HSplitContainer/VBoxContainer" unique_id=2091698487]
+[node name="GridContainer" type="GridContainer" parent="VBoxContainer/HSplitContainer/VBoxContainer" unique_id=1327521929]
+layout_mode = 2
+theme_override_constants/h_separation = 28
+columns = 2
+
+[node name="Label2" type="Label" parent="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer" unique_id=2091698487]
 layout_mode = 2
 text = "Include Line Types:"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/HSplitContainer/VBoxContainer" unique_id=527117726]
+[node name="Control" type="Control" parent="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer" unique_id=1517382003]
 layout_mode = 2
 
-[node name="IncludeText" type="CheckBox" parent="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer" unique_id=1897623607]
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer" unique_id=527117726]
+layout_mode = 2
+
+[node name="IncludeText" type="CheckBox" parent="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer/HBoxContainer" unique_id=1897623607]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
@@ -141,7 +149,7 @@ button_pressed = true
 text = "Text"
 icon = ExtResource("3_m824d")
 
-[node name="IncludeChoice" type="CheckBox" parent="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer" unique_id=249761037]
+[node name="IncludeChoice" type="CheckBox" parent="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer/HBoxContainer" unique_id=249761037]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
@@ -150,7 +158,7 @@ text = "Choice
 "
 icon = ExtResource("4_fj3ry")
 
-[node name="IncludeInstruction" type="CheckBox" parent="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer" unique_id=526288654]
+[node name="IncludeInstruction" type="CheckBox" parent="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer/HBoxContainer" unique_id=526288654]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
@@ -158,13 +166,18 @@ button_pressed = true
 text = "Instruction"
 icon = ExtResource("5_7wfad")
 
-[node name="IncludeFolder" type="CheckBox" parent="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer" unique_id=880880355]
+[node name="IncludeFolder" type="CheckBox" parent="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer/HBoxContainer" unique_id=880880355]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 button_pressed = true
 text = "Folder"
 icon = ExtResource("6_pr4dg")
+
+[node name="IncludeSkippedCheckBox" type="CheckBox" parent="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer" unique_id=432033364]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Include Skipped"
 
 [node name="HSeparator" type="HSeparator" parent="VBoxContainer/HSplitContainer/VBoxContainer" unique_id=870626102]
 layout_mode = 2
@@ -220,10 +233,11 @@ filters = PackedStringArray("*.txt", "*.dtf")
 [connection signal="value_changed" from="VBoxContainer/HBoxContainer/ModeInput/Cascade/CascadeStartSpinbox" to="." method="update_key_labels"]
 [connection signal="option_pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer3/SyntaxDetailButton" to="." method="_on_syntax_detail_button_option_pressed"]
 [connection signal="option_pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer3/SyntaxDetailButton" to="." method="update_warnings_u"]
-[connection signal="pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer/IncludeText" to="." method="update_warnings"]
-[connection signal="pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer/IncludeChoice" to="." method="update_warnings"]
-[connection signal="pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer/IncludeInstruction" to="." method="update_warnings"]
-[connection signal="pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer/IncludeFolder" to="." method="update_warnings"]
+[connection signal="pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer/HBoxContainer/IncludeText" to="." method="update_warnings"]
+[connection signal="pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer/HBoxContainer/IncludeChoice" to="." method="update_warnings"]
+[connection signal="pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer/HBoxContainer/IncludeInstruction" to="." method="update_warnings"]
+[connection signal="pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer/HBoxContainer/IncludeFolder" to="." method="update_warnings"]
+[connection signal="pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/GridContainer/IncludeSkippedCheckBox" to="." method="update_warnings"]
 [connection signal="pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer2/ClipboardButton" to="." method="_on_clipboard_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/HSplitContainer/VBoxContainer/HBoxContainer2/FileButton" to="." method="_on_file_button_pressed"]
 [connection signal="close_requested" from="FileDialog" to="." method="_on_file_dialog_close_requested"]

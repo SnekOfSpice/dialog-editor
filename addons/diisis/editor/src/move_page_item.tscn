@@ -50,6 +50,7 @@ size_flags_horizontal = 8
 layout_mode = 2
 
 [node name="WordCountLabel" type="Label" parent="MarginContainer2/HBoxContainer" unique_id=204406918]
+unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0.713726)
 layout_mode = 2
 tooltip_text = "Word Count"

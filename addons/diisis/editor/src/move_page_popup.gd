@@ -39,12 +39,12 @@ func swap_pages(page_a: int, page_b: int):
 
 func _fill():
 	direct_swap_start = -1
-	for i in find_child("Items").get_children():
+	for i in %Items.get_children():
 		i.queue_free()
 	
 	for i in Pages.page_data.keys():
 		var item = preload("res://addons/diisis/editor/src/move_page_item.tscn").instantiate()
-		find_child("Items").add_child(item)
+		%Items.add_child(item)
 		item.set_number(i)
 		item.connect("move_page", swap_pages)
 		item.connect("on_direct_swap", direct_swap)
@@ -55,6 +55,11 @@ func _fill():
 	%FilterLineEdit.grab_focus()
 	%UnsubmittedFiltersWarning.hide()
 	set_items_visible_name("")
+	
+	get_tree().process_frame.connect(func():
+		for i in %Items.get_children():
+			i.update()
+		)
 
 
 func direct_swap(page_clicked: int):
@@ -80,7 +85,7 @@ func _on_close_requested() -> void:
 
 
 func _on_reset_address_mode_popup_change_to_mode(mode: AddressModeButton.Mode) -> void:
-	for item in find_child("Items").get_children():
+	for item in %Items.get_children():
 		item.set_address_mode(mode)
 
 
