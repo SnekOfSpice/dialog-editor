@@ -20,8 +20,8 @@ enum RollbackDeclineReason {
 ## Enables dialine split detection. See the tooltip in DIISIS > File > Localization
 ## for more information.
 enum DialineSplitDetection {
-	## Parsed once iat [method full_initialize].
-	## Makes it necessary to call [method full_initialize] again to apply
+	## Parsed once iat [method load_file].
+	## Makes it necessary to call [method load_file] again to apply
 	## locale changes, and adds a bit of extra bake time to Parser startup.
 	BAKED,
 	## At runtime. Every call to [method get_text] dynamically fetches the correct text.
@@ -134,7 +134,7 @@ func _get_data(path:String) -> Dictionary:
 	
 
 func _ready() -> void:
-	full_initialize(ProjectSettings.get_setting("diisis/project/file/path"))
+	load_file(ProjectSettings.get_setting("diisis/project/file/path"))
 	
 	ParserEvents.choice_pressed.connect(_on_choice_pressed)
 	ParserEvents.rollback_declined.connect(_on_rollback_declined)
@@ -155,7 +155,7 @@ func _on_rollback_declined(reason : RollbackDeclineReason):
 ## [ProjectSettings], which DIISIS handles automatically when you save a file.
 ## [br]Call this function with a path to a file at runtime to manually load a file.
 ## This is useful if your game is split across files.
-func full_initialize(path : String):
+func load_file(path : String):
 	var data = _get_data(path)
 	
 	_last_modified_time = FileAccess.get_modified_time(_get_current_path())

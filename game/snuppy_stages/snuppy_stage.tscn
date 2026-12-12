@@ -135,9 +135,6 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("1_wuds7")
-devmode_enabled = null
-devmode_start_page = null
-devmode_start_line = null
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1608091690]
 layout_mode = 1

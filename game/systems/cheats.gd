@@ -6,6 +6,7 @@ var ff_active := false
 var ff_prev_text_speed := 60.0
 
 func _ready() -> void:
+	return
 	await get_tree().process_frame
 	ParserEvents.fact_changed.connect(build_fact_list)
 	ParserEvents.read_new_page.connect(on_read_new_page)
@@ -25,7 +26,7 @@ func on_read_new_line(index:int):
 		Parser.line_reader.auto_continue = false
 		ff_active = false
 		Parser.line_reader.text_speed = ff_prev_text_speed
-		GameWorld.skip = false
+		#GameWorld.skip = false
 
 func build_fact_list(_a=null, _b=null, _c=null):
 	find_child("FactsList").clear()
@@ -77,4 +78,4 @@ func _on_ff_button_pressed() -> void:
 	ff_prev_text_speed = Parser.line_reader.text_speed
 	Parser.line_reader.auto_continue = true
 	Parser.line_reader.text_speed = LineReader.MAX_TEXT_SPEED
-	GameWorld.skip = true
+	#GameWorld.skip = true

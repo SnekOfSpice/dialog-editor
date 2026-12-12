@@ -54,7 +54,7 @@ func _ready():
 	if Parser.page_index == 0 and line_reader.line_index == 0:
 		hide_ui()
 	if devmode_enabled:
-		Sound.play_bgm("argo_default")
+		SnuppySound.play_bgm("argo_default")
 	else:
 		set_background("black")
 	set_shock_overlay(false, 0)

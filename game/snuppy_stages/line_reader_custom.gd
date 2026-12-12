@@ -31,11 +31,11 @@ func _ready() -> void:
 		#set_body_label(Game.snuppy_stage.get_body_label(0))
 
 func play_sfx(_name:String):
-	Sound.play_sfx(_name)
+	SnuppySound.play_sfx(_name)
 	return false
 
 func set_bgm(_name:String, fade_in:float):
-	Sound.play_bgm(_name, fade_in)
+	SnuppySound.play_bgm(_name, fade_in)
 	return false
 
 
@@ -49,7 +49,7 @@ func black_fade(fade_in:float, hold_time:float, fade_out:float, hide_characters:
 		push_warning(str("COULDN'T FIND MUSIC ", new_bgm, "!"))
 		bgm = "main_menu"
 	if new_bgm == "none" or new_bgm == "null":
-		bgm = Sound.bgm_key
+		bgm = SnuppySound.bgm_key
 	
 	emit_signal("start_black_fade",
 	fade_in,
@@ -90,7 +90,7 @@ func set_background(_name:String, fade_time:=0.0):
 
 func play_chapter_intro(pov_name: String, bottom_text: String, new_background: String, zoom: float, bgm: = "One <3") -> bool:
 	if bgm == "null":
-		bgm = Sound.bgm_key
+		bgm = SnuppySound.bgm_key
 	emit_signal("start_chapter_cover", pov_name, bottom_text, new_background, zoom, bgm)
 	return true
 
@@ -238,7 +238,7 @@ const SPLASH_STRINGS := {
 func splash_text(key:String,
 	fade_in := 0.0,
 	background : String =Game.snuppy_stage.background,
-	bgm : String =Sound.bgm_key,
+	bgm : String =SnuppySound.bgm_key,
 	reset_windows := true):
 	var black_cover:Control
 	#if key == "one_of_us":
@@ -324,8 +324,8 @@ func suicide_visual():
 	t.finished.connect(Parser.function_acceded)
 	t.finished.connect(Game.snuppy_stage.show_start_cover)
 	
-	var p : AudioStreamPlayer = Sound.play_sfx("ocean")
-	p.finished.connect(Sound.play_sfx.bind("ocean2"))
+	var p : AudioStreamPlayer = SnuppySound.play_sfx("ocean")
+	p.finished.connect(SnuppySound.play_sfx.bind("ocean2"))
 	
 	return true
 

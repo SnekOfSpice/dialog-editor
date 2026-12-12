@@ -52,7 +52,7 @@ func _ready() -> void:
 
 func start():
 	Sound.fade_out_bgm(4)
-	var credits : CanvasLayer = GameWorld.game_stage.find_child("CreditsLayer")
+	var credits : CanvasLayer = Game.snuppy_stage.find_child("CreditsLayer")
 	credits.visible = true
 	visible = true
 	$GridContainer.visible = true
@@ -101,9 +101,9 @@ func start():
 	#await get_tree().create_timer(riser_length).timeout
 	
 	Sound.fade_out_bgm(0)
-	if GameWorld.game_stage:
+	if Game.snuppy_stage:
 		#GameWorld.game_stage.hide_ui()
-		GameWorld.game_stage.find_child("ControlsContainer").visible = false
+		Game.snuppy_stage.find_child("ControlsContainer").visible = false
 	#await get_tree().create_timer(2.0).timeout
 	
 	#await get_tree().create_timer(4.0).timeout
