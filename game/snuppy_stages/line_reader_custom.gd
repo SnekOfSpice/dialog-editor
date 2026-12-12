@@ -237,8 +237,8 @@ const SPLASH_STRINGS := {
 }
 func splash_text(key:String,
 	fade_in := 0.0,
-	background:=Game.snuppy_stage.background,
-	bgm:=Sound.bgm_key,
+	background : String =Game.snuppy_stage.background,
+	bgm : String =Sound.bgm_key,
 	reset_windows := true):
 	var black_cover:Control
 	#if key == "one_of_us":

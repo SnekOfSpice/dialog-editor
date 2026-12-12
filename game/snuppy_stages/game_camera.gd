@@ -1,5 +1,5 @@
 extends Camera2D
-class_name GameCamera
+class_name SnuppyCamera
 
 @export var fade = 5.0
 @onready var vnui : Control = find_child("VNUI")

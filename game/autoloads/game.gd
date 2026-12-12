@@ -3,7 +3,7 @@ extends Node
 var start_data : GameStartData
 var screen := ""
 var pause_state_before_open:bool
-var camera : GameCamera
+var camera : Camera2D
 
 @export_group("Screen Fade", "screen_fade_")
 @export_exp_easing("positive_only") var screen_fade_in := 1.0

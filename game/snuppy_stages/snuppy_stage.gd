@@ -261,7 +261,7 @@ func set_cg(cg_name:String, fade_in_duration:float, cg_root:Control):
 	cg_root.modulate.a = 0.0 if cg_root.get_child_count() == 0 else 1.0
 	cg_root.visible = true
 	
-	var cg_path := CONST.fetch("CG", cg_name)
+	var cg_path : String = CONST.fetch("CG", cg_name)
 	var cg_node : Control
 	
 	if cg_path.is_empty():
@@ -564,14 +564,6 @@ func get_character(character_name:String) -> Character:
 func _on_history_button_pressed() -> void:
 	Game.set_screen(CONST.SCREEN_HISTORY)
 
-func _on_handler_start_show_cg(cg_name: String, fade_in: float, on_top: bool) -> void:
-	if on_top:
-		emit_insutrction_complete_on_cg_hide = true
-		set_cg_top(cg_name, fade_in)
-	else:
-		#var t = get_tree().create_timer(fade_in)
-		#t.timeout.connect(Parser.function_acceded)
-		set_cg_bottom(cg_name, fade_in)
 
 func _on_rich_text_label_meta_clicked(meta: Variant) -> void:
 	OS.shell_open(str(meta))
@@ -906,3 +898,13 @@ func set_shock_param(value:float, param:String):
 func _on_android_hack_button_pressed() -> void:
 	var e = InputEventKey.new()
 	attempt_advance(e)
+
+
+func _on_line_reader_start_show_cg(cg_name: String, fade_in: float, on_top: bool) -> void:
+	if on_top:
+		emit_insutrction_complete_on_cg_hide = true
+		set_cg_top(cg_name, fade_in)
+	else:
+		#var t = get_tree().create_timer(fade_in)
+		#t.timeout.connect(Parser.function_acceded)
+		set_cg_bottom(cg_name, fade_in)
