@@ -2,6 +2,8 @@ extends Node
 
 const OPTIONS_PATH := "user://preferences.cfg"
 
+var enable_dither := true
+
 @export_group("DIISIS Defaults")
 @export_range(1, LineReader.MAX_TEXT_SPEED, 1) var text_speed := 34:
 	set(value):

@@ -11,7 +11,26 @@ var camera : GameCamera
 
 var screenshot_to_save:Image
 var game_stage : GameStage
+var snuppy_stage : SnuppyStage
+var hidden_ui_reset_target_override := -1
 
+# function called by splash text and black fade etc. clean up the ui back to its default state
+func hidden_ui_reset():
+	if not snuppy_stage:
+		return
+	snuppy_stage.set_fade_out(0, 0)
+	snuppy_stage.hide_cg()
+	snuppy_stage.clear_text_bodies()
+	snuppy_stage.hide_all_windows()
+	snuppy_stage.hide_portrait()
+	if hidden_ui_reset_target_override != -1:
+		snuppy_stage.set_all_target_labels(hidden_ui_reset_target_override, false)
+		snuppy_stage.set_target_labels("narrator", hidden_ui_reset_target_override, false)
+		hidden_ui_reset_target_override = -1
+	snuppy_stage.hide_default_text_container()
+	snuppy_stage.set_shock_overlay(false, 0)
+	Game.camera.zoom_to(1, 0)
+	Parser.line_reader.shake_windows(0)
 
 @export var creating_slideshow := false
 @export var performance_test := false

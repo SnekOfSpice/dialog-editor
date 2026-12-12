@@ -44,10 +44,12 @@ ParserEvents="*uid://dinb6lf0qoexi"
 
 [diisis]
 
-project/file/path="res://game/diisis_integration/demo_script.json"
+project/file/path="res://game/diisis_integration/ld_script.json"
 
 [display]
 
+window/size/viewport_width=1000
+window/size/viewport_height=750
 window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
 window/per_pixel_transparency/allowed=true
