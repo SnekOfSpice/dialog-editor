@@ -23,7 +23,7 @@ func _ready() -> void:
 	Game.hook_up_button_sfx(self)
 	set_save_slot(Options.save_slot)
 	%QuitButton.visible = not OS.has_feature("web")
-	#Sound.switch_to("main_menu")
+	Sound.play_bgm("main_menu")
 	update_load_button()
 	
 	if %LoadButton.visible:

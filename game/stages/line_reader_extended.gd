@@ -145,7 +145,7 @@ func chapter_break(
 	new_bgm : String,
 	transition_time := 0.0
 ):
-	Sound.switch_to(new_bgm)
+	Sound.play_bgm(new_bgm, transition_time)
 	Game.game_stage.set_background(new_background, transition_time)
 	
 	var callback_timer := get_tree().create_timer(transition_time)
