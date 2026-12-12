@@ -1498,6 +1498,10 @@ func stringify_page(page_index:int, modifiers := {}) -> String:
 	var syntax_detail : int = modifiers.get("syntax_detail", 0)
 	var line_types_to_include : Array = modifiers.get("line_types_to_include",[0,1,2,3])
 	var include_skipped : bool = modifiers.get("include_skipped", false)
+	
+	if data.get("skip", false) and not include_skipped:
+		return "\n"
+	
 	var include_ids := syntax_detail == 0
 	var exclude_args := syntax_detail == 2
 	var include_file_outline := syntax_detail != 2
