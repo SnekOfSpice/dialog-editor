@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LineReaderActorConfig" format=3 uid="uid://doddqyjh27tdw"]
+
+[ext_resource type="Script" uid="uid://dycysb8joq17f" path="res://addons/diisis/parser/src/resources/line_reader_actor_config.gd" id="1_7y5cq"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_tlad8"]
+font_color = Color(0.6392157, 0.6392157, 0.6392157, 1)
+
+[resource]
+script = ExtResource("1_7y5cq")
+default_settings = SubResource("LabelSettings_tlad8")
+metadata/_custom_type_script = "uid://dycysb8joq17f"

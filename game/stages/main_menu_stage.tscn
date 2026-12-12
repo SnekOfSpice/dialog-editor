@@ -13,7 +13,6 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("3_fjoxk")
 script = ExtResource("1_wqqgh")
-game_stage = 1
 
 [node name="Background" type="Sprite2D" parent="." unique_id=1490038313]
 unique_name_in_owner = true

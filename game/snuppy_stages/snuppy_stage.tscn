@@ -1,22 +1,34 @@
 [gd_scene format=3 uid="uid://dgbv8je6q1nf7"]
 
 [ext_resource type="Script" uid="uid://q83xlh6byoab" path="res://game/snuppy_stages/snuppystage2.gd" id="1_wuds7"]
+[ext_resource type="Script" uid="uid://dycysb8joq17f" path="res://addons/diisis/parser/src/resources/line_reader_actor_config.gd" id="3_otqo2"]
 [ext_resource type="Script" uid="uid://bqw08o3b22fdc" path="res://game/snuppy_stages/line_reader_custom.gd" id="3_pms35"]
 [ext_resource type="Script" uid="uid://brouc1vl1o5us" path="res://game/snuppy_stages/objects.gd" id="3_x2eff"]
+[ext_resource type="Resource" uid="uid://7ao03lbsc2w1" path="res://game/snuppy_stages/actor_configs/argo.tres" id="4_epi34"]
+[ext_resource type="Resource" uid="uid://bh1qle2oa3jwb" path="res://game/snuppy_stages/actor_configs/audrey.tres" id="5_tlad8"]
 [ext_resource type="Theme" uid="uid://gee0nt5mhjku" path="res://game/visuals/theme/toxic_yuri_vn_theme.tres" id="6_aqeli"]
+[ext_resource type="Resource" uid="uid://dfl51wni4wqmr" path="res://game/snuppy_stages/actor_configs/blank.tres" id="6_ejctb"]
 [ext_resource type="Material" uid="uid://daron3uhruccc" path="res://game/visuals/dither_correction_material.tres" id="6_pxthe"]
 [ext_resource type="Texture2D" uid="uid://u033hc5by020" path="res://game/backgrounds/desert.png" id="6_rra51"]
+[ext_resource type="Resource" uid="uid://04i55h0dqskw" path="res://game/snuppy_stages/actor_configs/haley.tres" id="7_2v0na"]
 [ext_resource type="PackedScene" uid="uid://okxj0h4jwh18" path="res://game/snuppy_stages/windows/image_viewer_window.tscn" id="7_3xf2c"]
 [ext_resource type="PackedScene" uid="uid://cosugqpmyex1j" path="res://game/snuppy_stages/windows/chat_log_window.tscn" id="7_j1uqk"]
 [ext_resource type="Texture2D" uid="uid://ekgrwcsurmyb" path="res://icon.svg" id="8_7jfvv"]
 [ext_resource type="PackedScene" uid="uid://qkegdwc8ux5o" path="res://game/snuppy_stages/black_fade.tscn" id="8_50byo"]
+[ext_resource type="Resource" uid="uid://doddqyjh27tdw" path="res://game/snuppy_stages/actor_configs/harshnoise.tres" id="8_c4m5f"]
 [ext_resource type="PackedScene" uid="uid://ern10pbw5tlc" path="res://game/snuppy_stages/windows/wave_form_window.tscn" id="9_knhaa"]
 [ext_resource type="Script" uid="uid://c2vvnjn4tl6a7" path="res://game/stages/game_camera.gd" id="9_lbjue"]
+[ext_resource type="Resource" uid="uid://bj78kjcukw5oj" path="res://game/snuppy_stages/actor_configs/leah.tres" id="9_yqvtf"]
+[ext_resource type="Resource" uid="uid://ddd2dd052ks1i" path="res://game/snuppy_stages/actor_configs/maya.tres" id="10_c4m5f"]
 [ext_resource type="Texture2D" uid="uid://dno3qlric4rke" path="res://game/snuppy_stages/windows/icon_chat.png" id="10_pms35"]
 [ext_resource type="Texture2D" uid="uid://bnwv6gfnnbq6d" path="res://game/snuppy_stages/windows/icon_call.png" id="11_n0qn6"]
+[ext_resource type="Resource" uid="uid://q162072ptrcv" path="res://game/snuppy_stages/actor_configs/noni.tres" id="11_yqvtf"]
 [ext_resource type="PackedScene" uid="uid://cjy7vf1xrnq5y" path="res://game/screens/chapter_cover.tscn" id="12_vf2y4"]
+[ext_resource type="Resource" uid="uid://bw8eqfkcl88c0" path="res://game/snuppy_stages/actor_configs/roaches.tres" id="12_vsv0r"]
+[ext_resource type="Resource" uid="uid://cjjwnkdvkqt1d" path="res://game/snuppy_stages/actor_configs/vanessa.tres" id="13_kvnjk"]
 [ext_resource type="PackedScene" uid="uid://biu88w163ploy" path="res://game/systems/cheats.tscn" id="13_qackq"]
 [ext_resource type="Script" uid="uid://byyv78vc44g4u" path="res://game/stages/start_cover.gd" id="13_qfsh6"]
+[ext_resource type="Resource" uid="uid://dkvqw082xbvb7" path="res://game/snuppy_stages/actor_configs/xelia.tres" id="14_e4wjf"]
 [ext_resource type="Shader" uid="uid://bhcpxuibbsole" path="res://game/snuppy_stages/one_fadeout.gdshader" id="15_heqc4"]
 [ext_resource type="Shader" uid="uid://dh14tp6f61jea" path="res://game/snuppy_stages/sps_dither.gdshader" id="15_j1uqk"]
 [ext_resource type="Shader" uid="uid://oj2v8kbp13pd" path="res://game/snuppy_stages/static.gdshader" id="17_dc0ef"]
@@ -141,6 +153,19 @@ color = Color(0, 0, 0, 0.858824)
 unique_name_in_owner = true
 script = ExtResource("3_pms35")
 show_text_during_text = false
+actor_config = Dictionary[String, ExtResource("3_otqo2")]({
+"Maya": ExtResource("10_c4m5f"),
+"argo": ExtResource("4_epi34"),
+"audrey": ExtResource("5_tlad8"),
+"blank": ExtResource("6_ejctb"),
+"haley": ExtResource("7_2v0na"),
+"harshnoise": ExtResource("8_c4m5f"),
+"leah": ExtResource("9_yqvtf"),
+"noni": ExtResource("11_yqvtf"),
+"roaches": ExtResource("12_vsv0r"),
+"vanessa": ExtResource("13_kvnjk"),
+"xelia": ExtResource("14_e4wjf")
+})
 blank_names = Array[String](["narrator"])
 name_style = 1
 name_label = NodePath("SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/DefaultTextContainer/HBoxContainer/PanelContainer/VBoxContainer/NameContainer/NameLabel")
