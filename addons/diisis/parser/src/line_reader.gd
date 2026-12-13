@@ -1298,26 +1298,26 @@ func _physics_process(delta: float) -> void:#(delta: float) -> void:
 			return
 		
 		if not _has_executed:
-			ParserEvents.instruction_started_after_delay.emit(_execution_text, _delay_before)
+			ParserEvents.instruction_started_after_delay.emit(execution_text, _delay_before)
 			_has_executed = true
-			_has_received_execute_callback = not _execute(_execution_text)
+			_has_received_execute_callback = not _execute(execution_text)
 		
 		if not _has_received_execute_callback:
 			return
 		
 		if _delay_after > 0:
 			if _delay_after_max == _delay_after:
-				ParserEvents.instruction_completed.emit(_execution_text, _delay_after_max)
+				ParserEvents.instruction_completed.emit(execution_text, _delay_after_max)
 			_delay_after -= delta
 			if _delay_after <= 0:
-				ParserEvents.instruction_completed_after_delay.emit(_execution_text, _delay_after_max)
+				ParserEvents.instruction_completed_after_delay.emit(execution_text, _delay_after_max)
 				_emitted_complete = true
 			return
 		elif not _emitted_complete:
-			ParserEvents.instruction_completed.emit(_execution_text, _delay_after_max)
+			ParserEvents.instruction_completed.emit(execution_text, _delay_after_max)
 		
 		_on_instruction_wrapped_completed()
-		ParserEvents.instruction_completed_after_delay.emit(_execution_text, _delay_after_max)
+		ParserEvents.instruction_completed_after_delay.emit(execution_text, _delay_after_max)
 		
 		is_executing = false
 		return
@@ -3395,7 +3395,9 @@ var _delay_after := 0.0:
 		_delay_after = value
 		_delay_after_max = _delay_after
 var _delay_after_max : float
-var _execution_text := ""
+# NOTE: keep this public because at least loner dog needed that
+## Currently running instruction. Check for [member is_executing] first.
+var execution_text := ""
 ## This variable determines if [LineReader] is currently awaiting the callback of [method Parser.function_acceded].
 ## [br][b]Do not write to it.[/b]
 var is_executing := false
@@ -3407,7 +3409,7 @@ func _serialize_instruction_handler_data() -> Dictionary:
 	return {
 		"delay_before" : _delay_before,
 		"delay_after" : _delay_after,
-		"_execution_text" : _execution_text,
+		"execution_text" : execution_text,
 		"is_executing" : is_executing,
 		"_has_executed" : _has_executed,
 		"_has_received_execute_callback" : _has_received_execute_callback,
@@ -3422,9 +3424,9 @@ func finish_waiting_for_instruction():
 	_has_received_execute_callback = true
 	
 	if not _emitted_complete and _delay_after <= 0:
-		ParserEvents.instruction_completed.emit(_execution_text, _delay_after)
+		ParserEvents.instruction_completed.emit(execution_text, _delay_after)
 		_on_instruction_wrapped_completed()
-		ParserEvents.instruction_completed_after_delay.emit(_execution_text, _delay_after)
+		ParserEvents.instruction_completed_after_delay.emit(execution_text, _delay_after)
 		is_executing = false
 		_emitted_complete = true
 
@@ -3432,11 +3434,11 @@ func _wrapper_execute(text : String, delay_before_seconds := 0.0, delay_after_se
 	await get_tree().process_frame
 	_delay_after = delay_after_seconds
 	_delay_before = delay_before_seconds
-	_execution_text = text
+	execution_text = text
 	_has_executed = false
 	is_executing = true
 	_has_received_execute_callback = true
-	ParserEvents.instruction_started.emit(_execution_text, _delay_before)
+	ParserEvents.instruction_started.emit(execution_text, _delay_before)
 	_emitted_complete = false
 
 func _get_property_from_self_or_autoload(property:String):

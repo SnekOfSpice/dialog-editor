@@ -98,15 +98,11 @@ func start():
 			credits.get_child(0).get_material().set_shader_parameter(param, param_settings.get(param))
 		await get_tree().create_timer(step_length).timeout
 		i += 1
-	#await get_tree().create_timer(riser_length).timeout
 	
 	Sound.fade_out_bgm(0)
 	if Game.snuppy_stage:
-		#GameWorld.game_stage.hide_ui()
 		Game.snuppy_stage.find_child("ControlsContainer").visible = false
-	#await get_tree().create_timer(2.0).timeout
 	
-	#await get_tree().create_timer(4.0).timeout
 	$Logo.visible = false
 	$Black.modulate.a = 1.0
 	Sound.play_bgm("credits")
@@ -161,9 +157,6 @@ func start():
 	await black_tween.finished
 	
 	await get_tree().create_timer(2.0).timeout
-	
-	
-	
 	
 	await get_tree().create_timer(8.0).timeout
 	%MessageContainer.visible = false

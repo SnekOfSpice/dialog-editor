@@ -44,7 +44,7 @@ Sound="*uid://c0in5m4lpc6o3"
 
 [diisis]
 
-project/file/path="res://game/diisis_integration/ld_script.json"
+project/file/path="res://game/diisis_integration/script.json"
 
 [display]
 

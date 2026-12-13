@@ -7,5 +7,6 @@ font_color = Color(0.6392157, 0.6392157, 0.6392157, 1)
 
 [resource]
 script = ExtResource("1_7y5cq")
+name_display = "Harsh Noise"
 default_settings = SubResource("LabelSettings_tlad8")
 metadata/_custom_type_script = "uid://dycysb8joq17f"

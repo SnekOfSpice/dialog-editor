@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://baiq36mlxyovb"]
 
-[ext_resource type="Script" uid="uid://dibqp2og542ij" path="res://game/snuppy_stages/control_window.gd" id="1_hu5tn"]
+[ext_resource type="Script" uid="uid://dibqp2og542ij" path="res://game/snuppy_stages/windows/control_window.gd" id="1_2reoe"]
 
 [node name="ControlWindow" type="VBoxContainer" unique_id=733685809]
 anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 27.0
 grow_horizontal = 2
-script = ExtResource("1_hu5tn")
+script = ExtResource("1_2reoe")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1687962153]
 layout_mode = 2

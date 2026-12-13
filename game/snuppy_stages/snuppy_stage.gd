@@ -1,7 +1,6 @@
-extends Stage
+extends Node
 class_name SnuppyStage
 
-@onready var characters := {}
 
 const PATH := "res://game/snuppy_stages/snuppy_stage.tscn"
 
@@ -31,10 +30,7 @@ var meta_blocker := false
 var screen_close_blocker := false
 @onready var camera = %Camera2D
 @onready var overlay_fade_out = find_child("FadeOut").get_node("ColorRect")
-@onready var overlay_orgasm = find_child("Orgasm").get_node("ColorRect")
 
-
-@onready var orgasm_mat = overlay_orgasm.get_material()
 @onready var fade_mat = overlay_fade_out.get_material()
 
 var target_lod := 0.0
@@ -43,6 +39,8 @@ var target_mix := 0.0
 @onready var windows : Array = find_child("Windows").get_children()
 var last_body_label_target := 0
 var target_label_id_by_actor := {}
+var non_default_text_container_ids := []
+var non_default_text_container_ids_full_cover := []
 
 func get_default_targets() -> Dictionary:
 	var result := {}
@@ -57,6 +55,12 @@ func _ready():
 		Sound.play_bgm("argo_default")
 	else:
 		set_background("black")
+	for container : SnuppyTextContainer in %TextContainers.get_children():
+		if container == %DefaultTextContainer:
+			continue
+		non_default_text_container_ids.append(container.target_id)
+		if container.full_cover:
+			non_default_text_container_ids_full_cover.append(container)
 	set_shock_overlay(false, 0)
 	find_child("Portrait").visible = false
 	find_child("CreditsLayer").visible = false
@@ -82,10 +86,6 @@ func _ready():
 	line_reader.text_speed = Options.text_speed
 	line_reader.auto_continue_delay = Options.auto_continue_delay
 	
-	for character in find_child("Characters").get_children():
-		character.visible = false
-	
-	#grab_focus()
 	
 	tree_exiting.connect(on_tree_exit)
 	
@@ -130,7 +130,7 @@ func conditional_hide():
 			"black_fade", "splash_text", "suicide_visual", "start_opening_splash"
 		]
 	for n in transitionable_function_names:
-		if n in line_reader._execution_text:
+		if n in line_reader.execution_text:
 			var next_data : Dictionary = Parser.get_next_line_data()
 			if next_data.get("line_type") == DIISIS.LineType.INSTRUCTION:
 				if next_data.get("content").get("name") in transitionable_function_names:
@@ -145,7 +145,7 @@ func on_read_new_line(_line_index:int):
 			"black_fade", "splash_text", "suicide_visual", "start_opening_splash"
 		]
 		for n in transitionable_function_names:
-			if n in line_reader._execution_text:
+			if n in line_reader.execution_text:
 				var next_data : Dictionary = Parser.get_next_line_data()
 				if next_data.get("line_type") == DIISIS.LineType.INSTRUCTION:
 					if next_data.get("content").get("name") in transitionable_function_names:
@@ -173,15 +173,8 @@ func _process(_delta: float) -> void:
 	fade_mat.set_shader_parameter("lod", lerp(fade_mat.get_shader_parameter("lod"), target_lod, 0.02))
 	fade_mat.set_shader_parameter("mix_percentage", lerp(fade_mat.get_shader_parameter("mix_percentage"), target_mix, 0.02))
 	
-	
-	orgasm_mat.set_shader_parameter("lod", lerp(orgasm_mat.get_shader_parameter("lod"), 0.0, 0.000175))
-	
 	find_child("VFXLayer").position = -camera.offset * camera.zoom.x
 
-func cum(_voice:String):
-	orgasm_mat.set_shader_parameter("lod", 1.8)
-	
-	get_tree().create_timer(1.5).timeout.connect(orgasm_mat.set_shader_parameter.bind("lod", 1.4))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not Game.screen.is_empty():
@@ -388,32 +381,24 @@ func on_actor_name_changed(
 			else:
 				get_chatlog_window(target_id).set_portrait(actor_name)
 
-func hide_portrait():
-	%DefaultTextContainer.find_child("Portrait").visible = false
-	%EndingCoverText.find_child("Portrait").visible = false
-	%EndingCoverText2.find_child("Portrait").visible = false
-	%EndingCoverText3.find_child("Portrait").visible = false
 
+func hide_portrait():
+	for container : SnuppyTextContainer in %TextContainers.get_children():
+		if container.use_portrait:
+			container.find_child("Portrait").visible = false
+
+func get_portrait_node(target_id) -> TextureRect:
+	for container : SnuppyTextContainer in %TextContainers.get_children():
+		if container.target_id == target_id:
+			return container.find_child("Portrait")
+	return null
 func set_game_stage_portrait(target_id:int, actor:String):
 	if actor in Parser.line_reader.blank_names:
-		if target_id == 0:
-			%DefaultTextContainer.find_child("Portrait").visible = false
-		elif target_id == 10:
-			%EndingCoverText.find_child("Portrait").visible = false
-		elif target_id == 11:
-			%EndingCoverText2.find_child("Portrait").visible = false
-		elif target_id == 12:
-			%EndingCoverText3.find_child("Portrait").visible = false
+		var portrait := get_portrait_node(target_id)
+		if portrait:
+			portrait.visible = false
 	else:
-		var portrait : TextureRect
-		if target_id == 0:
-			portrait = %DefaultTextContainer.find_child("Portrait")
-		elif target_id == 10:
-			portrait = %EndingCoverText.find_child("Portrait")
-		elif target_id == 11:
-			portrait = %EndingCoverText2.find_child("Portrait")
-		elif target_id == 12:
-			portrait = %EndingCoverText3.find_child("Portrait")
+		var portrait : TextureRect = get_portrait_node(target_id)
 		portrait.visible = true
 		portrait.texture = load("res://game/characters/portraits/%s.png" % actor)
 		
@@ -432,16 +417,10 @@ func set_callable_upon_blocker_clear(callable:Callable):
 func serialize() -> Dictionary:
 	var result := {}
 	
-	var character_data := {}
-	for character : Character in find_child("Characters").get_children():
-		character_data[character.character_name] = character.serialize()
-	
-	result["character_data"] = character_data
 	result["cg"] = cg
 	result["cg_position"] = cg_position
 	result["base_cg_offset"] = base_cg_offset
 	result["background"] = background
-	result["objects"] = %Objects.serialize()
 	
 	result["start_cover_visible"] = find_child("StartCover").visible
 	result["fade_out_lod"] = overlay_fade_out.get_material().get_shader_parameter("lod")
@@ -464,11 +443,8 @@ func serialize() -> Dictionary:
 		var data := window.serialize()
 		window_data_by_uid[int(data.get("uid"))] = data
 	result["windows"] = window_data_by_uid
-	result["text_content_default"] = serialize_text_content(%DefaultTextContainer)
-	result["text_content_full"] = serialize_text_content(%FullCoverText)
-	result["text_content_ending"] = serialize_text_content(%EndingCoverText)
-	result["text_content_ending2"] = serialize_text_content(%EndingCoverText2)
-	result["text_content_ending3"] = serialize_text_content(%EndingCoverText3)
+	for container : Control in %TextContainers.get_children():
+		result[container.name] = serialize_text_content(container)
 	
 	return result
 
@@ -486,11 +462,7 @@ func deserialize_text_content(root:Control, data:Dictionary) -> void:
 	root.find_child("BodyLabel").visible_characters = data.get("visible_characters", -1)
 
 func deserialize(data:Dictionary):
-	var character_data : Dictionary = data.get("character_data", {})
-	for character : Character in find_child("Characters").get_children():
-		character.deserialize(character_data.get(character.character_name, {}))
 	
-	%Objects.deserialize(data.get("objects", {}))
 	%Camera2D.deserialize(data.get("camera", {}))
 	
 	var cg_name : String = data.get("cg", "")
@@ -543,11 +515,8 @@ func deserialize(data:Dictionary):
 		windows_by_index.get(index).move_to_top(false)
 	find_child("Portrait").visible = data.get("portrait_visible", false)
 	
-	deserialize_text_content(%DefaultTextContainer, data.get("text_content_default", {}))
-	deserialize_text_content(%FullCoverText, data.get("text_content_full", {}))
-	deserialize_text_content(%EndingCoverText, data.get("text_content_ending", {}))
-	deserialize_text_content(%EndingCoverText2, data.get("text_content_ending2", {}))
-	deserialize_text_content(%EndingCoverText3, data.get("text_content_ending3", {}))
+	for container : Control in %TextContainers.get_children():
+		deserialize_text_content(container, data.get(container.name, {}))
 	
 	set_shock_overlay(data.get("shock_enabled", false), 0)
 	show_ui()
@@ -555,11 +524,6 @@ func deserialize(data:Dictionary):
 var actor_by_portrait_index := {}
 var emit_insutrction_complete_on_cg_hide :bool
 
-func get_character(character_name:String) -> Character:
-	for child : Character in %Characters.get_children():
-		if child.character_name == character_name:
-			return child
-	return null
 
 func _on_history_button_pressed() -> void:
 	Game.set_screen(CONST.SCREEN_HISTORY)
@@ -586,49 +550,41 @@ func get_chatlog_window(id:int) -> ChatLogWindow:
 	var window : ChatLogWindow = vnui.find_child("ChatLogWindow%s"%id)
 	return window
 
-func get_body_label(target_id:int):
-	if target_id == 0:
-		return %DefaultTextContainer.find_child("BodyLabel")
-	elif target_id == 6:
-		return %FullCoverText.find_child("BodyLabel")
-	elif target_id == 10:
-		return %EndingCoverText.find_child("BodyLabel")
-	elif target_id == 11:
-		return %EndingCoverText2.find_child("BodyLabel")
-	elif target_id == 12:
-		return %EndingCoverText3.find_child("BodyLabel")
-	else:
-		return get_chatlog_window(target_id).get_body_label()
+
+func get_text_container(target_id : int) -> Control:
+	for container : SnuppyTextContainer in %TextContainers.get_children():
+		if container.target_id == target_id:
+			return container
+	return null
+
+func get_body_label(target_id:int) -> RichTextLabel:
+	var container := get_text_container(target_id)
+	if container:
+		return container.find_child("BodyLabel")
+	return get_chatlog_window(target_id).get_body_label()
 
 func hide_default_text_container():
 	%DefaultTextContainer.visible = false
+
+
 var are_words_being_spoken := true
 func set_target_labels(actor:String, target_id:int, force_show:=true, as_voice_message:=false):
-	#print("as voice ", as_voice_message)
-	#GoBackHandler.store_into_subaddress(target_label_id_by_actor.duplicate(),
-		#targets_by_subaddress, Parser.line_reader.get_subaddress())
 	target_label_id_by_actor[actor] = target_id
 	var is_texting := target_id in [3,5,7,8,9]
-	#var is_digital := target_id in [3,4,5,7,8,9]
+	
 	are_words_being_spoken = not is_texting
 	## all of this is super hacky for the ending and not reusable at all lmfao
-	if target_id in [6, 10, 11, 12]:
-		if target_id in [6]:
+	if target_id in non_default_text_container_ids:
+		if target_id in non_default_text_container_ids_full_cover:
 			hide_all_windows(false)
 		%DefaultTextContainer.visible = false
-		if target_id == 6:
-			%FullCoverText.visible = true
-		elif target_id == 10:
-			%EndingCoverText.visible = true
-		elif target_id == 11:
-			%EndingCoverText2.visible = true
-		elif target_id == 12:
-			%EndingCoverText3.visible = true
+		var container : SnuppyTextContainer = get_text_container(target_id)
+		container.visible = true
 	else:
-		%FullCoverText.visible = false
-		%EndingCoverText.visible = false
-		%EndingCoverText2.visible = false
-		%EndingCoverText3.visible = false
+		for container : Control in %TextContainers.get_children():
+			if container == %DefaultTextContainer:
+				continue
+			container.visible = false
 	%LineReader.name_prefix = "" # this is broken as shit but whatever. fix this after the jam
 	%LineReader.name_suffix = "" # this is broken as shit but whatever. fix this after the jam
 	%LineReader.body_label_tint_lines = false
@@ -643,46 +599,24 @@ func set_target_labels(actor:String, target_id:int, force_show:=true, as_voice_m
 		%LineReader.custom_text_speed_override = -1
 		%LineReader.body_label_prefix = ""
 		%LineReader.body_label_suffix = ""
-		#%LineReader.name_prefix_by_actor[actor_name] = ""
-		#%LineReader.name_suffix_by_actor[actor_name] = ""
 		%LineReader.keep_past_lines = false
-	elif target_id in [6, 10, 11, 12]:
+	elif target_id in non_default_text_container_ids:
 		%LineReader.custom_text_speed_override = -1
-		if target_id == 6:
-			%LineReader.text_container = %FullCoverText
-			%LineReader.set_body_label(%FullCoverText.find_child("BodyLabel"), false)
-			var name_label = %FullCoverText.find_child("NameLabel")
-			var name_container = %FullCoverText.find_child("NameLabel")
-			%LineReader.set_name_controls(name_label, name_container)
-		elif target_id == 10:
-			%LineReader.text_container = %EndingCoverText
-			%LineReader.set_body_label(%EndingCoverText.find_child("BodyLabel"), false)
-			var name_label = %EndingCoverText.find_child("NameLabel")
-			var name_container = %EndingCoverText.find_child("NameLabel")
-			%LineReader.set_name_controls(name_label, name_container)
-		elif target_id == 11:
-			%LineReader.text_container = %EndingCoverText2
-			%LineReader.set_body_label(%EndingCoverText2.find_child("BodyLabel"), false)
-			var name_label = %EndingCoverText2.find_child("NameLabel")
-			var name_container = %EndingCoverText2.find_child("NameLabel")
-			%LineReader.set_name_controls(name_label, name_container)
-		elif target_id == 12:
-			%LineReader.text_container = %EndingCoverText3
-			%LineReader.set_body_label(%EndingCoverText3.find_child("BodyLabel"), false)
-			var name_label = %EndingCoverText3.find_child("NameLabel")
-			var name_container = %EndingCoverText3.find_child("NameLabel")
-			%LineReader.set_name_controls(name_label, name_container)
+		
+		# assign nodes
+		var container : SnuppyTextContainer = get_text_container(target_id)
+		%LineReader.text_container = container
+		%LineReader.set_body_label(container.find_child("BodyLabel"), false)
+		var name_label = container.find_child("NameLabel")
+		var name_container = container.find_child("NameLabel")
+		%LineReader.set_name_controls(name_label, name_container)
+		
 		%LineReader.custom_text_speed_override = -1
 		%LineReader.body_label_prefix = ""
 		%LineReader.body_label_suffix = ""
-		#%LineReader.name_prefix_by_actor[actor_name] = ""
-		#%LineReader.name_suffix_by_actor[actor_name] = ""
 		%LineReader.keep_past_lines = false
 	else:
 		var vnui : Control = find_child("VNUI")
-		#if last_body_label_target in [3,4,5]:
-			#var ui_fix_window : ChatLogWindow = vnui.find_child("ChatLogWindow%s"%last_body_label_target)
-			#ui_fix_window.get_text_container().visible = true
 		var window : ChatLogWindow = vnui.find_child("ChatLogWindow%s"%target_id)
 		%LineReader.set_body_label(window.get_body_label(), false)
 		%LineReader.set_name_controls(window.get_name_label(), window.get_name_container())
@@ -693,8 +627,6 @@ func set_target_labels(actor:String, target_id:int, force_show:=true, as_voice_m
 			%LineReader.body_label_suffix = "[/code]"
 			%LineReader.name_prefix = "[code]"
 			%LineReader.name_suffix = "[/code]"
-			#%LineReader.name_prefix_by_actor[actor_name] = "[code]"
-			#%LineReader.name_suffix_by_actor[actor_name] = "[/code]"
 			if last_body_label_target != target_id and not window.visible:
 				window.clear_past_container()
 			%LineReader.enable_keep_past_lines(
@@ -702,7 +634,6 @@ func set_target_labels(actor:String, target_id:int, force_show:=true, as_voice_m
 			)
 			if as_voice_message:
 				%LineReader.custom_text_speed_override = -1
-				#window.get_body_label().text = str("[color=#%s]" , window.get_body_label().text, "[/color]") % %LineReader._get_actor_color(actor_name).to_html()
 				%LineReader.body_label_tint_lines = true
 				await get_tree().process_frame
 				window.build_waveform()
@@ -714,8 +645,6 @@ func set_target_labels(actor:String, target_id:int, force_show:=true, as_voice_m
 			%LineReader.custom_text_speed_override = -1
 			%LineReader.body_label_prefix = ""
 			%LineReader.body_label_suffix = ""
-			#%LineReader.name_prefix_by_actor[actor_name] = ""
-			#%LineReader.name_suffix_by_actor[actor_name] = ""
 			%LineReader.keep_past_lines = false
 		if force_show:
 			window.move_to_top()
@@ -788,9 +717,6 @@ func set_background(new_bg_key:String, fade_time:=0.0):
 		fade_tween.finished.connect(old_node.queue_free)
 	
 	background = new_bg_key
-	
-	#if is_instance_valid(GameWorld.game_stage):
-		#GameWorld.game_stage.get_node("Objects").hide_all()
 		
 func hide_window(id:int):
 	for window : CustomWindow in windows:
@@ -807,11 +733,9 @@ func move_window(id:int, x:int, y:int):
 
 
 func clear_text_bodies():
-	%DefaultTextContainer.find_child("BodyLabel").text = ""
-	%FullCoverText.find_child("BodyLabel").text = ""
-	%EndingCoverText.find_child("BodyLabel").text = ""
-	%EndingCoverText2.find_child("BodyLabel").text = ""
-	%EndingCoverText3.find_child("BodyLabel").text = ""
+	for container : SnuppyTextContainer in %TextContainers.get_children():
+		container.find_child("BodyLabel").text = ""
+	
 	for window : CustomWindow in windows:
 		if window is ChatLogWindow:
 			window.get_body_label().text = ""
@@ -857,8 +781,6 @@ func is_window_overlapping(window_to_check:CustomWindow):
 			return true
 	return false
 
-func get_screen_container() -> Control:
-	return find_child("ScreenContainer")
 
 var shock_tween
 var shock_enabled : bool
