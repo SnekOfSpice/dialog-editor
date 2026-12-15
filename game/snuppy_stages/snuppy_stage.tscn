@@ -689,6 +689,7 @@ visible = false
 layout_mode = 1
 
 [node name="DevModeLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=1092121756]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5

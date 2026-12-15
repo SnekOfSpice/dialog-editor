@@ -42,11 +42,6 @@ var target_label_id_by_actor := {}
 var non_default_text_container_ids := []
 var non_default_text_container_ids_full_cover := []
 
-func get_default_targets() -> Dictionary:
-	var result := {}
-	for actor in line_reader.actor_config.keys():
-		result[actor] = 0
-	return result
 
 func _ready():
 	if Parser.page_index == 0 and line_reader.line_index == 0:
@@ -67,9 +62,9 @@ func _ready():
 	find_child("BlackLayer").visible = true
 	find_child("Suicide").visible = false
 	find_child("PsychedelicsLayer").visible = false
-	find_child("DevModeLabel").visible = devmode_enabled
+	%DevModeLabel.visible = devmode_enabled
 	target_label_id_by_actor = get_default_targets()
-	#GoBackHandler.store_into_subaddress(get_default_targets(), targets_by_subaddress, "0.0.0")
+	
 	find_child("StartCover").visible = true
 	ParserEvents.actor_name_changed.connect(on_actor_name_changed)
 	ParserEvents.actor_name_about_to_change.connect(on_actor_name_about_to_change)
@@ -77,8 +72,6 @@ func _ready():
 	ParserEvents.instruction_started.connect(on_instruction_started)
 	ParserEvents.line_started.connect(on_read_new_line)
 	ParserEvents.dialog_line_args_passed.connect(on_dialog_line_args_passed)
-	#ParserEvents.go_back_accepted.connect(on_go_back_accepted)
-	#ParserEvents.start_new_dialine.connect(on_start_new_dialine)
 	
 	Game.snuppy_stage = self
 	
@@ -152,14 +145,24 @@ func on_read_new_line(_line_index:int):
 						hide_ui()
 						break
 
+
+func get_default_targets() -> Dictionary:
+	var result := {}
+	for actor in line_reader.actor_config.keys():
+		result[actor] = 0
+	return result
+
+
 func on_tree_exit():
 	Game.snuppy_stage = null
+
 
 func on_instruction_started(
 	_instruction_text : String,
 	_delay : float,
 ):
 	find_child("StartCover").visible = false
+
 
 func show_start_cover():
 	find_child("StartCover").visible = true
@@ -214,9 +217,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Game.set_screen("")
 		else:
 			Game.set_screen(CONST.SCREEN_HISTORY)
-		
-	#elif event.is_action_pressed("go_back"):
-		#line_reader.request_go_back()
+
 
 func attempt_advance(event:InputEvent):
 	if event.is_shift_pressed() and event is InputEventKey:
@@ -308,17 +309,18 @@ func set_cg(cg_name:String, fade_in_duration:float, cg_root:Control):
 		container.position.y = - overshoot.y * 0.5
 	base_cg_offset = container.position
 	
-	
-	
 	cg = cg_name
+
 
 func set_cg_top(cg_name:String, fade_in_duration:float):
 	cg_position = "top"
 	set_cg(cg_name, fade_in_duration, find_child("CGTopContainer"))
 
+
 func set_cg_bottom(cg_name:String, fade_in_duration:float):
 	cg_position = "bottom"
 	set_cg(cg_name, fade_in_duration, find_child("CGBottomContainer"))
+
 
 func set_cg_offset(offset:Vector2):
 	find_child("CGTopContainer").position = offset + base_cg_offset
@@ -336,7 +338,8 @@ func hide_cg(fade_out := 0.0):
 	for cg_root : Control in cg_roots:
 		t.tween_property(cg_root, "modulate:a", 0, fade_out)
 	t.finished.connect(_clear_cg)
-	
+
+
 func _clear_cg():
 	for cg_root : Control in cg_roots:
 		cg_root.visible = false
@@ -346,11 +349,7 @@ func _clear_cg():
 		if emit_insutrction_complete_on_cg_hide:
 			Parser.function_acceded()
 			emit_insutrction_complete_on_cg_hide = false
-	
-	#if stylebox_regular:
-		#var ui1panel : PanelContainer = find_child("TextContainer1").find_child("Panel")
-		#ui1panel.add_theme_stylebox_override("panel", stylebox_regular)
-	
+
 
 func on_actor_name_changed(
 	actor: String,
@@ -362,7 +361,6 @@ func on_actor_name_changed(
 			actor_name = "narrator"
 		var target_id : int = target_label_id_by_actor.get(actor, 0)
 		if target_id in [6, 12]:
-			#find_child("Portrait").visible = false
 			return
 		if target_id in [0, 10, 11, 12]:
 			actor_by_portrait_index[target_id] = actor_name
