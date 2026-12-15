@@ -311,9 +311,9 @@ func hide_default_text_container():
 
 
 func suicide_visual():
-	var layer : CanvasLayer = find_child("Suicide")
+	var layer : CanvasLayer = %Suicide
 	layer.visible = true
-	var floaty : ColorRect = layer.find_child("Floaty")
+	var floaty : ColorRect = %Floaty
 	floaty.color.a = 0
 	hide_all_windows(false)
 	Game.snuppy_stage.hide_ui()
@@ -329,9 +329,11 @@ func suicide_visual():
 	
 	return true
 
+
 func set_up_ending_window_positions():
 	move_window(1, 436, 587)
 	move_window(2,  31,  84)
+
 
 func set_up_meltdown_window_positions():
 	# magic numbers based on visual
@@ -340,6 +342,7 @@ func set_up_meltdown_window_positions():
 	move_window(9,  62, 313)
 	move_window(5,   2, 564)
 	move_window(7, 536, 179)
-	
+
+
 func set_shock_overlay(enabled:bool, fade_time:float):
 	Game.snuppy_stage.set_shock_overlay(enabled, fade_time)

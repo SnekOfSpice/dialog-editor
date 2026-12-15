@@ -25,7 +25,6 @@
 [ext_resource type="PackedScene" uid="uid://cjy7vf1xrnq5y" path="res://game/screens/chapter_cover.tscn" id="12_vf2y4"]
 [ext_resource type="Resource" uid="uid://bw8eqfkcl88c0" path="res://game/snuppy_stages/actor_configs/roaches.tres" id="12_vsv0r"]
 [ext_resource type="Resource" uid="uid://cjjwnkdvkqt1d" path="res://game/snuppy_stages/actor_configs/vanessa.tres" id="13_kvnjk"]
-[ext_resource type="PackedScene" uid="uid://biu88w163ploy" path="res://game/systems/cheats.tscn" id="13_qackq"]
 [ext_resource type="Script" uid="uid://byyv78vc44g4u" path="res://game/stages/start_cover.gd" id="13_qfsh6"]
 [ext_resource type="Resource" uid="uid://dkvqw082xbvb7" path="res://game/snuppy_stages/actor_configs/xelia.tres" id="14_e4wjf"]
 [ext_resource type="Shader" uid="uid://bhcpxuibbsole" path="res://game/snuppy_stages/shaders/one_fadeout.gdshader" id="15_heqc4"]
@@ -202,7 +201,7 @@ mouse_filter = 2
 
 [node name="DitherLayer2" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1293371998]
 
-[node name="Dither" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/DitherLayer2" unique_id=225993170]
+[node name="BGDither" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/DitherLayer2" unique_id=225993170]
 material = SubResource("ShaderMaterial_ij3no")
 anchors_preset = 15
 anchor_right = 1.0
@@ -210,10 +209,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-
-[node name="VFX" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1364551865]
-
-[node name="VFXLayer" type="Node2D" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VFX" unique_id=1535681094]
 
 [node name="FadeOut" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1376694010]
 
@@ -590,6 +585,7 @@ offset_left = 453.0
 offset_top = 447.0
 offset_right = 981.0
 offset_bottom = 601.0
+is_voice_call = true
 id = 4
 title = "window.bark"
 icon = ExtResource("11_n0qn6")
@@ -692,20 +688,6 @@ mouse_filter = 2
 visible = false
 layout_mode = 1
 
-[node name="Cheats" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=539649930 instance=ExtResource("13_qackq")]
-visible = false
-layout_mode = 1
-
-[node name="ScreenContainer" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=1660932686]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
 [node name="DevModeLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=1092121756]
 layout_mode = 1
 anchors_preset = 5
@@ -735,9 +717,10 @@ color = Color(0, 0, 0, 1)
 script = ExtResource("13_qfsh6")
 
 [node name="Suicide" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1415906554]
+unique_name_in_owner = true
 visible = false
 
-[node name="ColorRect3" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/Suicide" unique_id=1083461723]
+[node name="BlackBG" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/Suicide" unique_id=1083461723]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -746,6 +729,7 @@ grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
 [node name="Floaty" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/Suicide" unique_id=1096555274]
+unique_name_in_owner = true
 material = SubResource("ShaderMaterial_d8rgb")
 anchors_preset = 15
 anchor_right = 1.0
@@ -755,7 +739,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 1, 1, 0.831373)
 
-[node name="ColorRect2" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/Suicide" unique_id=1374423409]
+[node name="Desaturation" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/Suicide" unique_id=1374423409]
 material = SubResource("ShaderMaterial_nhjyc")
 anchors_preset = 15
 anchor_right = 1.0

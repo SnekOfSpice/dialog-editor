@@ -70,6 +70,7 @@ func play_bgm(bgm:String, fade_in:=0.0, from:=0.0):
 	if not ResourceLoader.exists(music_path):
 		push_error(str("Couldn't fetch file for music key \"", bgm_key, "\""))
 		return
+	
 	music_player.stream = load(music_path)
 	music_player.volume_db = -80
 	music_player.set_bus("Music")

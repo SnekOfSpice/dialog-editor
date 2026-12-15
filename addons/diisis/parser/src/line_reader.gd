@@ -3673,3 +3673,7 @@ func _str_to_typed(value:String, type:int):
 
 func _get_next_natural_line(for_type : DIISISGlobal.LineType = DIISISGlobal.LineType.TEXT):
 	return Parser.get_next_natural_line_address(Parser.page_index, line_index, for_type)
+
+
+func is_reading_blank_name() -> bool:
+	return current_raw_name in blank_names

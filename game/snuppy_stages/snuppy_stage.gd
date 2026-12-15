@@ -172,8 +172,6 @@ func go_to_main_menu(_unused):
 func _process(_delta: float) -> void:
 	fade_mat.set_shader_parameter("lod", lerp(fade_mat.get_shader_parameter("lod"), target_lod, 0.02))
 	fade_mat.set_shader_parameter("mix_percentage", lerp(fade_mat.get_shader_parameter("mix_percentage"), target_mix, 0.02))
-	
-	find_child("VFXLayer").position = -camera.offset * camera.zoom.x
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -204,9 +202,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					hide_ui()
 				else:
 					show_ui()
-			if InputMap.action_has_event("cheats", event) and OS.has_feature("editor"):
-				find_child("Cheats").visible = not find_child("Cheats").visible
-				
+			
 	if event is InputEventMouse:
 		if event.is_released() and InputMap.action_has_event("ui_cancel", event):
 			Game.set_screen(CONST.SCREEN_OPTIONS)

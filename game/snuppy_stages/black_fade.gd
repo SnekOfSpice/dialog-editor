@@ -52,11 +52,10 @@ func on_full_black_reached():
 		return
 	
 	fade_out()
-	
+
 
 func on_clear_reached():
 	Parser.function_acceded()
-
 
 
 func _on_line_reader_start_black_fade(

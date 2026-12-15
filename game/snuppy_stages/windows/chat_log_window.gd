@@ -1,8 +1,14 @@
 extends CustomWindow
 class_name ChatLogWindow
 
+
+@export var is_voice_call := false
+
 var start_size:Vector2
 var actor : String
+
+
+
 func _ready() -> void:
 	super()
 	close()
@@ -151,13 +157,13 @@ func hide_waveform():
 	%VoiceMessageColorRect.hide()
 
 func play_open_sfx():
-	if id == 4:
+	if is_voice_call:
 		Sound.play_sfx("start_call")
 	else:
 		super()
 
 func play_close_sfx():
-	if id == 4:
+	if is_voice_call:
 		Sound.play_sfx("end_call")
 	else:
 		super()
