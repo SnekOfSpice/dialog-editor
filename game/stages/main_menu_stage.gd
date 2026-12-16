@@ -11,15 +11,6 @@ enum GameStageName {
 @export var game_stage : GameStageName
 
 func _ready() -> void:
-	match game_stage:
-		GameStageName.VN_DEFAULT:
-			if ResourceLoader.exists("res://game/diisis_integration/demo_script.json"):
-				Parser.load_file("res://game/diisis_integration/demo_script.json")
-		GameStageName.SNUPPY:
-			if ResourceLoader.exists("res://game/diisis_integration/ld_script.json"):
-				Parser.load_file("res://game/diisis_integration/ld_script.json")
-	
-	
 	Game.hook_up_button_sfx(self)
 	set_save_slot(Options.save_slot)
 	%QuitButton.visible = not OS.has_feature("web")

@@ -25,6 +25,11 @@ func _ready() -> void:
 		
 	start_size = size
 
+
+func _process(_delta: float) -> void:
+	super(_delta)
+	_update_visuals()
+
 ## helper function
 func _is_digital() -> bool:
 	return include_title_bar
@@ -113,6 +118,7 @@ func _on_past_container_child_entered_tree(node: Node) -> void:
 			node.meta_clicked.connect(str_open)
 			#node.meta_hover_started.connect(block)
 			#node.meta_hover_ended.connect(unblock)
+	_update_visuals()
 
 func block(_m):
 	Game.snuppy_stage.meta_blocker = true
@@ -122,6 +128,13 @@ func block(_m):
 func _on_body_label_item_rect_changed() -> void:
 	size = Vector2(start_size.x, 1)
 	clamp_to_viewport()
+	_update_visuals()
+
+
+func _update_visuals():
+	%BodyLabel.visible = not %BodyLabel.text.is_empty()
+	%PastContainer.visible = %PastContainer.get_child_count() > 0
+
 
 func str_open(meta:Variant):
 	#GameWorld.game_stage.screen_close_blocker = true

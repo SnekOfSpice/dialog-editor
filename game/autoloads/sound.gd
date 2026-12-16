@@ -38,7 +38,10 @@ func set_audio_player_volume(volume:float):
 
 func play_sfx(sfx:String, random_pitch := true, bus := "SFX") -> AudioStreamPlayer:
 	var sfx_player := AudioStreamPlayer.new()
-	sfx_player.stream = load(CONST.fetch("SFX", sfx))
+	var path := CONST.fetch("SFX", sfx)
+	if not ResourceLoader.exists(path):
+		return
+	sfx_player.stream = load(path)
 	sfx_player.set_bus(bus)
 	add_child(sfx_player)
 	sfx_player.play()

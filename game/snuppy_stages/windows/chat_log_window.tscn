@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://cxhdkxbk2nop" path="res://game/screens/auto_scroll_container.gd" id="4_wrkq1"]
 
 [node name="ChatLogWindow" type="PanelContainer" unique_id=1459230872 node_paths=PackedStringArray("header_vbox_parent") groups=["chatlogwindow"]]
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -528.0
@@ -120,6 +121,5 @@ grow_vertical = 2
 mouse_filter = 2
 
 [connection signal="child_entered_tree" from="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/TextContent/PastContainer" to="." method="_on_past_container_child_entered_tree"]
-[connection signal="finished" from="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/TextContent/BodyLabel" to="." method="_on_body_label_finished"]
 [connection signal="item_rect_changed" from="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/TextContent/BodyLabel" to="." method="_on_body_label_item_rect_changed"]
 [connection signal="meta_clicked" from="VBoxContainer/HBoxContainer/PanelContainer/MarginContainer/ScrollContainer/TextContent/BodyLabel" to="." method="str_open"]
