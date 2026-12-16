@@ -14,28 +14,6 @@ var game_stage : GameStage
 var snuppy_stage : SnuppyStage
 var hidden_ui_reset_target_override := -1
 
-# function called by splash text and black fade etc. clean up the ui back to its default state
-func hidden_ui_reset():
-	if not snuppy_stage:
-		return
-	snuppy_stage.set_fade_out(0, 0)
-	snuppy_stage.hide_cg()
-	snuppy_stage.clear_text_bodies()
-	snuppy_stage.hide_all_windows()
-	snuppy_stage.hide_portrait()
-	if hidden_ui_reset_target_override != -1:
-		snuppy_stage.set_all_target_labels(hidden_ui_reset_target_override, false)
-		snuppy_stage.set_target_labels("narrator", hidden_ui_reset_target_override, false)
-		hidden_ui_reset_target_override = -1
-	snuppy_stage.hide_default_text_container()
-	snuppy_stage.set_shock_overlay(false, 0)
-	Game.camera.zoom_to(1, 0)
-	Parser.line_reader.shake_windows(0)
-
-@export var creating_slideshow := false
-@export var performance_test := false
-
-
 
 var release:bool:
 	get():
@@ -44,7 +22,6 @@ var release:bool:
 
 func _ready():
 	if release:
-		creating_slideshow = false
 		screen_fade_in = 1
 		screen_fade_out = 0.5
 	set_screen("")
@@ -52,14 +29,14 @@ func _ready():
 	Game.hook_up_button_sfx(self)
 	
 	# mobile back button
-	get_tree().get_root().connect("go_back_requested", func():
-		if screen.is_empty():
-			set_screen(CONST.SCREEN_OPTIONS)
-		else:
-			set_screen("")
-			)
-	
-	%PreviewLabel.visible = performance_test
+	get_tree().get_root().connect(
+		"go_back_requested",
+		func():
+			if screen.is_empty():
+				set_screen(CONST.SCREEN_OPTIONS)
+			else:
+				set_screen("")
+	)
 	
 	EventBus.settings_changed.connect(on_settings_changed)
 	on_settings_changed()
@@ -73,9 +50,6 @@ func set_screen(screen_path:String, payload := {}) -> Screen:
 	if is_instance_valid(Parser.line_reader):
 		if Parser.line_reader.is_executing:
 			return null
-	
-	#if Overlay.playing:
-		#return null
 	
 	if screen.is_empty():
 		pause_state_before_open = Parser.paused
@@ -179,3 +153,22 @@ func hidden_cleanup():
 	if camera:
 		camera.set_sway_intensity(0)
 	Parser.line_reader.hide_all_characters()
+
+
+# function called by splash text and black fade etc. clean up the ui back to its default state
+func hidden_ui_reset():
+	if not snuppy_stage:
+		return
+	snuppy_stage.set_fade_out(0, 0)
+	snuppy_stage.hide_cg()
+	snuppy_stage.clear_text_bodies()
+	snuppy_stage.hide_all_windows()
+	snuppy_stage.hide_portrait()
+	if hidden_ui_reset_target_override != -1:
+		snuppy_stage.set_all_target_labels(hidden_ui_reset_target_override, false)
+		snuppy_stage.set_target_labels("narrator", hidden_ui_reset_target_override, false)
+		hidden_ui_reset_target_override = -1
+	snuppy_stage.hide_default_text_container()
+	snuppy_stage.set_shock_overlay(false, 0)
+	Game.camera.zoom_to(1, 0)
+	Parser.line_reader.shake_windows(0)

@@ -99,12 +99,6 @@ func zoom_to(value : float, duration : float) -> bool:
 	camera.zoom_to(value, duration)
 	return false
 
-func splatter_blood(amount) -> bool:
-	for i in int(amount):
-		var sprite := preload("res://game/visuals/vfx/splatter/blood_splatter.tscn").instantiate()
-		find_child("VFXLayer").add_child(sprite)
-	return false
-
 func set_emotion(actor_name: String, emotion_name: String) -> bool:
 	for character : Character in get_tree().get_nodes_in_group("character"):
 		if character.character_name == actor_name:
@@ -142,21 +136,16 @@ func move_camera_to(x: float, y: float, duration: float) -> bool:
 	return false
 
 
-
-func wound_fx(shake_intensity: float, splatter_count: float) -> bool:
-	shake_camera(shake_intensity)
-	splatter_blood(splatter_count)
-	play_sfx("squelch")
-	return false
-
 func control_camera(zoom : float, x : float, y : float, duration : float) -> bool:
 	zoom_to(zoom, duration)
 	move_camera_to(x, y, duration)
 	return false
 
+
 func roll_credits() -> bool:
 	find_child("RollingCredits").start()
 	return true
+
 
 func set_character_name(character: String, new_name: String) -> bool:
 	if Parser.line_reader:

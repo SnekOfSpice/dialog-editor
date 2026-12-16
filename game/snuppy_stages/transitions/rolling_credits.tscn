@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://ipa310726xyt"]
 
 [ext_resource type="Script" uid="uid://i7kqgyovxhb7" path="res://game/snuppy_stages/transitions/rolling_credits.gd" id="1_cgvis"]
-[ext_resource type="Texture2D" uid="uid://bkp0md2ahki33" path="res://game/visuals/logo2-4.png" id="2_ljvqb"]
-[ext_resource type="Texture2D" uid="uid://dfoviw7ob0xd5" path="res://game/visuals/opening_icon.png" id="3_ljvqb"]
+[ext_resource type="Texture2D" uid="uid://bkp0md2ahki33" path="res://game/snuppy_stages/visuals/logo2-4.png" id="2_ljvqb"]
+[ext_resource type="Texture2D" uid="uid://dfoviw7ob0xd5" path="res://game/snuppy_stages/visuals/opening_icon.png" id="3_ljvqb"]
 
 [node name="RollingCredits" type="Control" unique_id=589271573]
 layout_mode = 3

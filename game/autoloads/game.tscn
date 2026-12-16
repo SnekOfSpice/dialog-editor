@@ -25,18 +25,6 @@ theme = ExtResource("2_707js")
 [node name="CanvasLayer2" type="CanvasLayer" parent="." unique_id=1271090029]
 layer = 100
 
-[node name="PreviewLabel" type="RichTextLabel" parent="CanvasLayer2" unique_id=32720878]
-unique_name_in_owner = true
-anchors_preset = 10
-anchor_right = 1.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 38
-bbcode_enabled = true
-text = "PREVIEW - DO NOT SHARE"
-fit_content = true
-horizontal_alignment = 1
-
 [node name="FPSLabel" type="Label" parent="CanvasLayer2" unique_id=2001261681]
 unique_name_in_owner = true
 offset_right = 40.0

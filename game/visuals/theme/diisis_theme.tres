@@ -1,9 +1,9 @@
 [gd_resource type="Theme" format=3 uid="uid://drk5fhsdjoewf"]
 
 [ext_resource type="FontFile" uid="uid://crmw2vdncpny" path="res://game/visuals/theme/fonts/justabit.ttf" id="1_r8rta"]
-[ext_resource type="Texture2D" uid="uid://b03ftnlcv35es" path="res://game/visuals/theme/ui/checked.png" id="2_3fvlq"]
+[ext_resource type="Texture2D" uid="uid://b03ftnlcv35es" path="res://game/snuppy_stages/visuals/checked.png" id="2_3fvlq"]
 [ext_resource type="Texture2D" uid="uid://b5dyygcyia71o" path="res://game/visuals/theme/ui/checked_disabled.png" id="3_otl4c"]
-[ext_resource type="Texture2D" uid="uid://dqdot6ug2u1jv" path="res://game/visuals/theme/ui/unchecked.png" id="4_romdp"]
+[ext_resource type="Texture2D" uid="uid://dqdot6ug2u1jv" path="res://game/snuppy_stages/visuals/unchecked.png" id="4_romdp"]
 [ext_resource type="Texture2D" uid="uid://cxs3ai0mrfjx8" path="res://game/visuals/theme/ui/unchecked_disabled.png" id="5_a473t"]
 [ext_resource type="Texture2D" uid="uid://b3y00o6j7f8mc" path="res://game/visuals/theme/ui/grabber.png" id="6_jx71q"]
 [ext_resource type="Texture2D" uid="uid://cegyk7osg12qs" path="res://game/visuals/theme/ui/grabber_highlight.png" id="7_r2378"]
