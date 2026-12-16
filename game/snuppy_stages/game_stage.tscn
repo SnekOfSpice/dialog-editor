@@ -27,7 +27,6 @@
 [ext_resource type="Texture2D" uid="uid://bnwv6gfnnbq6d" path="res://game/snuppy_stages/windows/icon_call.png" id="25_o4x1d"]
 [ext_resource type="PackedScene" uid="uid://okxj0h4jwh18" path="res://game/snuppy_stages/windows/image_viewer_window.tscn" id="26_ylqrd"]
 [ext_resource type="PackedScene" uid="uid://ern10pbw5tlc" path="res://game/snuppy_stages/windows/wave_form_window.tscn" id="27_ot4bn"]
-[ext_resource type="PackedScene" uid="uid://cjy7vf1xrnq5y" path="res://game/screens/chapter_cover.tscn" id="28_4nhu8"]
 [ext_resource type="PackedScene" uid="uid://buhh6ornccsky" path="res://game/snuppy_stages/transitions/opening_splash.tscn" id="29_v7th4"]
 [ext_resource type="Script" uid="uid://byyv78vc44g4u" path="res://game/stages/start_cover.gd" id="30_70nfe"]
 [ext_resource type="Shader" uid="uid://oj2v8kbp13pd" path="res://game/snuppy_stages/shaders/static.gdshader" id="31_afr0n"]
@@ -680,10 +679,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-
-[node name="ChapterCover" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=1916160218 instance=ExtResource("28_4nhu8")]
-visible = false
-layout_mode = 1
 
 [node name="DevModeLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=1092121756]
 unique_name_in_owner = true

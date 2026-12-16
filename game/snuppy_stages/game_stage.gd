@@ -533,13 +533,9 @@ func _on_history_button_pressed() -> void:
 func _on_rich_text_label_meta_clicked(meta: Variant) -> void:
 	OS.shell_open(str(meta))
 
+
 func _on_menu_button_pressed() -> void:
 	Game.set_screen(CONST.SCREEN_OPTIONS)
-
-func _on_chapter_cover_chapter_intro_finished() -> void:
-	Parser.function_acceded()
-	find_child("ChapterCover").visible = false
-
 
 
 func set_fade_out(lod:float, mix:float):

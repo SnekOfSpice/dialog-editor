@@ -15,8 +15,6 @@ signal start_show_cg(
 	on_top:bool)
 
 signal start_hide_cg(fade_out:float)
-signal start_chapter_cover(pov_name:String, bottom_text, new_background, zoom, bgm)
-
 
 var camera : Camera2D
 
@@ -86,13 +84,6 @@ func set_background(_name:String, fade_time:=0.0):
 				fade_time
 			)
 	return false
-
-
-func play_chapter_intro(pov_name: String, bottom_text: String, new_background: String, zoom: float, bgm: = "One <3") -> bool:
-	if bgm == "null":
-		bgm = Sound.bgm_key
-	emit_signal("start_chapter_cover", pov_name, bottom_text, new_background, zoom, bgm)
-	return true
 
 
 func zoom_to(value : float, duration : float) -> bool:
@@ -252,7 +243,7 @@ func splash_text(key:String,
 		#return false
 	var cover = preload("res://game/snuppy_stages/transitions/text_reading_cover.tscn").instantiate()
 	find_child("VNUICanvasLayer").add_child(cover)
-	cover.read(tr("splash.%s" % key), background, bgm, reset_windows)
+	cover.read(key, background, bgm, reset_windows)
 	
 	Game.snuppy_stage.show_ui()
 	

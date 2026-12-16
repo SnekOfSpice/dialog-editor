@@ -3,13 +3,17 @@ extends ColorRect
 
 @onready var label : RichTextLabel = $RichTextLabel
 
+
 func _ready() -> void:
 	visible = false
 
-func read(text:String,
+
+func read(
+	text : String,
 	background : String = Game.snuppy_stage.background,
 	bgm : String = Sound.bgm_key,
-	reset_windows:=true):
+	reset_windows := true
+):
 	if not Game.snuppy_stage.background in ["", "black"]:
 		Sound.play_sfx("shutter")
 	visible = true
