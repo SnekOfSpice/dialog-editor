@@ -34,7 +34,7 @@
 [ext_resource type="Shader" uid="uid://gf3vmtr1udd0" path="res://game/snuppy_stages/shaders/desaturation.gdshader" id="32_k24re"]
 [ext_resource type="PackedScene" uid="uid://qkegdwc8ux5o" path="res://game/snuppy_stages/transitions/black_fade.tscn" id="33_q5q7j"]
 [ext_resource type="Shader" uid="uid://c1qinhglcvyy3" path="res://game/snuppy_stages/shaders/hsv_brightness.gdshader" id="34_g3hcb"]
-[ext_resource type="PackedScene" uid="uid://ipa310726xyt" path="res://game/snuppy_stages/transitions/rolling_credits.tscn" id="35_mm5tx"]
+[ext_resource type="PackedScene" uid="uid://ipa310726xyt" path="res://game/snuppy_stages/transitions/snuppy_credits.tscn" id="35_mm5tx"]
 [ext_resource type="Shader" uid="uid://d3bqi4abjy5sl" path="res://game/snuppy_stages/shaders/psychedelics.gdshader" id="36_lwgjf"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ij3no"]
@@ -550,7 +550,6 @@ mouse_filter = 2
 
 [node name="ChatLogWindow1" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1974870096 instance=ExtResource("23_t4ogw")]
 layout_mode = 1
-anchors_preset = 1
 offset_left = 489.0
 offset_top = 306.0
 offset_right = 1017.0
@@ -560,7 +559,6 @@ include_title_bar = false
 
 [node name="ChatLogWindow2" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1669941590 instance=ExtResource("23_t4ogw")]
 layout_mode = 1
-anchors_preset = 1
 offset_left = -25.0
 offset_top = 455.0
 offset_right = 503.0
@@ -570,7 +568,6 @@ include_title_bar = false
 
 [node name="ChatLogWindow3" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1672232146 instance=ExtResource("23_t4ogw")]
 layout_mode = 1
-anchors_preset = 1
 offset_left = 471.0
 offset_top = 599.0
 offset_right = 999.0
@@ -581,7 +578,6 @@ icon = ExtResource("24_eiime")
 
 [node name="ChatLogWindow4" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1620196442 instance=ExtResource("23_t4ogw")]
 layout_mode = 1
-anchors_preset = 1
 offset_left = 453.0
 offset_top = 447.0
 offset_right = 981.0
@@ -593,7 +589,6 @@ icon = ExtResource("25_o4x1d")
 
 [node name="ChatLogWindow5" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1868655325 instance=ExtResource("23_t4ogw")]
 layout_mode = 1
-anchors_preset = 1
 offset_left = -50.0
 offset_top = 559.0
 offset_right = 478.0
@@ -604,7 +599,6 @@ icon = ExtResource("24_eiime")
 
 [node name="ChatLogWindow7" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1419381888 instance=ExtResource("23_t4ogw")]
 layout_mode = 1
-anchors_preset = 1
 offset_left = 435.0
 offset_top = 94.0
 offset_right = 963.0
@@ -615,7 +609,6 @@ icon = ExtResource("24_eiime")
 
 [node name="ChatLogWindow8" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1289811241 instance=ExtResource("23_t4ogw")]
 layout_mode = 1
-anchors_preset = 1
 offset_left = 43.0
 offset_top = 76.0
 offset_right = 571.0
@@ -626,7 +619,6 @@ icon = ExtResource("24_eiime")
 
 [node name="ChatLogWindow9" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=160161111 instance=ExtResource("23_t4ogw")]
 layout_mode = 1
-anchors_preset = 1
 offset_left = 25.0
 offset_top = 282.0
 offset_right = 553.0

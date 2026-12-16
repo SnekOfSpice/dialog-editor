@@ -3,7 +3,112 @@
 		"callable_autoloads": [],
 		"character_count": 1998,
 		"custom_method_defaults": {},
-		"custom_method_stringkit_limiters": {},
+		"custom_method_stringkit_limiters": {
+			"black_fade": {
+				"new_background": [],
+				"new_bgm": []
+			},
+			"call_from_string": {
+				"text": []
+			},
+			"callv_custom": {
+				"method_name": []
+			},
+			"chapter_break": {
+				"new_background": [],
+				"new_bgm": []
+			},
+			"cum": {
+				"voice": []
+			},
+			"get_actor_config": {
+				"actor": []
+			},
+			"get_actor_config_property": {
+				"actor_key": [],
+				"config_property": []
+			},
+			"get_body_label_progress_step": {
+				"parsed_text": []
+			},
+			"get_label_settings": {
+				"actor": []
+			},
+			"get_past_line_rich_text_label": {
+				"text": []
+			},
+			"hide_windows": {
+				"window_type": []
+			},
+			"play_chapter_intro": {
+				"bgm": [],
+				"bottom_text": [],
+				"new_background": [],
+				"pov_name": []
+			},
+			"play_sfx": {
+				"_name": []
+			},
+			"set_actor_color": {
+				"actor": []
+			},
+			"set_actor_name": {
+				"actor": [],
+				"display_name": []
+			},
+			"set_background": {
+				"_name": []
+			},
+			"set_bgm": {
+				"_name": []
+			},
+			"set_character_name": {
+				"character": [],
+				"new_name": []
+			},
+			"set_emotion": {
+				"actor_name": [],
+				"emotion_name": []
+			},
+			"set_name_prefix": {
+				"prefix": []
+			},
+			"set_name_suffix": {
+				"suffix": []
+			},
+			"set_target_labels": {
+				"actor": []
+			},
+			"set_text_container": {
+				"container_name": []
+			},
+			"set_up_blank": {
+				"display_name": []
+			},
+			"set_x_position": {
+				"character_name": []
+			},
+			"show_cg": {
+				"_name": []
+			},
+			"show_character": {
+				"character_name": []
+			},
+			"show_image": {
+				"image": []
+			},
+			"spell": {
+				"spell_key": []
+			},
+			"splash_text": {
+				"background": [],
+				"bgm": [],
+				"key": []
+			},
+			"update_name_label": {
+				"actor_name": []
+			}
+		},
 		"default_locale": "en_US",
 		"empty_strings_for_l10n": false,
 		"evaluator_modified_times": {},
@@ -172,7 +277,7 @@
 			"use_ui": {},
 			"zoom_to": {}
 		},
-		"id_counter": -9223372036854775593,
+		"id_counter": -9223372036854774757,
 		"import_modified_times_by_path": {},
 		"ingestion_actor_declaration": "",
 		"locales_to_export": [
@@ -765,6 +870,47 @@
 						"meta.facts_visible": false,
 						"meta.indent_level": 0,
 						"meta.line_index": 1,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "1.2",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"advance_yield": false,
+							"delay_after": 0.0,
+							"delay_before": 0.0,
+							"meta.has_reverse": false,
+							"meta.reverse_text": "",
+							"meta.text": "roll_credits()",
+							"meta.validation_status": "OK",
+							"name": "roll_credits",
+							"reverse_name": ""
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797439607.334--9223372036854774761",
+						"line_type": 2,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 2,
 						"meta.selector": {
 							"selected": false
 						},

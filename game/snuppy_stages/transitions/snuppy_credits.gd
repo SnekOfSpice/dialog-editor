@@ -1,38 +1,20 @@
 extends Control
 
+## Here you can either use strings or arrays of *exactly* size 2,
+## to make them align all pretty and stuff for first and last names
 const CREDITORS := [
-	"LONER_DOG://Snuff Puppy Carnage Society",
+	"LONER_DOG DIISIS TEMPLATE",
 	"Snek Remilia Ketter",
-	["Blood ", "Machine"],
-	["Jane ", "Gorelove"],
-	["Henni ", "Wiesner"],
-	"red_kino",
-	"credits.the_cc_community",
-	"credits.special_thanks",
-	"",
-	"LONER_DOG://Snuff Puppy Carnage Society",
+	["Blood", "Machine"]
 ]
 const CREDIT_CONTENT := [
-	"credits.by",
-	"credits.content_snek",
-	"credits.content_blood",
-	"credits.content_jane",
-	"credits.ost_contributions",
-	"credits.ost_contributions",
-	"credits.various",
-	"CØL\t\t\t\tDennis Cooper\t\t\t\tAgriculture",
-	"",
-	"credits.made_for_tyvnj",
+	"by",
+	"text me for tech support",
+	"portrait artwork"
 	]
 	
 const MESSAGES := [
-	"credits.message_politics",
-	"credits.message_trans_rights",
-	"credits.message_hormones",
-	"credits.death_to_fascism",
-	"credits.love_yourself",
-	"credits.be_queer",
-	"credits.heart"
+	"Make gay games",
 ]
 
 @onready var start_position : Vector2 = %MessageContainer.position
@@ -61,7 +43,7 @@ func start():
 		var tex = TextureRect.new()
 		tex.expand_mode = TextureRect.EXPAND_FIT_WIDTH
 		tex.custom_minimum_size = Vector2(50, 50)
-		tex.texture = load("res://game/visuals/opening_icon.png")
+		tex.texture = load("res://game/snuppy_stages/visuals/opening_icon.png")
 		tex.modulate.a = 0
 		$GridContainer.add_child(tex)
 		paws.append(i)
@@ -112,7 +94,7 @@ func start():
 		var clicker := Sound.play_sfx("clicker")
 		await get_tree().create_timer(clicker.stream.get_length() * 0.8).timeout
 		var label := RichTextLabel.new()
-		label.add_theme_font_override("normal_font", load("res://game/visuals/estrogen_font.tres"))
+		label.add_theme_font_override("normal_font", load("res://game/snuppy_stages/visuals/estrogen_font.tres"))
 		label.add_theme_font_size_override("normal_font_size", 30)
 		label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
