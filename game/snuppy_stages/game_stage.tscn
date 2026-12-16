@@ -15,7 +15,7 @@
 [ext_resource type="Resource" uid="uid://cjjwnkdvkqt1d" path="res://game/snuppy_stages/actor_configs/vanessa.tres" id="13_556eh"]
 [ext_resource type="Resource" uid="uid://dkvqw082xbvb7" path="res://game/snuppy_stages/actor_configs/xelia.tres" id="14_6au1v"]
 [ext_resource type="Script" uid="uid://c2vvnjn4tl6a7" path="res://game/stages/game_camera.gd" id="15_7unr3"]
-[ext_resource type="Texture2D" uid="uid://u033hc5by020" path="res://game/backgrounds/desert.png" id="16_hdxk3"]
+[ext_resource type="Texture2D" uid="uid://dcshabxga7tpl" path="res://game/backgrounds/void.png" id="16_ntpjl"]
 [ext_resource type="Material" uid="uid://daron3uhruccc" path="res://game/snuppy_stages/visuals/dither_correction_material.tres" id="17_ntpjl"]
 [ext_resource type="Shader" uid="uid://dh14tp6f61jea" path="res://game/snuppy_stages/shaders/sps_dither.gdshader" id="18_0j3jy"]
 [ext_resource type="Shader" uid="uid://bhcpxuibbsole" path="res://game/snuppy_stages/shaders/one_fadeout.gdshader" id="19_t4f0d"]
@@ -185,7 +185,7 @@ position = Vector2(-500, -375)
 
 [node name="Sprite2D" type="Sprite2D" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/Background" unique_id=971699545]
 position = Vector2(493, 334)
-texture = ExtResource("16_hdxk3")
+texture = ExtResource("16_ntpjl")
 
 [node name="DitherColorCorrection" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=2028257384]
 
