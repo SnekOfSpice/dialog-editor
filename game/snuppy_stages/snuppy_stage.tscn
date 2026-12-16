@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://q83xlh6byoab" path="res://game/snuppy_stages/snuppy_stage.gd" id="1_wuds7"]
 [ext_resource type="Script" uid="uid://dycysb8joq17f" path="res://addons/diisis/parser/src/resources/line_reader_actor_config.gd" id="3_otqo2"]
-[ext_resource type="Script" uid="uid://bqw08o3b22fdc" path="res://game/snuppy_stages/line_reader_custom.gd" id="3_pms35"]
+[ext_resource type="Script" uid="uid://bqw08o3b22fdc" path="res://game/snuppy_stages/snuppy_line_reader.gd" id="3_pms35"]
 [ext_resource type="Resource" uid="uid://7ao03lbsc2w1" path="res://game/snuppy_stages/actor_configs/argo.tres" id="4_epi34"]
 [ext_resource type="Resource" uid="uid://bh1qle2oa3jwb" path="res://game/snuppy_stages/actor_configs/audrey.tres" id="5_tlad8"]
 [ext_resource type="Theme" uid="uid://gee0nt5mhjku" path="res://game/visuals/theme/toxic_yuri_vn_theme.tres" id="6_aqeli"]
@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://okxj0h4jwh18" path="res://game/snuppy_stages/windows/image_viewer_window.tscn" id="7_3xf2c"]
 [ext_resource type="PackedScene" uid="uid://cosugqpmyex1j" path="res://game/snuppy_stages/windows/chat_log_window.tscn" id="7_j1uqk"]
 [ext_resource type="Texture2D" uid="uid://ekgrwcsurmyb" path="res://icon.svg" id="8_7jfvv"]
-[ext_resource type="PackedScene" uid="uid://qkegdwc8ux5o" path="res://game/snuppy_stages/black_fade.tscn" id="8_50byo"]
+[ext_resource type="PackedScene" uid="uid://qkegdwc8ux5o" path="res://game/snuppy_stages/transitions/black_fade.tscn" id="8_50byo"]
 [ext_resource type="Resource" uid="uid://doddqyjh27tdw" path="res://game/snuppy_stages/actor_configs/harshnoise.tres" id="8_c4m5f"]
 [ext_resource type="PackedScene" uid="uid://ern10pbw5tlc" path="res://game/snuppy_stages/windows/wave_form_window.tscn" id="9_knhaa"]
 [ext_resource type="Script" uid="uid://c2vvnjn4tl6a7" path="res://game/stages/game_camera.gd" id="9_lbjue"]
@@ -30,10 +30,10 @@
 [ext_resource type="Shader" uid="uid://bhcpxuibbsole" path="res://game/snuppy_stages/shaders/one_fadeout.gdshader" id="15_heqc4"]
 [ext_resource type="Shader" uid="uid://dh14tp6f61jea" path="res://game/snuppy_stages/shaders/sps_dither.gdshader" id="15_j1uqk"]
 [ext_resource type="Shader" uid="uid://oj2v8kbp13pd" path="res://game/snuppy_stages/shaders/static.gdshader" id="17_dc0ef"]
-[ext_resource type="PackedScene" uid="uid://ipa310726xyt" path="res://game/snuppy_stages/rolling_credits.tscn" id="17_gnute"]
+[ext_resource type="PackedScene" uid="uid://ipa310726xyt" path="res://game/snuppy_stages/transitions/rolling_credits.tscn" id="17_gnute"]
 [ext_resource type="Shader" uid="uid://gf3vmtr1udd0" path="res://game/snuppy_stages/shaders/desaturation.gdshader" id="17_pxthe"]
-[ext_resource type="Script" uid="uid://cknh7scdmcl4j" path="res://game/snuppy_stages/text_container.gd" id="22_c4m5f"]
-[ext_resource type="PackedScene" uid="uid://buhh6ornccsky" path="res://game/snuppy_stages/opening_splash.tscn" id="22_ij3no"]
+[ext_resource type="Script" uid="uid://cknh7scdmcl4j" path="res://game/snuppy_stages/snuppy_text_container.gd" id="22_c4m5f"]
+[ext_resource type="PackedScene" uid="uid://buhh6ornccsky" path="res://game/snuppy_stages/transitions/opening_splash.tscn" id="22_ij3no"]
 [ext_resource type="Shader" uid="uid://d3bqi4abjy5sl" path="res://game/snuppy_stages/shaders/psychedelics.gdshader" id="23_7wbxo"]
 [ext_resource type="Shader" uid="uid://c1qinhglcvyy3" path="res://game/snuppy_stages/shaders/hsv_brightness.gdshader" id="23_isj81"]
 
@@ -341,7 +341,6 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="FullCoverText" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=1893192017]
-unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -353,6 +352,7 @@ script = ExtResource("22_c4m5f")
 target_id = 6
 full_cover = true
 use_portrait = false
+ignore_actor_name_changes = true
 
 [node name="MarginContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/FullCoverText" unique_id=2085119952]
 layout_mode = 1
@@ -379,19 +379,20 @@ layout_mode = 0
 offset_right = 11.0
 offset_bottom = 21.0
 
-[node name="EndingCoverText" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=1760818335]
-unique_name_in_owner = true
+[node name="EndingTextRight" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=1760818335]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 1.0
+offset_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("22_c4m5f")
 target_id = 10
 
-[node name="Portrait" type="TextureRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText" unique_id=1774504339]
+[node name="Portrait" type="TextureRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextRight" unique_id=1774504339]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 0
 offset_left = 512.0
@@ -403,7 +404,7 @@ texture = ExtResource("8_7jfvv")
 expand_mode = 5
 stretch_mode = 5
 
-[node name="MarginContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText" unique_id=2076398354]
+[node name="MarginContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextRight" unique_id=2076398354]
 custom_minimum_size = Vector2(375, 0)
 layout_mode = 1
 anchors_preset = 11
@@ -418,20 +419,19 @@ theme_override_constants/margin_top = 40
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 40
 
-[node name="BodyLabel" type="RichTextLabel" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText/MarginContainer" unique_id=940547709]
+[node name="BodyLabel" type="RichTextLabel" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextRight/MarginContainer" unique_id=940547709]
 layout_mode = 2
 mouse_filter = 2
 bbcode_enabled = true
 text = "hfhdfgh dgfgh fghfgh fgh fgh fghhg 
 fghghj"
 
-[node name="NameLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText/MarginContainer/BodyLabel" unique_id=92609382]
+[node name="NameLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextRight/MarginContainer/BodyLabel" unique_id=92609382]
 layout_mode = 0
 offset_right = 11.0
 offset_bottom = 21.0
 
-[node name="EndingCoverText2" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=399511128]
-unique_name_in_owner = true
+[node name="EndingTextLeft" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=399511128]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -442,7 +442,7 @@ mouse_filter = 2
 script = ExtResource("22_c4m5f")
 target_id = 11
 
-[node name="Portrait" type="TextureRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText2" unique_id=591334386]
+[node name="Portrait" type="TextureRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextLeft" unique_id=591334386]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 0
 offset_left = 15.0
@@ -454,7 +454,7 @@ texture = ExtResource("8_7jfvv")
 expand_mode = 5
 stretch_mode = 5
 
-[node name="MarginContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText2" unique_id=1112889846]
+[node name="MarginContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextLeft" unique_id=1112889846]
 custom_minimum_size = Vector2(375, 0)
 layout_mode = 1
 anchors_preset = 9
@@ -467,7 +467,7 @@ theme_override_constants/margin_left = 50
 theme_override_constants/margin_top = 40
 theme_override_constants/margin_bottom = 40
 
-[node name="BodyLabel" type="RichTextLabel" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText2/MarginContainer" unique_id=243301829]
+[node name="BodyLabel" type="RichTextLabel" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextLeft/MarginContainer" unique_id=243301829]
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 mouse_filter = 2
@@ -475,13 +475,12 @@ bbcode_enabled = true
 text = "hfhdfgh dgfgh fghfgh fgh fgh fghhg  fgdfg dfg
 fghghj"
 
-[node name="NameLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText2/MarginContainer/BodyLabel" unique_id=1695215079]
+[node name="NameLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextLeft/MarginContainer/BodyLabel" unique_id=1695215079]
 layout_mode = 0
 offset_right = 11.0
 offset_bottom = 21.0
 
-[node name="EndingCoverText3" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=470012452]
-unique_name_in_owner = true
+[node name="CGBottomText" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=470012452]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -491,14 +490,15 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("22_c4m5f")
 target_id = 12
+ignore_actor_name_changes = true
 
-[node name="Control" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText3" unique_id=1842033231]
+[node name="Control" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/CGBottomText" unique_id=1842033231]
 visible = false
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Portrait" type="TextureRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText3/Control" unique_id=821657229]
+[node name="Portrait" type="TextureRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/CGBottomText/Control" unique_id=821657229]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 0
 offset_left = 15.0
@@ -510,7 +510,7 @@ texture = ExtResource("8_7jfvv")
 expand_mode = 5
 stretch_mode = 5
 
-[node name="MarginContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText3" unique_id=1894756292]
+[node name="MarginContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/CGBottomText" unique_id=1894756292]
 custom_minimum_size = Vector2(375, 0)
 layout_mode = 1
 anchors_preset = 10
@@ -524,7 +524,7 @@ theme_override_constants/margin_top = 40
 theme_override_constants/margin_right = 325
 theme_override_constants/margin_bottom = 40
 
-[node name="BodyLabel" type="RichTextLabel" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText3/MarginContainer" unique_id=308576918]
+[node name="BodyLabel" type="RichTextLabel" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/CGBottomText/MarginContainer" unique_id=308576918]
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
@@ -540,7 +540,7 @@ asd
 "
 fit_content = true
 
-[node name="NameLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingCoverText3/MarginContainer/BodyLabel" unique_id=1100756555]
+[node name="NameLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/CGBottomText/MarginContainer/BodyLabel" unique_id=1100756555]
 layout_mode = 0
 offset_right = 11.0
 offset_bottom = 21.0
@@ -557,7 +557,6 @@ offset_right = 1017.0
 offset_bottom = 460.0
 id = 1
 include_title_bar = false
-icon = ExtResource("11_n0qn6")
 
 [node name="ChatLogWindow2" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1669941590 instance=ExtResource("7_j1uqk")]
 layout_mode = 1
@@ -567,7 +566,6 @@ offset_right = 503.0
 offset_bottom = 609.0
 id = 2
 include_title_bar = false
-icon = ExtResource("11_n0qn6")
 
 [node name="ChatLogWindow3" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1672232146 instance=ExtResource("7_j1uqk")]
 layout_mode = 1
@@ -704,6 +702,7 @@ text = "DEV MODE ENABLED"
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+anchors_preset = 15
 
 [node name="StartCover" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=512787440]
 visible = false

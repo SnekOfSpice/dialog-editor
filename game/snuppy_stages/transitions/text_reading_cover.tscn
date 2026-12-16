@@ -1,10 +1,9 @@
 [gd_scene format=3 uid="uid://bcihqsqt4bt0"]
 
-[ext_resource type="Script" uid="uid://cdwm0shwklow8" path="res://game/snuppy_stages/text_reading_cover.gd" id="1_cghn2"]
+[ext_resource type="Script" uid="uid://cdwm0shwklow8" path="res://game/snuppy_stages/transitions/text_reading_cover.gd" id="1_cghn2"]
 [ext_resource type="FontVariation" uid="uid://bs5jcemj00v38" path="res://game/visuals/estrogen_font.tres" id="2_va1t2"]
 
 [node name="TextReadingCover" type="ColorRect" unique_id=2144320069]
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2

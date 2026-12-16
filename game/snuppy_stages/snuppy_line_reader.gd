@@ -261,7 +261,7 @@ func splash_text(key:String,
 		#set_background(background, 0)
 		#print(SPLASH_STRINGS.get(key))
 		#return false
-	var cover = preload("res://game/snuppy_stages/text_reading_cover.tscn").instantiate()
+	var cover = preload("res://game/snuppy_stages/transitions/text_reading_cover.tscn").instantiate()
 	find_child("VNUICanvasLayer").add_child(cover)
 	cover.read(tr("splash.%s" % key), background, bgm, reset_windows)
 	

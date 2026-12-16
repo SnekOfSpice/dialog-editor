@@ -7,6 +7,7 @@ class_name CustomWindow
 var uid := 0
 @export var title : String
 @export var allow_close := false
+## if true, is digital, if not, is in-person
 @export var include_title_bar := true
 @export var header_vbox_parent : VBoxContainer
 @export var hide_on_ready := true

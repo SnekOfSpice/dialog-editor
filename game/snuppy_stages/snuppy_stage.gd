@@ -1,6 +1,18 @@
 extends Node
 class_name SnuppyStage
 
+## Cheatsheet for the default ids / loner dog original
+## Windows:
+## 1 - 2: In-person window
+## 3, 5, 7 - 9: Text chat
+## 4: Voice chat
+## Non-Windows:
+## 0: default
+## 6: Full cover text
+## 10: CG text box top right
+## 11: CG text box top left
+## 12: CG text box bottom
+
 
 const PATH := "res://game/snuppy_stages/snuppy_stage.tscn"
 
@@ -41,6 +53,8 @@ var last_body_label_target := 0
 var target_label_id_by_actor := {}
 var non_default_text_container_ids := []
 var non_default_text_container_ids_full_cover := []
+var text_container_ids_with_portrait := []
+var text_container_ids_ignoring_changes := []
 
 
 func _ready():
@@ -51,6 +65,10 @@ func _ready():
 	else:
 		set_background("black")
 	for container : SnuppyTextContainer in %TextContainers.get_children():
+		if container.use_portrait:
+			text_container_ids_with_portrait.append(container.target_id)
+		if container.ignore_actor_name_changes:
+			text_container_ids_ignoring_changes.append(container.target_id)
 		if container == %DefaultTextContainer:
 			continue
 		non_default_text_container_ids.append(container.target_id)
@@ -260,22 +278,11 @@ func set_cg(cg_name:String, fade_in_duration:float, cg_root:Control):
 	if cg_path.ends_with(".tscn"):
 		cg_node = load(cg_path).instantiate()
 	else:
-		#if cg_root
-		#cg_node = ColorRect.new()
-		#cg_node.set_anchors_preset(Control.PRESET_FULL_RECT)
-		#cg_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		#cg_node.color = Color.BLACK
 		cg_node = preload("res://game/cg/cg_texture.tscn").instantiate()
-		#cg_node.add_child(tex)
-		#cg_node.position -=  Vector2(1000, 750) * 0.7 * 0.5
-		#  Vector2(1000, 750) * 0.7 * 0.5
 		cg_node.set_anchors_preset(Control.PRESET_CENTER)
 		cg_node.texture = load(cg_path)
 		cg_node.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
 		cg_node.custom_minimum_size = Vector2(1000, 750)
-		#if not "ending" in cg_name:
-			#cg_node.position.y += 54
-			#cg_node.custom_minimum_size *= 0.7
 	
 	cg_root.add_child(cg_node)
 	
@@ -360,17 +367,17 @@ func on_actor_name_changed(
 		if actor_name.is_empty():
 			actor_name = "narrator"
 		var target_id : int = target_label_id_by_actor.get(actor, 0)
-		if target_id in [6, 12]:
+		if target_id in text_container_ids_ignoring_changes:
 			return
-		if target_id in [0, 10, 11, 12]:
+		if target_id in text_container_ids_with_portrait:
 			actor_by_portrait_index[target_id] = actor_name
 		if actor_name in Parser.line_reader.blank_names:
-			if target_id in [0, 10, 11, 12]:
+			if target_id in text_container_ids_with_portrait:
 				set_game_stage_portrait(target_id, actor_name)
 			else:
 				get_chatlog_window(target_id).set_portrait("")
 		else:
-			if target_id in [0, 10, 11, 12]:
+			if target_id in text_container_ids_with_portrait:
 				set_game_stage_portrait(target_id, actor_name)
 			else:
 				get_chatlog_window(target_id).set_portrait(actor_name)
