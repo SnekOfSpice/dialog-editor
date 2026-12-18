@@ -30,7 +30,6 @@ CONST="*uid://p3oh1wedya4m"
 EventBus="*uid://bm5vpj7w360i7"
 RollbackHandler="*uid://cx2gvdr4ulr2f"
 Options="*uid://b7rjagd305cd2"
-Sound="*uid://c0in5m4lpc6o3"
 SceneLoader="*uid://d3fs4ft445qth"
 Game="*uid://ba05k05ujpqp8"
 DIISIS="*uid://c65bwbdhvxdto"
@@ -41,6 +40,7 @@ DiisisEditorActions="*uid://dfci2vklbcx15"
 TextToDiisis="*uid://d0pi2gsh3lskp"
 Parser="*uid://b4ny85mdnxwoy"
 ParserEvents="*uid://dinb6lf0qoexi"
+Sound="*uid://c0in5m4lpc6o3"
 
 [diisis]
 
@@ -48,6 +48,8 @@ project/file/path="res://game/diisis_integration/demo_script.json"
 
 [display]
 
+window/size/viewport_width=1000
+window/size/viewport_height=750
 window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
 window/per_pixel_transparency/allowed=true

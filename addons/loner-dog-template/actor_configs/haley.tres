@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LineReaderActorConfig" format=3 uid="uid://04i55h0dqskw"]
+
+[ext_resource type="Script" uid="uid://dycysb8joq17f" path="res://addons/diisis/parser/src/resources/line_reader_actor_config.gd" id="1_quyic"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_otqo2"]
+font_color = Color(0.8901961, 0.7647059, 0.27058825, 1)
+
+[resource]
+script = ExtResource("1_quyic")
+name_display = "Haley"
+default_settings = SubResource("LabelSettings_otqo2")
+metadata/_custom_type_script = "uid://dycysb8joq17f"

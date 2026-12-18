@@ -3,19 +3,14 @@ extends Node
 var start_data : GameStartData
 var screen := ""
 var pause_state_before_open:bool
-var camera : GameCamera
+var camera : Camera2D
 
 @export_group("Screen Fade", "screen_fade_")
 @export_exp_easing("positive_only") var screen_fade_in := 1.0
 @export_exp_easing("positive_only") var screen_fade_out := 0.5
 
 var screenshot_to_save:Image
-var game_stage : GameStage
-
-
-@export var creating_slideshow := false
-@export var performance_test := false
-
+var game_stage : Node # kept generic to allow for multiple different stages, e.g. default or snuppy
 
 
 var release:bool:
@@ -25,7 +20,6 @@ var release:bool:
 
 func _ready():
 	if release:
-		creating_slideshow = false
 		screen_fade_in = 1
 		screen_fade_out = 0.5
 	set_screen("")
@@ -33,14 +27,14 @@ func _ready():
 	Game.hook_up_button_sfx(self)
 	
 	# mobile back button
-	get_tree().get_root().connect("go_back_requested", func():
-		if screen.is_empty():
-			set_screen(CONST.SCREEN_OPTIONS)
-		else:
-			set_screen("")
-			)
-	
-	%PreviewLabel.visible = performance_test
+	get_tree().get_root().connect(
+		"go_back_requested",
+		func():
+			if screen.is_empty():
+				set_screen(CONST.SCREEN_OPTIONS)
+			else:
+				set_screen("")
+	)
 	
 	EventBus.settings_changed.connect(on_settings_changed)
 	on_settings_changed()
@@ -54,9 +48,6 @@ func set_screen(screen_path:String, payload := {}) -> Screen:
 	if is_instance_valid(Parser.line_reader):
 		if Parser.line_reader.is_executing:
 			return null
-	
-	#if Overlay.playing:
-		#return null
 	
 	if screen.is_empty():
 		pause_state_before_open = Parser.paused

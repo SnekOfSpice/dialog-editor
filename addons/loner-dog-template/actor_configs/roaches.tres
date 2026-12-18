@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LineReaderActorConfig" format=3 uid="uid://bw8eqfkcl88c0"]
+
+[ext_resource type="Script" uid="uid://dycysb8joq17f" path="res://addons/diisis/parser/src/resources/line_reader_actor_config.gd" id="1_wgvwe"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_21f3s"]
+font_color = Color(0.87058824, 0.7372549, 0.84313726, 1)
+
+[resource]
+script = ExtResource("1_wgvwe")
+name_display = "Roaches"
+default_settings = SubResource("LabelSettings_21f3s")
+metadata/_custom_type_script = "uid://dycysb8joq17f"

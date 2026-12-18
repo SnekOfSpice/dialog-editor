@@ -51,10 +51,11 @@ unique_name_in_owner = true
 position = Vector2(574, 366)
 character_name = "amber"
 
-[node name="GameCamera" type="Camera2D" parent="." unique_id=644453364]
+[node name="GameCamera" type="Camera2D" parent="." unique_id=644453364 node_paths=PackedStringArray("cg_bottom_container")]
 unique_name_in_owner = true
 position = Vector2(576, 324)
 script = ExtResource("9_lbjue")
+cg_bottom_container = NodePath("../VNUICanvasLayer/VNUIRoot/Control/CGBottomContainer")
 
 [node name="VNUICanvasLayer" type="CanvasLayer" parent="." unique_id=1120749494]
 

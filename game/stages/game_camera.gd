@@ -1,6 +1,7 @@
 extends Camera2D
 class_name GameCamera
 
+@export var vnui : Control
 @export var fade = 5.0
 @export var move_cg_with_camera := false
 @export var cg_bottom_container : Control
@@ -40,6 +41,9 @@ func _process(delta: float) -> void:
 			x * sway_intensity,
 			y * sway_intensity),
 		sway_intensity_lerp_strength) + flat_offset
+	
+	if vnui:
+		vnui.position = offset
 	
 	if move_cg_with_camera:
 		for child : CGTexture in cg_bottom_container.get_children():

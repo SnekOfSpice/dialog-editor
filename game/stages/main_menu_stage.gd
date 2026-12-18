@@ -3,16 +3,12 @@ class_name MainMenu
 
 const PATH := "res://game/stages/main_menu_stage.tscn"
 
-## Music key (same as instructions in DIISIS) to be played on [method _ready] Doesn't play anything if empty.
-@export var menu_music := ""
-@export var start_fade_time := 0.1
-
 
 func _ready() -> void:
 	Game.hook_up_button_sfx(self)
 	set_save_slot(Options.save_slot)
 	%QuitButton.visible = not OS.has_feature("web")
-	Sound.switch_to("main_menu")
+	Sound.play_bgm("main_menu")
 	update_load_button()
 	
 	if %LoadButton.visible:
@@ -28,10 +24,6 @@ func _ready() -> void:
 				%StartButton.grab_focus()
 			show()
 		)
-	
-	if Sound.player.volume_linear < 1:
-		Sound.set_music_volume_linear(1, 4)
-	
 	
 	EventBus.save_slot_set.connect(set_save_slot)
 	%SaveContainer.visible = Options.has_any_savedata()

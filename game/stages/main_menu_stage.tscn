@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://b3u3nrek114bl"]
 
-[ext_resource type="Script" uid="uid://dnbopb4ksr64p" path="res://game/stages/main_menu_stage.gd" id="1_wqqgh"]
-[ext_resource type="Theme" uid="uid://drk5fhsdjoewf" path="res://game/visuals/theme/diisis_theme.tres" id="3_fjoxk"]
-[ext_resource type="Texture2D" uid="uid://cragbc6muwrx1" path="res://game/backgrounds/main_menu.png" id="4_o4dm7"]
+[ext_resource type="Theme" uid="uid://drk5fhsdjoewf" path="res://game/visuals/theme/diisis_theme.tres" id="1_xwc3l"]
+[ext_resource type="Script" uid="uid://dnbopb4ksr64p" path="res://game/stages/main_menu_stage.gd" id="2_puqis"]
+[ext_resource type="Texture2D" uid="uid://cragbc6muwrx1" path="res://game/backgrounds/main_menu.png" id="3_sujjs"]
 
 [node name="MainMenuStage" type="Control" unique_id=2046290969]
 layout_mode = 3
@@ -11,13 +11,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("3_fjoxk")
-script = ExtResource("1_wqqgh")
-menu_music = "main_menu"
+theme = ExtResource("1_xwc3l")
+script = ExtResource("2_puqis")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=1490038313]
 unique_name_in_owner = true
-texture = ExtResource("4_o4dm7")
+texture = ExtResource("3_sujjs")
 centered = false
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1688914296]

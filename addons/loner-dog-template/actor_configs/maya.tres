@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LineReaderActorConfig" format=3 uid="uid://ddd2dd052ks1i"]
+
+[ext_resource type="Script" uid="uid://dycysb8joq17f" path="res://addons/diisis/parser/src/resources/line_reader_actor_config.gd" id="1_v78pg"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_yqvtf"]
+font_color = Color(0.7529412, 0.53333336, 0.4627451, 1)
+
+[resource]
+script = ExtResource("1_v78pg")
+name_display = "Maya"
+default_settings = SubResource("LabelSettings_yqvtf")
+metadata/_custom_type_script = "uid://dycysb8joq17f"
