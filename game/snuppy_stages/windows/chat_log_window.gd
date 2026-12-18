@@ -60,7 +60,6 @@ func set_portrait(actor_name:String):
 	actor = actor_name
 	if actor_name == "":
 		%Portrait.visible = false
-		%Portrait.texture = load("res://game/characters/portraits/none.png")
 		await get_tree().process_frame
 		clamp_to_viewport()
 		return
