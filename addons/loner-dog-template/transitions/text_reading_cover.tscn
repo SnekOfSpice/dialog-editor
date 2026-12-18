@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://bcihqsqt4bt0"]
+
+[ext_resource type="Script" uid="uid://cdwm0shwklow8" path="res://addons/loner-dog-template/transitions/text_reading_cover.gd" id="1_twa2j"]
+[ext_resource type="FontVariation" uid="uid://bs5jcemj00v38" path="res://addons/loner-dog-template/visuals/estrogen_font.tres" id="2_bbopm"]
+
+[node name="TextReadingCover" type="ColorRect" unique_id=2144320069]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("1_twa2j")
+
+[node name="RichTextLabel" type="RichTextLabel" parent="." unique_id=665712501]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1, 0.992907)
+theme_override_fonts/normal_font = ExtResource("2_bbopm")
+theme_override_font_sizes/normal_font_size = 30
+bbcode_enabled = true
+text = "awawa▮
+sfdg
+sdf▮
+sdfsdfg[font_size=16]▮"
+fit_content = true
