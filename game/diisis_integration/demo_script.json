@@ -6,6 +6,9 @@
 		"character_count": 4123,
 		"custom_method_defaults": {},
 		"custom_method_stringkit_limiters": {
+			"Sound.play_bgm": {
+				"bgm": []
+			},
 			"Sound.play_sfx": {
 				"bus": [],
 				"sfx": []
@@ -132,22 +135,18 @@
 			]
 		},
 		"full_custom_method_defaults": {
-			"Sound.@clip_index_getter": {},
-			"Sound.@playback_getter": {},
-			"Sound.@player_getter": {},
-			"Sound.@stream_getter": {},
-			"Sound._ready": {},
 			"Sound.deserialize": {},
-			"Sound.get_current_clip_name": {},
+			"Sound.fade_out_bgm": {},
+			"Sound.play_bgm": {
+				"fade_in": 0.0,
+				"from": 0.0
+			},
 			"Sound.play_sfx": {
 				"bus": "SFX",
 				"random_pitch": true
 			},
 			"Sound.serialize": {},
-			"Sound.set_music_volume_linear": {
-				"delay": 0.0
-			},
-			"Sound.switch_to": {},
+			"Sound.set_audio_player_volume": {},
 			"add_custom_blocker": {},
 			"add_text_display_delay": {},
 			"apply_preferences": {},
@@ -215,6 +214,7 @@
 			"is_at_end_of_line": {
 				"non_text_return_value": true
 			},
+			"is_reading_blank_name": {},
 			"move_camera_to": {},
 			"play_sfx": {},
 			"remove_custom_blocker": {},
@@ -265,7 +265,7 @@
 			"update_name_label": {},
 			"zoom_to": {}
 		},
-		"id_counter": -9223372036854761326,
+		"id_counter": -9223372036854761444,
 		"import_modified_times_by_path": {
 			"D:/100_godot/dialog-editor/export3.txt": 1755780507.0,
 			"D:/100_godot/dialog-editor/export6.txt": 1755861153.0
@@ -287,7 +287,7 @@
 					{
 						"address": "0.0",
 						"conditionals": {
-							"behavior": 0,
+							"behavior": 0.0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -295,7 +295,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0,
+							"operand": 0.0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -315,11 +315,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999497.520--9223372036854774776",
-						"line_type": 2,
+						"line_type": 2.0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0,
-						"meta.line_index": 0,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 0.0,
 						"meta.selector": {
 							"selected": false
 						},
@@ -328,7 +328,7 @@
 					{
 						"address": "0.1",
 						"conditionals": {
-							"behavior": 0,
+							"behavior": 0.0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -336,7 +336,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0,
+							"operand": 0.0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -350,11 +350,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999497.621--9223372036854774767",
-						"line_type": 0,
+						"line_type": 0.0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0,
-						"meta.line_index": 1,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 1.0,
 						"meta.selector": {
 							"selected": false
 						},
@@ -363,7 +363,7 @@
 					{
 						"address": "0.2",
 						"conditionals": {
-							"behavior": 0,
+							"behavior": 0.0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -371,7 +371,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0,
+							"operand": 0.0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -381,10 +381,10 @@
 							"choices": [
 								{
 									"address": "0.2.0",
-									"behavior_after_first_selection": 0,
+									"behavior_after_first_selection": 0.0,
 									"choice_text.enabled_as_default": true,
 									"conditionals": {
-										"behavior": 0,
+										"behavior": 0.0,
 										"behavior_key": "SHOW",
 										"facts": {
 											"fact_data_by_name": {},
@@ -392,7 +392,7 @@
 										},
 										"meta.controls_collapsed": true,
 										"meta.visible": false,
-										"operand": 0,
+										"operand": 0.0,
 										"operand_args": [],
 										"operand_key": "AND"
 									},
@@ -400,39 +400,39 @@
 									"facts": {
 										"fact_data_by_name": {
 											"liked amber": {
-												"data_type": 0,
+												"data_type": 0.0,
 												"fact_name": "liked amber",
 												"fact_value": true,
-												"int_comparator": 0,
-												"int_operator": 0,
+												"int_comparator": 0.0,
+												"int_operator": 0.0,
 												"is_conditional": false
 											}
 										},
 										"meta.visible": true
 									},
 									"id": "1755512415.997--9223372036854761465",
-									"jump_address_mode": 0,
-									"loop_address_mode": 0,
+									"jump_address_mode": 0.0,
+									"loop_address_mode": 0.0,
 									"loopback": false,
-									"loopback_target_line": 1,
-									"loopback_target_page": 0,
+									"loopback_target_line": 1.0,
+									"loopback_target_page": 0.0,
 									"meta.disabled_visible": false,
 									"meta.enabled_visible": true,
 									"meta.jump_page_before_auto_switch": false,
 									"meta.selector": {
 										"selected": false
 									},
-									"target_line": 2,
-									"target_page": 0,
+									"target_line": 2.0,
+									"target_page": 0.0,
 									"text_id_disabled": "1744987729.575--9223372036854775792",
 									"text_id_enabled": "1744987729.575--9223372036854775793"
 								},
 								{
 									"address": "0.2.1",
-									"behavior_after_first_selection": 0,
+									"behavior_after_first_selection": 0.0,
 									"choice_text.enabled_as_default": true,
 									"conditionals": {
-										"behavior": 0,
+										"behavior": 0.0,
 										"behavior_key": "SHOW",
 										"facts": {
 											"fact_data_by_name": {},
@@ -440,7 +440,7 @@
 										},
 										"meta.controls_collapsed": true,
 										"meta.visible": false,
-										"operand": 0,
+										"operand": 0.0,
 										"operand_args": [],
 										"operand_key": "AND"
 									},
@@ -448,36 +448,36 @@
 									"facts": {
 										"fact_data_by_name": {
 											"liked amber": {
-												"data_type": 0,
+												"data_type": 0.0,
 												"fact_name": "liked amber",
 												"fact_value": false,
-												"int_comparator": 0,
-												"int_operator": 0,
+												"int_comparator": 0.0,
+												"int_operator": 0.0,
 												"is_conditional": false
 											}
 										},
 										"meta.visible": true
 									},
 									"id": "1755512416.338--9223372036854761461",
-									"jump_address_mode": 0,
-									"loop_address_mode": 0,
+									"jump_address_mode": 0.0,
+									"loop_address_mode": 0.0,
 									"loopback": false,
-									"loopback_target_line": 1,
-									"loopback_target_page": 0,
+									"loopback_target_line": 1.0,
+									"loopback_target_page": 0.0,
 									"meta.disabled_visible": false,
 									"meta.enabled_visible": true,
 									"meta.jump_page_before_auto_switch": false,
 									"meta.selector": {
 										"selected": false
 									},
-									"target_line": 1,
-									"target_page": 1,
+									"target_line": 1.0,
+									"target_page": 1.0,
 									"text_id_disabled": "1744987729.626--9223372036854775788",
 									"text_id_enabled": "1744987729.626--9223372036854775789"
 								}
 							],
 							"meta.do_jump_page": true,
-							"meta.editing_view": 0,
+							"meta.editing_view": 0.0,
 							"title_id": "1744987729.539--9223372036854775796"
 						},
 						"facts": {
@@ -485,11 +485,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999497.763--9223372036854774754",
-						"line_type": 1,
+						"line_type": 1.0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0,
-						"meta.line_index": 2,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 2.0,
 						"meta.selector": {
 							"selected": false
 						},
@@ -498,16 +498,16 @@
 					{
 						"address": "0.3",
 						"conditionals": {
-							"behavior": 0,
+							"behavior": 0.0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {
 									"liked amber": {
-										"data_type": 0,
+										"data_type": 0.0,
 										"fact_name": "liked amber",
 										"fact_value": true,
-										"int_comparator": 0,
-										"int_operator": 0,
+										"int_comparator": 0.0,
+										"int_operator": 0.0,
 										"is_conditional": true
 									}
 								},
@@ -515,7 +515,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": true,
-							"operand": 0,
+							"operand": 0.0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -529,11 +529,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999497.822--9223372036854774749",
-						"line_type": 0,
+						"line_type": 0.0,
 						"meta.conditionals_visible": true,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0,
-						"meta.line_index": 3,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 3.0,
 						"meta.selector": {
 							"selected": false
 						},
@@ -542,16 +542,16 @@
 					{
 						"address": "0.4",
 						"conditionals": {
-							"behavior": 0,
+							"behavior": 0.0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {
 									"liked amber": {
-										"data_type": 0,
+										"data_type": 0.0,
 										"fact_name": "liked amber",
 										"fact_value": false,
-										"int_comparator": 0,
-										"int_operator": 0,
+										"int_comparator": 0.0,
+										"int_operator": 0.0,
 										"is_conditional": true
 									}
 								},
@@ -559,7 +559,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": true,
-							"operand": 0,
+							"operand": 0.0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -573,11 +573,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999497.881--9223372036854774744",
-						"line_type": 0,
+						"line_type": 0.0,
 						"meta.conditionals_visible": true,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0,
-						"meta.line_index": 4,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 4.0,
 						"meta.selector": {
 							"selected": false
 						},
@@ -586,7 +586,7 @@
 					{
 						"address": "0.5",
 						"conditionals": {
-							"behavior": 0,
+							"behavior": 0.0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -594,7 +594,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0,
+							"operand": 0.0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -608,21 +608,21 @@
 							"meta.visible": false
 						},
 						"id": "1744999497.931--9223372036854774739",
-						"line_type": 0,
+						"line_type": 0.0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0,
-						"meta.line_index": 5,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 5.0,
 						"meta.selector": {
 							"selected": false
 						},
 						"skip": false
 					}
 				],
-				"meta.address_mode_next": 0,
+				"meta.address_mode_next": 0.0,
 				"meta.selected": false,
 				"next": 1.0,
-				"number": 0,
+				"number": 0.0,
 				"page_key": "beginning",
 				"skip": false,
 				"terminate": false
@@ -637,7 +637,7 @@
 					{
 						"address": "1.0",
 						"conditionals": {
-							"behavior": 0.0,
+							"behavior": 0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -645,7 +645,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0.0,
+							"operand": 0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -659,11 +659,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999498.626--9223372036854774735",
-						"line_type": 0.0,
+						"line_type": 0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0.0,
-						"meta.line_index": 0.0,
+						"meta.indent_level": 0,
+						"meta.line_index": 0,
 						"meta.selector": {
 							"selected": false
 						},
@@ -672,7 +672,7 @@
 					{
 						"address": "1.1",
 						"conditionals": {
-							"behavior": 0.0,
+							"behavior": 0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -680,7 +680,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0.0,
+							"operand": 0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -700,11 +700,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999498.627--9223372036854774732",
-						"line_type": 2.0,
+						"line_type": 2,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0.0,
-						"meta.line_index": 1.0,
+						"meta.indent_level": 0,
+						"meta.line_index": 1,
 						"meta.selector": {
 							"selected": false
 						},
@@ -713,7 +713,7 @@
 					{
 						"address": "1.2",
 						"conditionals": {
-							"behavior": 0.0,
+							"behavior": 0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -721,7 +721,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0.0,
+							"operand": 0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -738,11 +738,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999498.628--9223372036854774728",
-						"line_type": 0.0,
+						"line_type": 0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0.0,
-						"meta.line_index": 2.0,
+						"meta.indent_level": 0,
+						"meta.line_index": 2,
 						"meta.selector": {
 							"selected": false
 						},
@@ -751,7 +751,7 @@
 					{
 						"address": "1.3",
 						"conditionals": {
-							"behavior": 0.0,
+							"behavior": 0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -759,7 +759,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0.0,
+							"operand": 0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -779,11 +779,11 @@
 							"meta.visible": false
 						},
 						"id": "1747205915.630--9223372036854773717",
-						"line_type": 2.0,
+						"line_type": 2,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0.0,
-						"meta.line_index": 3.0,
+						"meta.indent_level": 0,
+						"meta.line_index": 3,
 						"meta.selector": {
 							"selected": false
 						},
@@ -792,7 +792,7 @@
 					{
 						"address": "1.4",
 						"conditionals": {
-							"behavior": 0.0,
+							"behavior": 0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -800,7 +800,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0.0,
+							"operand": 0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -814,11 +814,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999498.628--9223372036854774724",
-						"line_type": 0.0,
+						"line_type": 0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0.0,
-						"meta.line_index": 4.0,
+						"meta.indent_level": 0,
+						"meta.line_index": 4,
 						"meta.selector": {
 							"selected": false
 						},
@@ -827,7 +827,7 @@
 					{
 						"address": "1.5",
 						"conditionals": {
-							"behavior": 0.0,
+							"behavior": 0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -835,7 +835,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0.0,
+							"operand": 0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -855,11 +855,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999498.629--9223372036854774721",
-						"line_type": 2.0,
+						"line_type": 2,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0.0,
-						"meta.line_index": 5.0,
+						"meta.indent_level": 0,
+						"meta.line_index": 5,
 						"meta.selector": {
 							"selected": false
 						},
@@ -868,7 +868,7 @@
 					{
 						"address": "1.6",
 						"conditionals": {
-							"behavior": 0.0,
+							"behavior": 0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -876,7 +876,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0.0,
+							"operand": 0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -890,11 +890,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999498.630--9223372036854774717",
-						"line_type": 0.0,
+						"line_type": 0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0.0,
-						"meta.line_index": 6.0,
+						"meta.indent_level": 0,
+						"meta.line_index": 6,
 						"meta.selector": {
 							"selected": false
 						},
@@ -903,7 +903,7 @@
 					{
 						"address": "1.7",
 						"conditionals": {
-							"behavior": 0.0,
+							"behavior": 0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -911,7 +911,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0.0,
+							"operand": 0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -928,21 +928,21 @@
 							"meta.visible": false
 						},
 						"id": "1744999498.630--9223372036854774713",
-						"line_type": 0.0,
+						"line_type": 0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0.0,
-						"meta.line_index": 7.0,
+						"meta.indent_level": 0,
+						"meta.line_index": 7,
 						"meta.selector": {
 							"selected": false
 						},
 						"skip": false
 					}
 				],
-				"meta.address_mode_next": 0.0,
+				"meta.address_mode_next": 0,
 				"meta.selected": false,
 				"next": 2.0,
-				"number": 1.0,
+				"number": 1,
 				"page_key": "about instructions",
 				"skip": false,
 				"terminate": false
@@ -957,7 +957,7 @@
 					{
 						"address": "2.0",
 						"conditionals": {
-							"behavior": 0,
+							"behavior": 0.0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -965,7 +965,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0,
+							"operand": 0.0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -979,11 +979,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999499.058--9223372036854774709",
-						"line_type": 0,
+						"line_type": 0.0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0,
-						"meta.line_index": 0,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 0.0,
 						"meta.selector": {
 							"selected": false
 						},
@@ -992,7 +992,7 @@
 					{
 						"address": "2.1",
 						"conditionals": {
-							"behavior": 0,
+							"behavior": 0.0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -1000,7 +1000,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0,
+							"operand": 0.0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -1020,11 +1020,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999499.059--9223372036854774706",
-						"line_type": 2,
+						"line_type": 2.0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0,
-						"meta.line_index": 1,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 1.0,
 						"meta.selector": {
 							"selected": false
 						},
@@ -1033,7 +1033,7 @@
 					{
 						"address": "2.2",
 						"conditionals": {
-							"behavior": 0,
+							"behavior": 0.0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -1041,7 +1041,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0,
+							"operand": 0.0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -1055,11 +1055,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999499.060--9223372036854774702",
-						"line_type": 0,
+						"line_type": 0.0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0,
-						"meta.line_index": 2,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 2.0,
 						"meta.selector": {
 							"selected": false
 						},
@@ -1068,7 +1068,7 @@
 					{
 						"address": "2.3",
 						"conditionals": {
-							"behavior": 0,
+							"behavior": 0.0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -1076,7 +1076,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0,
+							"operand": 0.0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -1093,11 +1093,11 @@
 							"meta.visible": false
 						},
 						"id": "1744999499.060--9223372036854774698",
-						"line_type": 0,
+						"line_type": 0.0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0,
-						"meta.line_index": 3,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 3.0,
 						"meta.selector": {
 							"selected": false
 						},
@@ -1106,7 +1106,7 @@
 					{
 						"address": "2.4",
 						"conditionals": {
-							"behavior": 0,
+							"behavior": 0.0,
 							"behavior_key": "SHOW",
 							"facts": {
 								"fact_data_by_name": {},
@@ -1114,7 +1114,7 @@
 							},
 							"meta.controls_collapsed": true,
 							"meta.visible": false,
-							"operand": 0,
+							"operand": 0.0,
 							"operand_args": [],
 							"operand_key": "AND"
 						},
@@ -1134,21 +1134,21 @@
 							"meta.visible": false
 						},
 						"id": "1756801270.874--9223372036854761435",
-						"line_type": 2,
+						"line_type": 2.0,
 						"meta.conditionals_visible": false,
 						"meta.facts_visible": false,
-						"meta.indent_level": 0,
-						"meta.line_index": 4,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 4.0,
 						"meta.selector": {
 							"selected": false
 						},
 						"skip": false
 					}
 				],
-				"meta.address_mode_next": 0,
+				"meta.address_mode_next": 0.0,
 				"meta.selected": false,
 				"next": 0.0,
-				"number": 2,
+				"number": 2.0,
 				"page_key": "the end",
 				"skip": false,
 				"terminate": true

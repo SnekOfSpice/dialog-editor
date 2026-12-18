@@ -19,9 +19,14 @@ func _ready() -> void:
 	
 	ParserEvents.word_read.connect(on_word_read)
 	
-	for segment in get_segments():
+	for segment : ColorRect in get_segments():
 		segment.offset_transform_enabled = true
 		segment.offset_transform_scale.y = 0
+		
+		if style == Style.LONER_DOG:
+			segment.offset_transform_pivot_ratio = Vector2(0.5, 0)
+		elif style == Style.HARSH_NOISE:
+			segment.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 
 
 func get_segments() -> Array:
@@ -32,8 +37,8 @@ func on_word_read(word:String):
 	if Parser.line_reader.is_reading_blank_name():
 		return
 	
-	if Game.snuppy_stage:
-		if not Game.snuppy_stage.are_words_being_spoken:
+	if Game.game_stage:
+		if not Game.game_stage.are_words_being_spoken:
 			return
 	
 	if modulate_color:

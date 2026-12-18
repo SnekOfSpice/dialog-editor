@@ -197,9 +197,6 @@
 			"is_reading_blank_name": {},
 			"move_camera_to": {},
 			"move_window": {},
-			"play_chapter_intro": {
-				"bgm": "One <3"
-			},
 			"play_sfx": {},
 			"remove_custom_blocker": {},
 			"reparse_text": {
@@ -277,7 +274,7 @@
 			"use_ui": {},
 			"zoom_to": {}
 		},
-		"id_counter": -9223372036854774767,
+		"id_counter": -9223372036854774733,
 		"import_modified_times_by_path": {},
 		"ingestion_actor_declaration": "",
 		"locales_to_export": [

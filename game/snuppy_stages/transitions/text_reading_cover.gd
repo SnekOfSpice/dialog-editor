@@ -10,11 +10,11 @@ func _ready() -> void:
 
 func read(
 	text : String,
-	background : String = Game.snuppy_stage.background,
+	background : String = Game.game_stage.background,
 	bgm : String = Sound.bgm_key,
 	reset_windows := true
 ):
-	if not Game.snuppy_stage.background in ["", "black"]:
+	if not Game.game_stage.background in ["", "black"]:
 		Sound.play_sfx("shutter")
 	visible = true
 	
@@ -24,8 +24,8 @@ func read(
 	if bgm != Sound.bgm_key:
 		Sound.fade_out_bgm(0.5 * text.length() * 0.25)
 	if reset_windows:
-		Game.hidden_ui_reset()
-	Game.snuppy_stage.set_background(background)
+		Game.game_stage.hidden_ui_reset()
+	Game.game_stage.set_background(background)
 	var started_playing_music := false
 	for i in text.length() + 1:
 		var wait_time = randf_range(0.2, 0.3)
@@ -50,7 +50,7 @@ func read(
 	label.visible_characters = 0
 	Sound.play_sfx("keyboard")
 	await get_tree().create_timer(1.5).timeout
-	Game.snuppy_stage.conditional_hide()
+	Game.game_stage.conditional_hide()
 	visible = false
 	Sound.play_sfx("shutter")
 	await get_tree().create_timer(2.5).timeout

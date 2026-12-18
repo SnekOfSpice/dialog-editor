@@ -26,7 +26,7 @@ func _ready() -> void:
 	
 	#if not body_label:
 		#await  get_tree().process_frame
-		#set_body_label(Game.snuppy_stage.get_body_label(0))
+		#set_body_label(Game.game_stage.get_body_label(0))
 
 func play_sfx(_name:String):
 	Sound.play_sfx(_name)
@@ -40,7 +40,7 @@ func set_bgm(_name:String, fade_in:float):
 func black_fade(fade_in:float, hold_time:float, fade_out:float, hide_characters:bool, new_background:String, new_bgm:String):
 	var bg = new_background
 	if new_background == "none":
-		bg = Game.snuppy_stage.background
+		bg = Game.game_stage.background
 	
 	var bgm = new_bgm
 	if not bgm:
@@ -79,7 +79,7 @@ func hide_cg(fade_out:=2.0):
 	return false
 
 func set_background(_name:String, fade_time:=0.0):
-	Game.snuppy_stage.set_background(
+	Game.game_stage.set_background(
 				_name,
 				fade_time
 			)
@@ -111,8 +111,8 @@ func shake_camera(strength:float) -> bool:
 
 
 func set_x_position(character_name: String, index:int, time:float, wait_for_reposition:bool) -> bool:
-	if Game.snuppy_stage:
-		var character : Character = Game.snuppy_stage.get_character(character_name)
+	if Game.game_stage:
+		var character : Character = Game.game_stage.get_character(character_name)
 		@warning_ignore("narrowing_conversion")
 		character.set_x_position(int(index), time, wait_for_reposition)
 	return wait_for_reposition
@@ -145,15 +145,15 @@ func set_character_name(character: String, new_name: String) -> bool:
 
 
 func use_ui(id: float) -> bool:
-	Game.snuppy_stage.use_ui(int(id))
+	Game.game_stage.use_ui(int(id))
 	return false
 
 func cum(voice: String) -> bool:
-	Game.snuppy_stage.cum(voice)
+	Game.game_stage.cum(voice)
 	return false
 
 func set_all_target_labels(target_id:int, force_show := true):
-	Game.snuppy_stage.set_all_target_labels(target_id, force_show)
+	Game.game_stage.set_all_target_labels(target_id, force_show)
 
 func reset_window_rotations(time:float):
 	for window : CustomWindow in find_child("Windows").get_children():
@@ -217,12 +217,11 @@ const SPLASH_STRINGS := {
 }
 func splash_text(key:String,
 	fade_in := 0.0,
-	background : String =Game.snuppy_stage.background,
+	background : String =Game.game_stage.background,
 	bgm : String =Sound.bgm_key,
 	reset_windows := true):
 	var black_cover:Control
-	#if key == "one_of_us":
-		
+	
 	if fade_in > 0:
 		black_cover = ColorRect.new()
 		black_cover.color = Color.BLACK
@@ -234,33 +233,33 @@ func splash_text(key:String,
 		tween.finished.connect(splash_text.bind(key, 0, background, bgm, reset_windows))
 		tween.finished.connect(black_cover.call_deferred.bind("queue_free"))
 		return true
-	#if Game.snuppy_stage.devmode_enabled:
+	#if Game.game_stage.devmode_enabled:
 		#if reset_windows:
 			#hide_all_windows()
 			#set_all_target_labels(0)
 		#set_background(background, 0)
 		#print(SPLASH_STRINGS.get(key))
 		#return false
-	var cover = preload("res://game/snuppy_stages/transitions/text_reading_cover.tscn").instantiate()
+	var cover = load("res://game/snuppy_stages/transitions/text_reading_cover.tscn").instantiate()
 	find_child("VNUICanvasLayer").add_child(cover)
 	cover.read(key, background, bgm, reset_windows)
 	
-	Game.snuppy_stage.show_ui()
+	Game.game_stage.show_ui()
 	
 	return true
 
 func set_target_labels(actor:String, target_id:int, force_show:=true):
-	Game.snuppy_stage.set_target_labels(actor, target_id, force_show)
+	Game.game_stage.set_target_labels(actor, target_id, force_show)
 
 func set_next_hidden_reset_target_label_override(id:int):
-	Game.hidden_ui_reset_target_override = id
+	Game.game_stage.hidden_ui_reset_target_override = id
 
 func hide_all_windows(reset_to_default:=true):
-	Game.snuppy_stage.hide_all_windows(reset_to_default)
+	Game.game_stage.hide_all_windows(reset_to_default)
 func hide_window(id:int):
-	Game.snuppy_stage.hide_window(id)
+	Game.game_stage.hide_window(id)
 func move_window(id:int, x:int, y:int):
-	Game.snuppy_stage.move_window(id, x, y)
+	Game.game_stage.move_window(id, x, y)
 
 
 func set_up_blank(display_name:String):
@@ -287,7 +286,7 @@ func set_psychedelics(value:bool):
 		t.finished.connect(layer.set.bind("visible", false))
 
 func hide_default_text_container():
-	Game.snuppy_stage.hide_default_text_container()
+	Game.game_stage.hide_default_text_container()
 
 
 func suicide_visual():
@@ -296,13 +295,13 @@ func suicide_visual():
 	var floaty : ColorRect = %Floaty
 	floaty.color.a = 0
 	hide_all_windows(false)
-	Game.snuppy_stage.hide_ui()
+	Game.game_stage.hide_ui()
 	var t = create_tween()
 	t.tween_property(floaty, "color:a", 1, 10).set_ease(Tween.EASE_OUT_IN)
 	t.tween_property(floaty, "color:a", 0, 5).set_delay(5)
 	t.finished.connect(layer.set.bind("visible", false))
 	t.finished.connect(Parser.function_acceded)
-	t.finished.connect(Game.snuppy_stage.show_start_cover)
+	t.finished.connect(Game.game_stage.show_start_cover)
 	
 	var p : AudioStreamPlayer = Sound.play_sfx("ocean")
 	p.finished.connect(Sound.play_sfx.bind("ocean2"))
@@ -325,4 +324,4 @@ func set_up_meltdown_window_positions():
 
 
 func set_shock_overlay(enabled:bool, fade_time:float):
-	Game.snuppy_stage.set_shock_overlay(enabled, fade_time)
+	Game.game_stage.set_shock_overlay(enabled, fade_time)

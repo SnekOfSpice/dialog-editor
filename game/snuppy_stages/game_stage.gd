@@ -18,6 +18,8 @@ const PATH := "res://game/snuppy_stages/game_stage.tscn"
 
 var background : String = ""
 
+var hidden_ui_reset_target_override := -1
+
 @export_group("Devmode", "devmode_")
 @export var devmode_enabled := false
 @export var devmode_start_page := 0
@@ -69,11 +71,23 @@ func _ready():
 			text_container_ids_with_portrait.append(container.target_id)
 		if container.ignore_actor_name_changes:
 			text_container_ids_ignoring_changes.append(container.target_id)
+	
+		var body_label : RichTextLabel = container.find_child("BodyLabel")
+		if body_label:
+			body_label.meta_hover_started.connect(func(_meta):
+				meta_blocker = true)
+			body_label.meta_hover_ended.connect(func(_meta):
+				meta_blocker = false)
+			body_label.mouse_filter = Control.MOUSE_FILTER_PASS
+			body_label.meta_clicked.connect(func(meta): OS.shell_open(str(meta)))
+	
 		if container == %DefaultTextContainer:
 			continue
 		non_default_text_container_ids.append(container.target_id)
 		if container.full_cover:
 			non_default_text_container_ids_full_cover.append(container)
+		
+	
 	set_shock_overlay(false, 0)
 	find_child("Portrait").visible = false
 	find_child("CreditsLayer").visible = false
@@ -91,7 +105,7 @@ func _ready():
 	ParserEvents.line_started.connect(on_read_new_line)
 	ParserEvents.dialog_line_args_passed.connect(on_dialog_line_args_passed)
 	
-	Game.snuppy_stage = self
+	Game.game_stage = self
 	
 	line_reader.auto_continue = Options.auto_continue
 	line_reader.text_speed = Options.text_speed
@@ -172,7 +186,7 @@ func get_default_targets() -> Dictionary:
 
 
 func on_tree_exit():
-	Game.snuppy_stage = null
+	Game.game_stage = null
 
 
 func on_instruction_started(
@@ -530,10 +544,6 @@ func _on_history_button_pressed() -> void:
 	Game.set_screen(CONST.SCREEN_HISTORY)
 
 
-func _on_rich_text_label_meta_clicked(meta: Variant) -> void:
-	OS.shell_open(str(meta))
-
-
 func _on_menu_button_pressed() -> void:
 	Game.set_screen(CONST.SCREEN_OPTIONS)
 
@@ -827,3 +837,20 @@ func _on_line_reader_start_show_cg(cg_name: String, fade_in: float, on_top: bool
 		#var t = get_tree().create_timer(fade_in)
 		#t.timeout.connect(Parser.function_acceded)
 		set_cg_bottom(cg_name, fade_in)
+
+
+# function called by splash text and black fade etc. clean up the ui back to its default state
+func hidden_ui_reset():
+	set_fade_out(0, 0)
+	hide_cg()
+	clear_text_bodies()
+	hide_all_windows()
+	hide_portrait()
+	if hidden_ui_reset_target_override != -1:
+		set_all_target_labels(hidden_ui_reset_target_override, false)
+		set_target_labels("narrator", hidden_ui_reset_target_override, false)
+		hidden_ui_reset_target_override = -1
+	hide_default_text_container()
+	set_shock_overlay(false, 0)
+	Game.camera.zoom_to(1, 0)
+	Parser.line_reader.shake_windows(0)

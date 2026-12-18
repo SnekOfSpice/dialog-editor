@@ -20,7 +20,7 @@ func  _ready() -> void:
 	uid = get_index()
 	if hide_on_ready: hide()
 	if include_title_bar:
-		var title_bar = preload("res://game/snuppy_stages/windows/custom_window_title_bar.tscn").instantiate()
+		var title_bar = load("res://game/snuppy_stages/windows/custom_window_title_bar.tscn").instantiate()
 		header_vbox_parent.add_child(title_bar)
 		header_vbox_parent.move_child(title_bar, 0)
 		title_bar.close_requested.connect(close)
@@ -60,7 +60,7 @@ func on_gui_input(event: InputEvent):
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.is_released():
 				# god fucking spaghetti
-				if (position == drag_start_position and (drag_start_index == get_index() or not Game.snuppy_stage.is_window_overlapping(self))):
+				if (position == drag_start_position and (drag_start_index == get_index() or not Game.game_stage.is_window_overlapping(self))):
 					Parser.line_reader.request_advance()
 				if dragging:
 					get_viewport().set_input_as_handled()

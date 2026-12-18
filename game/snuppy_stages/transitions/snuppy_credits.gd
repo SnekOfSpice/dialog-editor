@@ -34,7 +34,7 @@ func _ready() -> void:
 
 func start():
 	Sound.fade_out_bgm(4)
-	var credits : CanvasLayer = Game.snuppy_stage.find_child("CreditsLayer")
+	var credits : CanvasLayer = Game.game_stage.find_child("CreditsLayer")
 	credits.visible = true
 	visible = true
 	$GridContainer.visible = true
@@ -82,8 +82,8 @@ func start():
 		i += 1
 	
 	Sound.fade_out_bgm(0)
-	if Game.snuppy_stage:
-		Game.snuppy_stage.find_child("ControlsContainer").visible = false
+	if Game.game_stage:
+		Game.game_stage.find_child("ControlsContainer").visible = false
 	
 	$Logo.visible = false
 	$Black.modulate.a = 1.0

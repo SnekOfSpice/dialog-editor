@@ -3,12 +3,6 @@ class_name MainMenu
 
 const PATH := "res://game/stages/main_menu_stage.tscn"
 
-enum GameStageName {
-	VN_DEFAULT,
-	SNUPPY,
-}
-
-@export var game_stage : GameStageName
 
 func _ready() -> void:
 	Game.hook_up_button_sfx(self)
@@ -79,25 +73,16 @@ func _on_save_slot_button_pressed() -> void:
 	Game.set_screen(CONST.SCREEN_SAVE)
 
 
-func _get_game_stage_path() -> String:
-	match game_stage:
-		GameStageName.VN_DEFAULT:
-			return GameStage.PATH
-		GameStageName.SNUPPY:
-			return SnuppyStage.PATH
-	return ""
-
-
 func start_new_game():
 	EventBus.new_game_started.emit()
 	Game.start_data = GameStartData.new()
 	Game.start_data.game_start_callable = Parser.reset_and_start
 	
-	SceneLoader.request_background_loading(_get_game_stage_path(), true)
+	SceneLoader.request_background_loading(SnuppyStage.PATH, true)
 
 
 func _on_load_button_pressed() -> void:
 	Game.start_data = GameStartData.new()
 	Game.start_data.game_start_callable = Options.load_gamestate
 	
-	SceneLoader.request_background_loading(_get_game_stage_path(), true)
+	SceneLoader.request_background_loading(SnuppyStage.PATH, true)

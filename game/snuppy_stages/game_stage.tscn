@@ -326,7 +326,7 @@ custom_minimum_size = Vector2(550, 24)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
-mouse_filter = 2
+mouse_filter = 1
 bbcode_enabled = true
 text = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet."
 fit_content = true
@@ -572,7 +572,7 @@ offset_top = 599.0
 offset_right = 999.0
 offset_bottom = 753.0
 id = 3
-title = "window.pads"
+title = "PADS"
 icon = ExtResource("24_eiime")
 
 [node name="ChatLogWindow4" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1620196442 instance=ExtResource("23_t4ogw")]
@@ -583,7 +583,6 @@ offset_right = 981.0
 offset_bottom = 601.0
 is_voice_call = true
 id = 4
-title = "window.bark"
 icon = ExtResource("25_o4x1d")
 
 [node name="ChatLogWindow5" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1868655325 instance=ExtResource("23_t4ogw")]
@@ -593,7 +592,7 @@ offset_top = 559.0
 offset_right = 478.0
 offset_bottom = 713.0
 id = 5
-title = "window.pads"
+title = "PADS"
 icon = ExtResource("24_eiime")
 
 [node name="ChatLogWindow7" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1419381888 instance=ExtResource("23_t4ogw")]
@@ -603,7 +602,7 @@ offset_top = 94.0
 offset_right = 963.0
 offset_bottom = 248.0
 id = 7
-title = "window.pads"
+title = "PADS"
 icon = ExtResource("24_eiime")
 
 [node name="ChatLogWindow8" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1289811241 instance=ExtResource("23_t4ogw")]
@@ -613,7 +612,7 @@ offset_top = 76.0
 offset_right = 571.0
 offset_bottom = 230.0
 id = 8
-title = "window.pads"
+title = "PADS"
 icon = ExtResource("24_eiime")
 
 [node name="ChatLogWindow9" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=160161111 instance=ExtResource("23_t4ogw")]
@@ -623,7 +622,7 @@ offset_top = 282.0
 offset_right = 553.0
 offset_bottom = 436.0
 id = 9
-title = "window.pads"
+title = "PADS"
 icon = ExtResource("24_eiime")
 
 [node name="ImageViewerWindow" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=965493097 instance=ExtResource("26_ylqrd")]
@@ -633,7 +632,6 @@ offset_top = 183.0
 offset_right = 296.0
 offset_bottom = 283.0
 id = 100
-title = "window.gaze"
 
 [node name="WaveFormWindow" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1962530549 instance=ExtResource("27_ot4bn")]
 layout_mode = 0
@@ -642,7 +640,6 @@ offset_top = 678.0
 offset_right = 960.0
 offset_bottom = 714.0
 id = 200
-title = "window.hear"
 
 [node name="ControlsContainer" type="HBoxContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI" unique_id=1908141292]
 layout_mode = 1

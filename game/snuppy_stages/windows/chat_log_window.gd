@@ -120,7 +120,7 @@ func _on_past_container_child_entered_tree(node: Node) -> void:
 	_update_visuals()
 
 func block(_m):
-	Game.snuppy_stage.meta_blocker = true
+	Game.game_stage.meta_blocker = true
 	get_viewport().set_input_as_handled()
 	dragging = false
 

@@ -34,13 +34,13 @@ func fade_out(duration:= release_on_full_black_reached):
 
 
 func on_full_black_reached():
-	Game.hidden_ui_reset()
+	Game.game_stage.hidden_ui_reset()
 	Parser.line_reader.set_psychedelics(false)
 	if hide_characters_on_full_black_reached:
 		for c in get_tree().get_nodes_in_group("character"):
 			c.visible = false
 	
-	Game.snuppy_stage.set_background(new_background_on_full_black_reached)
+	Game.game_stage.set_background(new_background_on_full_black_reached)
 	#emit_signal("request_background_change", new_background_on_full_black_reached)
 	
 	if not new_bgm_on_full_black_reached.is_empty():
