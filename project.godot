@@ -148,10 +148,6 @@ history={
 ]
 }
 
-[internationalization]
-
-locale/translations=PackedStringArray("res://german_dialines.de.translation")
-
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
