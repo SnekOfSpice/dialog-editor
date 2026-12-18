@@ -1,0 +1,977 @@
+{
+	"pages": {
+		"callable_autoloads": [],
+		"character_count": 1998,
+		"custom_method_defaults": {},
+		"custom_method_stringkit_limiters": {
+			"black_fade": {
+				"new_background": [],
+				"new_bgm": []
+			},
+			"call_from_string": {
+				"text": []
+			},
+			"callv_custom": {
+				"method_name": []
+			},
+			"chapter_break": {
+				"new_background": [],
+				"new_bgm": []
+			},
+			"cum": {
+				"voice": []
+			},
+			"get_actor_config": {
+				"actor": []
+			},
+			"get_actor_config_property": {
+				"actor_key": [],
+				"config_property": []
+			},
+			"get_body_label_progress_step": {
+				"parsed_text": []
+			},
+			"get_label_settings": {
+				"actor": []
+			},
+			"get_past_line_rich_text_label": {
+				"text": []
+			},
+			"hide_windows": {
+				"window_type": []
+			},
+			"play_chapter_intro": {
+				"bgm": [],
+				"bottom_text": [],
+				"new_background": [],
+				"pov_name": []
+			},
+			"play_sfx": {
+				"_name": []
+			},
+			"set_actor_color": {
+				"actor": []
+			},
+			"set_actor_name": {
+				"actor": [],
+				"display_name": []
+			},
+			"set_background": {
+				"_name": []
+			},
+			"set_bgm": {
+				"_name": []
+			},
+			"set_character_name": {
+				"character": [],
+				"new_name": []
+			},
+			"set_emotion": {
+				"actor_name": [],
+				"emotion_name": []
+			},
+			"set_name_prefix": {
+				"prefix": []
+			},
+			"set_name_suffix": {
+				"suffix": []
+			},
+			"set_target_labels": {
+				"actor": []
+			},
+			"set_text_container": {
+				"container_name": []
+			},
+			"set_up_blank": {
+				"display_name": []
+			},
+			"set_x_position": {
+				"character_name": []
+			},
+			"show_cg": {
+				"_name": []
+			},
+			"show_character": {
+				"character_name": []
+			},
+			"show_image": {
+				"image": []
+			},
+			"spell": {
+				"spell_key": []
+			},
+			"splash_text": {
+				"background": [],
+				"bgm": [],
+				"key": []
+			},
+			"update_name_label": {
+				"actor_name": []
+			}
+		},
+		"default_locale": "en_US",
+		"empty_strings_for_l10n": false,
+		"evaluator_modified_times": {},
+		"facts": {},
+		"file_config": {
+			"evaluator_paths": [
+				"res://game/loner-dog-template/snuppy_line_reader.gd",
+				"res://game/stages/line_reader_extended.gd"
+			]
+		},
+		"full_custom_method_defaults": {
+			"add_custom_blocker": {},
+			"add_text_display_delay": {},
+			"apply_preferences": {},
+			"apply_ui_visibilities": {},
+			"black_fade": {},
+			"call_from_string": {
+				"call_mode": 0,
+				"call_position": -1
+			},
+			"callv_custom": {},
+			"can_advance": {
+				"include_auto_continue": true,
+				"include_warnings": false
+			},
+			"chapter_break": {
+				"transition_time": 0.0
+			},
+			"choice_pressed_virtual": {},
+			"clear_custom_blockers": {},
+			"clear_past_lines": {
+				"clear_body_label": false
+			},
+			"continue_after_interrupt": {
+				"read_line": 0,
+				"read_page": -1
+			},
+			"control_camera": {},
+			"cum": {},
+			"enable_keep_past_lines": {
+				"keep_text": false,
+				"new_label": null,
+				"new_name_style": null
+			},
+			"finish_waiting_for_instruction": {},
+			"get_actor_config": {},
+			"get_actor_config_property": {
+				"default": null
+			},
+			"get_actor_names_in_line": {
+				"empty_if_not_text": true
+			},
+			"get_body_label_progress_step": {},
+			"get_body_label_text_draw_pos": {
+				"on_label": null
+			},
+			"get_dialine": {},
+			"get_label_settings": {
+				"access_mode": 0
+			},
+			"get_past_line_rich_text_label": {
+				"text": ""
+			},
+			"get_preferences": {},
+			"get_subaddress": {},
+			"get_subaddress_arr": {
+				"fill_with_zero": true
+			},
+			"get_ui_visibilities": {},
+			"hide_all_characters": {},
+			"hide_all_windows": {
+				"reset_to_default": true
+			},
+			"hide_cg": {
+				"fade_out": 2.0
+			},
+			"hide_default_text_container": {},
+			"hide_window": {},
+			"hide_windows": {},
+			"interrupt": {
+				"hide_controls": true
+			},
+			"is_at_end_of_line": {
+				"non_text_return_value": true
+			},
+			"is_reading_blank_name": {},
+			"move_camera_to": {},
+			"move_window": {},
+			"play_sfx": {},
+			"remove_custom_blocker": {},
+			"reparse_text": {
+				"dialine": 0
+			},
+			"request_advance": {},
+			"request_rollback": {},
+			"reset_window_rotations": {},
+			"roll_credits": {},
+			"set_actor_color": {
+				"access_mode": 1
+			},
+			"set_actor_name": {
+				"access_mode": 0
+			},
+			"set_all_target_labels": {
+				"force_show": true
+			},
+			"set_background": {
+				"fade_time": 0.0
+			},
+			"set_bgm": {},
+			"set_body_label": {
+				"clear_previous": false,
+				"keep_text": true
+			},
+			"set_character_name": {},
+			"set_chatlog_enabled": {},
+			"set_custom_text_speed_override": {},
+			"set_emotion": {},
+			"set_name_controls": {
+				"container": null,
+				"keep_text": true
+			},
+			"set_name_prefix": {
+				"update": true
+			},
+			"set_name_suffix": {
+				"update": true
+			},
+			"set_next_hidden_reset_target_label_override": {},
+			"set_psychedelics": {},
+			"set_ruby_enabled": {},
+			"set_shock_overlay": {},
+			"set_target_labels": {
+				"force_show": true
+			},
+			"set_text_container": {},
+			"set_text_display_delay": {},
+			"set_up_blank": {},
+			"set_up_ending_window_positions": {},
+			"set_up_meltdown_window_positions": {},
+			"set_x_position": {},
+			"shake_camera": {},
+			"shake_windows": {},
+			"show_cg": {},
+			"show_character": {},
+			"show_image": {
+				"viewer": 0,
+				"x_min_size": 200,
+				"y_min_size": 200
+			},
+			"spell": {},
+			"splash_text": {
+				"background": null,
+				"bgm": null,
+				"fade_in": 0.0,
+				"reset_windows": true
+			},
+			"start_opening_splash": {},
+			"suicide_visual": {},
+			"sway_camera": {},
+			"update_body_label": {},
+			"update_name_label": {},
+			"use_ui": {},
+			"zoom_to": {}
+		},
+		"id_counter": -9223372036854774733,
+		"import_modified_times_by_path": {},
+		"ingestion_actor_declaration": "",
+		"locales_to_export": [
+			"af_ZA",
+			"sq_AL",
+			"ar_SA",
+			"hy_AM",
+			"az_AZ",
+			"eu_ES",
+			"be_BY",
+			"bn_IN",
+			"bs_BA",
+			"bg_BG",
+			"ca_ES",
+			"zh_CN",
+			"zh_TW",
+			"hr_HR",
+			"cs_CZ",
+			"da_DK",
+			"nl_NL",
+			"en_US",
+			"et_EE",
+			"fo_FO",
+			"fi_FI",
+			"fr_FR",
+			"gl_ES",
+			"ka_GE",
+			"de_DE",
+			"el_GR",
+			"gu_IN",
+			"he_IL",
+			"hi_IN",
+			"hu_HU",
+			"is_IS",
+			"id_ID",
+			"it_IT",
+			"ja_JP",
+			"kn_IN",
+			"kk_KZ",
+			"kok_IN",
+			"ko_KR",
+			"lv_LV",
+			"lt_LT",
+			"mk_MK",
+			"ms_MY",
+			"ml_IN",
+			"mt_MT",
+			"mr_IN",
+			"mn_MN",
+			"se_NO",
+			"nb_NO",
+			"nn_NO",
+			"fa_IR",
+			"pl_PL",
+			"pt_BR",
+			"pa_IN",
+			"ro_RO",
+			"ru_RU",
+			"sr_BA",
+			"sk_SK",
+			"es_ES",
+			"sw_KE",
+			"sv_SE",
+			"syr_SY",
+			"ta_IN",
+			"te_IN",
+			"th_TH",
+			"tn_ZA",
+			"tr_TR",
+			"uk_UA",
+			"uz_UZ",
+			"vi_VN",
+			"cy_GB",
+			"xh_ZA",
+			"zu_ZA"
+		],
+		"page_data": {
+			"0": {
+				"facts": {
+					"fact_data_by_name": {},
+					"meta.visible": false
+				},
+				"id": "1797436594.766--9223372036854775807",
+				"lines": [
+					{
+						"address": "0.0",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"advance_yield": false,
+							"delay_after": 0.0,
+							"delay_before": 0.0,
+							"meta.has_reverse": false,
+							"meta.reverse_text": "",
+							"meta.text": "splash_text(tutorial, 0, void, main_menu)",
+							"meta.validation_status": "OK",
+							"name": "splash_text",
+							"reverse_name": ""
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797436686.334--9223372036854775795",
+						"line_type": 2,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 0,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "0.1",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"meta.locked": false,
+							"meta.validation_status": "OK",
+							"text_id": "1797436643.861--9223372036854775797"
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797436643.861--9223372036854775798",
+						"line_type": 0,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 1,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "0.2",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"advance_yield": false,
+							"delay_after": 0.0,
+							"delay_before": 0.0,
+							"meta.has_reverse": false,
+							"meta.reverse_text": "",
+							"meta.text": "hide_all_windows()",
+							"meta.validation_status": "OK",
+							"name": "hide_all_windows",
+							"reverse_name": ""
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797437765.337--9223372036854775779",
+						"line_type": 2,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 2,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "0.3",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"meta.locked": false,
+							"meta.validation_status": "OK",
+							"text_id": "1797437774.373--9223372036854775776"
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797437774.373--9223372036854775777",
+						"line_type": 0,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 3,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "0.4",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"advance_yield": false,
+							"delay_after": 0.0,
+							"delay_before": 0.0,
+							"meta.has_reverse": false,
+							"meta.reverse_text": "",
+							"meta.text": "show_image(yummy cake)",
+							"meta.validation_status": "OK",
+							"name": "show_image",
+							"reverse_name": ""
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797437332.358--9223372036854775781",
+						"line_type": 2,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 4,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "0.5",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"meta.locked": false,
+							"meta.validation_status": "OK",
+							"text_id": "1797437793.705--9223372036854775773"
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797437793.705--9223372036854775774",
+						"line_type": 0,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 5,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "0.6",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"advance_yield": false,
+							"delay_after": 0.0,
+							"delay_before": 0.0,
+							"meta.has_reverse": false,
+							"meta.reverse_text": "",
+							"meta.text": "hide_all_windows()",
+							"meta.validation_status": "OK",
+							"name": "hide_all_windows",
+							"reverse_name": ""
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797437835.266--9223372036854775771",
+						"line_type": 2,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 6,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "0.7",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"advance_yield": false,
+							"delay_after": 0.0,
+							"delay_before": 0.0,
+							"meta.has_reverse": false,
+							"meta.reverse_text": "",
+							"meta.text": "set_shock_overlay(true, 0)",
+							"meta.validation_status": "OK",
+							"name": "set_shock_overlay",
+							"reverse_name": ""
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797439218.038--9223372036854775623",
+						"line_type": 2,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 7,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "0.8",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"meta.locked": false,
+							"meta.validation_status": "OK",
+							"text_id": "1797439227.736--9223372036854775620"
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797439227.736--9223372036854775621",
+						"line_type": 0,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 8,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "0.9",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"advance_yield": false,
+							"delay_after": 0.0,
+							"delay_before": 0.0,
+							"meta.has_reverse": false,
+							"meta.reverse_text": "",
+							"meta.text": "set_shock_overlay(false, 2)",
+							"meta.validation_status": "OK",
+							"name": "set_shock_overlay",
+							"reverse_name": ""
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797439349.738--9223372036854775599",
+						"line_type": 2,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 9,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "0.10",
+						"conditionals": {
+							"behavior": 0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"meta.locked": false,
+							"meta.validation_status": "OK",
+							"text_id": "1797437840.732--9223372036854775768"
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797437840.732--9223372036854775769",
+						"line_type": 0,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0,
+						"meta.line_index": 10,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					}
+				],
+				"meta.address_mode_next": 0,
+				"meta.selected": false,
+				"next": 1.0,
+				"number": 0,
+				"page_key": "",
+				"skip": false,
+				"terminate": false
+			},
+			"1": {
+				"facts": {
+					"fact_data_by_name": {},
+					"meta.visible": false
+				},
+				"id": "1797437862.181--9223372036854775762",
+				"lines": [
+					{
+						"address": "1.0",
+						"conditionals": {
+							"behavior": 0.0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0.0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"advance_yield": false,
+							"delay_after": 0.0,
+							"delay_before": 0.0,
+							"meta.has_reverse": false,
+							"meta.reverse_text": "",
+							"meta.text": "splash_text(swag, 0, skyline, main_menu)",
+							"meta.validation_status": "OK",
+							"name": "splash_text",
+							"reverse_name": ""
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797437864.206--9223372036854775758",
+						"line_type": 2.0,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 0.0,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "1.1",
+						"conditionals": {
+							"behavior": 0.0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0.0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"meta.locked": false,
+							"meta.validation_status": "OK",
+							"text_id": "1797437881.599--9223372036854775755"
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797437881.599--9223372036854775756",
+						"line_type": 0.0,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 1.0,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					},
+					{
+						"address": "1.2",
+						"conditionals": {
+							"behavior": 0.0,
+							"behavior_key": "SHOW",
+							"facts": {
+								"fact_data_by_name": {},
+								"meta.visible": false
+							},
+							"meta.controls_collapsed": true,
+							"meta.visible": false,
+							"operand": 0.0,
+							"operand_args": [],
+							"operand_key": "AND"
+						},
+						"content": {
+							"advance_yield": false,
+							"delay_after": 0.0,
+							"delay_before": 0.0,
+							"meta.has_reverse": false,
+							"meta.reverse_text": "",
+							"meta.text": "roll_credits()",
+							"meta.validation_status": "OK",
+							"name": "roll_credits",
+							"reverse_name": ""
+						},
+						"facts": {
+							"fact_data_by_name": {},
+							"meta.visible": false
+						},
+						"id": "1797439607.334--9223372036854774761",
+						"line_type": 2.0,
+						"meta.conditionals_visible": false,
+						"meta.facts_visible": false,
+						"meta.indent_level": 0.0,
+						"meta.line_index": 2.0,
+						"meta.selector": {
+							"selected": false
+						},
+						"skip": false
+					}
+				],
+				"meta.address_mode_next": 0.0,
+				"meta.selected": false,
+				"next": 1.0,
+				"number": 1.0,
+				"page_key": "",
+				"skip": false,
+				"terminate": true
+			}
+		},
+		"stringkit_dialog_arguments": [
+			"target",
+			"is_voice"
+		],
+		"stringkit_title_for_dialog_syntax": "character",
+		"stringkit_title_for_skillchecks": "",
+		"stringkit_titles": [
+			"character",
+			"target",
+			"is_voice"
+		],
+		"stringkits": {
+			"character": [
+				"narrator",
+				"argo",
+				"audrey",
+				"xelia"
+			],
+			"is_voice": [
+				"true",
+				"false"
+			],
+			"target": [
+				"0",
+				"1",
+				"2",
+				"3",
+				"4",
+				"5",
+				"6",
+				"7",
+				"8",
+				"9",
+				"10",
+				"11",
+				"12"
+			]
+		},
+		"text_data": {
+			"1797436643.861--9223372036854775797": "[]>narrator: Hi! This is the DIISIS Snuppy demo.\n[]>narrator: This is an extension of the DIISIS VN Template, and largely assumes you already understand that project.\n[]>narrator: This project template is a generic copy of the code behind [url=https://snekofspice.itch.io/loner-dog]LONER_DOG://Snuff Puppy Carnage Society[/url]. Open up the file snuppy_demo in DIISIS to follow along with this tutorial.\n[]>narrator: There are two main differences to the default DIISIS VN template: <mp>1) Sprites have no emotions. <mp>2) Window targeting.\n[]>narrator: Inside LONER_DOG, there are several types of windows to which dialogue gets written. There is a cheatsheet at the top of \"res://game/snuppy_stages/game_stage.gd\", though you can also create your own inside Godot.\n[]>narrator: Each character has their own current target index, which you can edit by using the [color=orange]target[/color] dialogue arg when a character speaks.\n[]>narrator: By default, when you do a scene transition, all targets get reset to 0.\n[]>argo: So characters will get written here.\n[]>audrey{target|3}: Index 3 lets you target a chat text box\n[]>argo{target|3}: and then you can change the target for me too\n[]>audrey: Once changed, we'll keep talking where we were last told to.\n[]>argo: Exactly.\n[]>argo{target|0}: And if you want to go back, you designate another target again.\n[]>narrator: This template comes with all the windows I also used for LONER_DOG.\n[]>xelia{target|5}: So multi-window setups are also supported.\n[]>xelia: Hehehehe.\n[]>argo{target|5}: omg hi xelia\n[]>argo: nice hearing from you\n[]>xelia: Likewise :3\n[]>xelia{target|1}: Can you pass me the light real quick?\n[]>audrey{target|1}: Here you go.\n[]>audrey{target|3,is_voice|true}: You gotta tell Xelia to quit smoking.\n[]>argo{target|3}: are you two hanging out????\n[]>xelia: Sure, let's call it that.",
+			"1797437774.373--9223372036854775776": "[]>narrator: When you're done writing your favorite ship dynamics, you can hide all or specific windows with certain functions inside diisis.\n[]>narrator: All the other features of LONER_DOG are also present.",
+			"1797437793.705--9223372036854775773": "[]>narrator: Such as pictures!\n[]>argo: Yum.\n[]>narrator: These use actual filepaths and the actual file name, so watch out you don't break stuff.",
+			"1797437840.732--9223372036854775768": "[]>narrator: And that is it!\n[]>narrator: Let's have one more scene transition for the vibes.",
+			"1797437881.599--9223372036854775755": "[]>narrator: Thank you all so much for making LONER_DOG into what it is today.\n[]>narrator: I hope you'll have plenty of fun with this.",
+			"1797439227.736--9223372036854775620": "[]>narrator: And that shock desaturation for impactful scenes."
+		},
+		"text_lead_time_other_actor": 0.0,
+		"text_lead_time_same_actor": 0.0,
+		"use_dialog_syntax": true,
+		"word_count": 340
+	}
+}
