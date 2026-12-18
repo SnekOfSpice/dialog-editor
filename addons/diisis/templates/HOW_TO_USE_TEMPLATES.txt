@@ -1,11 +1,7 @@
 Along with DIISIS, you get some project templates that integrate it into their workflows.
 Currently the only template is for visual novel-style games, with a focus on narrative that is communicated through text and 2D character sprites on screen.
 
-To use the template, first create a directory in your project root (res://) called "game".
-If you start from a blank project, you should then have res://addons/diisis/... and res://game in your project.
-
-(Templates are located at res://addons/diisis/templates/...)
-Then, move the contents of the template from the addons folder to the game folder. (So res://addons/diisis/templates/visual_novel/autoload becomes res://game/autoload)
+after downloading the template, move the vn-template folder out of the addons folder and directly into res:// and rename it to "game". <- THIS IS CRITICAL! DO NOT SKIP THIS STEP!
 
 Run the automated setup as outlined in the diisis docs and you'll be good to go. https://snekofspice.github.io/diisis-docs/VN-Template-Guide/Getting-Started
 
