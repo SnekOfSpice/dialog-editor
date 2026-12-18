@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bi0agtoeatovr"
-path="res://.godot/imported/yummy cake.png-2209a96daa466e1ca245eef403c1349e.ctex"
+path="res://.godot/imported/yummy cake.png-b564bc82b9e31c42435527b20693329b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/images/yummy cake.png"
-dest_files=["res://.godot/imported/yummy cake.png-2209a96daa466e1ca245eef403c1349e.ctex"]
+source_file="res://addons/loner-dog-template/images/yummy cake.png"
+dest_files=["res://.godot/imported/yummy cake.png-b564bc82b9e31c42435527b20693329b.ctex"]
 
 [params]
 

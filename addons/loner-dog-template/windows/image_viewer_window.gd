@@ -23,7 +23,7 @@ func show_image(image:String, x_min:=200, y_min:=200):
 		return
 	size = Vector2.ONE
 	var tex : TextureRect = find_child("TextureRect")
-	tex.texture = load("res://game/images/%s.png" % image)
+	tex.texture = load("res://game/loner-dog-template/images/%s.png" % image)
 	tex.custom_minimum_size = Vector2(x_min, y_min)
 	find_child("FileNameLabel").text = image
 	move_to_top()
