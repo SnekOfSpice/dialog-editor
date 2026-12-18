@@ -44,7 +44,7 @@ Sound="*uid://c0in5m4lpc6o3"
 
 [diisis]
 
-project/file/path="res://game/loner-dog-template/snuppy_demo.json"
+project/file/path="res://game/diisis_integration/demo_script.json"
 
 [display]
 
