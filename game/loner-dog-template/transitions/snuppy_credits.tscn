@@ -1,0 +1,114 @@
+[gd_scene format=3 uid="uid://ipa310726xyt"]
+
+[ext_resource type="Script" uid="uid://i7kqgyovxhb7" path="res://game/loner-dog-template/transitions/snuppy_credits.gd" id="1_1qfh7"]
+[ext_resource type="Texture2D" uid="uid://bkp0md2ahki33" path="res://game/loner-dog-template/visuals/logo2-4.png" id="2_v5nsw"]
+[ext_resource type="Texture2D" uid="uid://dfoviw7ob0xd5" path="res://game/loner-dog-template/visuals/opening_icon.png" id="3_r4lfl"]
+
+[node name="RollingCredits" type="Control" unique_id=589271573]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_1qfh7")
+
+[node name="Black" type="ColorRect" parent="." unique_id=1615150280]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Logo" type="Sprite2D" parent="." unique_id=427596155]
+position = Vector2(515, 397)
+scale = Vector2(0.409678, 0.409678)
+texture = ExtResource("2_v5nsw")
+
+[node name="TextContainer" type="VBoxContainer" parent="." unique_id=1468418219]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = 135.0
+offset_bottom = 319.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LabelContainer" type="VBoxContainer" parent="TextContainer" unique_id=819004952]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="TextContainer/LabelContainer" unique_id=190176]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 1
+
+[node name="FirstLastName" type="HBoxContainer" parent="TextContainer/LabelContainer" unique_id=392641275]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="First" type="Label" parent="TextContainer/LabelContainer/FirstLastName" unique_id=1924931861]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 10
+theme_override_font_sizes/font_size = 27
+text = "Firstdfdffghffgh"
+horizontal_alignment = 2
+
+[node name="Last" type="Label" parent="TextContainer/LabelContainer/FirstLastName" unique_id=1017508088]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 2
+theme_override_font_sizes/font_size = 27
+text = "Lastghfgh"
+
+[node name="Label" type="RichTextLabel" parent="TextContainer/LabelContainer" unique_id=1978696462]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 40)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/shadow_outline_size = 0
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_font_sizes/normal_font_size = 24
+fit_content = true
+horizontal_alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="TextContainer" unique_id=3836866]
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3_r4lfl")
+stretch_mode = 4
+
+[node name="MessageContainer" type="VBoxContainer" parent="." unique_id=1807497563]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 87.0
+offset_bottom = 87.0
+grow_horizontal = 2
+
+[node name="GridContainer" type="GridContainer" parent="." unique_id=1802211752]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+columns = 20

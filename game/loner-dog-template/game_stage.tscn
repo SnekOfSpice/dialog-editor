@@ -1,0 +1,800 @@
+[gd_scene format=3 uid="uid://dgbv8je6q1nf7"]
+
+[ext_resource type="Script" uid="uid://q83xlh6byoab" path="res://game/loner-dog-template/game_stage.gd" id="1_ntpjl"]
+[ext_resource type="Script" uid="uid://bqw08o3b22fdc" path="res://game/loner-dog-template/snuppy_line_reader.gd" id="2_o6agj"]
+[ext_resource type="Script" uid="uid://dycysb8joq17f" path="res://addons/diisis/parser/src/resources/line_reader_actor_config.gd" id="3_lu0fj"]
+[ext_resource type="Resource" uid="uid://7ao03lbsc2w1" path="res://game/loner-dog-template/actor_configs/argo.tres" id="4_m3l8y"]
+[ext_resource type="Resource" uid="uid://bh1qle2oa3jwb" path="res://game/loner-dog-template/actor_configs/audrey.tres" id="5_e24d5"]
+[ext_resource type="Resource" uid="uid://dfl51wni4wqmr" path="res://game/loner-dog-template/actor_configs/blank.tres" id="6_7gp50"]
+[ext_resource type="Resource" uid="uid://04i55h0dqskw" path="res://game/loner-dog-template/actor_configs/haley.tres" id="7_u6may"]
+[ext_resource type="Resource" uid="uid://doddqyjh27tdw" path="res://game/loner-dog-template/actor_configs/harshnoise.tres" id="8_ihxou"]
+[ext_resource type="Resource" uid="uid://bj78kjcukw5oj" path="res://game/loner-dog-template/actor_configs/leah.tres" id="9_82d58"]
+[ext_resource type="Resource" uid="uid://ddd2dd052ks1i" path="res://game/loner-dog-template/actor_configs/maya.tres" id="10_b04uq"]
+[ext_resource type="Resource" uid="uid://q162072ptrcv" path="res://game/loner-dog-template/actor_configs/noni.tres" id="11_cdufy"]
+[ext_resource type="Resource" uid="uid://bw8eqfkcl88c0" path="res://game/loner-dog-template/actor_configs/roaches.tres" id="12_ewohc"]
+[ext_resource type="Resource" uid="uid://cjjwnkdvkqt1d" path="res://game/loner-dog-template/actor_configs/vanessa.tres" id="13_556eh"]
+[ext_resource type="Resource" uid="uid://dkvqw082xbvb7" path="res://game/loner-dog-template/actor_configs/xelia.tres" id="14_6au1v"]
+[ext_resource type="Script" uid="uid://c2vvnjn4tl6a7" path="res://game/stages/game_camera.gd" id="15_7unr3"]
+[ext_resource type="Texture2D" uid="uid://dcshabxga7tpl" path="res://game/backgrounds/void.png" id="16_ntpjl"]
+[ext_resource type="Material" uid="uid://daron3uhruccc" path="res://game/loner-dog-template/shaders/dither_correction_material.tres" id="17_ntpjl"]
+[ext_resource type="Shader" uid="uid://dh14tp6f61jea" path="res://game/loner-dog-template/shaders/sps_dither.gdshader" id="18_0j3jy"]
+[ext_resource type="Shader" uid="uid://bhcpxuibbsole" path="res://game/loner-dog-template/shaders/one_fadeout.gdshader" id="19_t4f0d"]
+[ext_resource type="Theme" uid="uid://gee0nt5mhjku" path="res://game/loner-dog-template/visuals/toxic_yuri_vn_theme.tres" id="20_ntpjl"]
+[ext_resource type="Script" uid="uid://cknh7scdmcl4j" path="res://game/loner-dog-template/snuppy_text_container.gd" id="21_8qha8"]
+[ext_resource type="Texture2D" uid="uid://ekgrwcsurmyb" path="res://icon.svg" id="22_bbq1l"]
+[ext_resource type="PackedScene" uid="uid://cosugqpmyex1j" path="res://game/loner-dog-template/windows/chat_log_window.tscn" id="23_t4ogw"]
+[ext_resource type="Texture2D" uid="uid://dno3qlric4rke" path="res://game/loner-dog-template/windows/icon_chat.png" id="24_eiime"]
+[ext_resource type="Texture2D" uid="uid://bnwv6gfnnbq6d" path="res://game/loner-dog-template/windows/icon_call.png" id="25_o4x1d"]
+[ext_resource type="PackedScene" uid="uid://okxj0h4jwh18" path="res://game/loner-dog-template/windows/image_viewer_window.tscn" id="26_ylqrd"]
+[ext_resource type="PackedScene" uid="uid://ern10pbw5tlc" path="res://game/loner-dog-template/windows/wave_form_window.tscn" id="27_ot4bn"]
+[ext_resource type="PackedScene" uid="uid://buhh6ornccsky" path="res://game/loner-dog-template/transitions/opening_splash.tscn" id="29_v7th4"]
+[ext_resource type="Script" uid="uid://byyv78vc44g4u" path="res://game/stages/start_cover.gd" id="30_70nfe"]
+[ext_resource type="Shader" uid="uid://oj2v8kbp13pd" path="res://game/loner-dog-template/shaders/static.gdshader" id="31_afr0n"]
+[ext_resource type="Shader" uid="uid://gf3vmtr1udd0" path="res://game/loner-dog-template/shaders/desaturation.gdshader" id="32_k24re"]
+[ext_resource type="PackedScene" uid="uid://qkegdwc8ux5o" path="res://game/loner-dog-template/transitions/black_fade.tscn" id="33_q5q7j"]
+[ext_resource type="Shader" uid="uid://c1qinhglcvyy3" path="res://game/loner-dog-template/shaders/hsv_brightness.gdshader" id="34_g3hcb"]
+[ext_resource type="PackedScene" uid="uid://ipa310726xyt" path="res://game/loner-dog-template/transitions/snuppy_credits.tscn" id="35_mm5tx"]
+[ext_resource type="Shader" uid="uid://d3bqi4abjy5sl" path="res://game/loner-dog-template/shaders/psychedelics.gdshader" id="36_lwgjf"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ij3no"]
+shader = ExtResource("18_0j3jy")
+shader_parameter/resolution_downsampling = 3.4
+shader_parameter/bit_depth = 8.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3ca2q"]
+resource_local_to_scene = true
+shader = ExtResource("19_t4f0d")
+shader_parameter/lod = 0.0
+shader_parameter/mix_percentage = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d8rgb"]
+shader = ExtResource("31_afr0n")
+shader_parameter/stretch = 0.9
+shader_parameter/thing1 = 18.9
+shader_parameter/thing2 = 10.7
+shader_parameter/thing3 = 22.0
+shader_parameter/scale = 6.505
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nhjyc"]
+shader = ExtResource("32_k24re")
+shader_parameter/saturation = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_awxun"]
+shader = ExtResource("34_g3hcb")
+shader_parameter/hue_shift = 0.0
+shader_parameter/saturation_mult = 1.0
+shader_parameter/value_mult = 1.0
+shader_parameter/brightness_add = 0.0
+shader_parameter/contrast_mult = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_l42ct"]
+shader = ExtResource("34_g3hcb")
+shader_parameter/hue_shift = 0.0
+shader_parameter/saturation_mult = 0.538
+shader_parameter/value_mult = 1.0
+shader_parameter/brightness_add = -0.14
+shader_parameter/contrast_mult = 0.753
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_knhaa"]
+resource_local_to_scene = true
+shader = ExtResource("18_0j3jy")
+shader_parameter/resolution_downsampling = 1.1
+shader_parameter/bit_depth = 10.0
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_7wbxo"]
+viewport_path = NodePath("LineReader/SubViewportContainer/SubViewport")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_isj81"]
+resource_local_to_scene = true
+shader = ExtResource("36_lwgjf")
+shader_parameter/base_texture = SubResource("ViewportTexture_7wbxo")
+shader_parameter/use_texture = true
+shader_parameter/texture_visibility = 2.0
+shader_parameter/texture_transparency = 0.358
+shader_parameter/texture_scale = Vector2(1, 1)
+shader_parameter/texture_offset = Vector2(0, 0)
+shader_parameter/texture_on_top = false
+shader_parameter/nebula_color1 = Color(0.1, 0.2, 0.6, 0.7)
+shader_parameter/nebula_color2 = Color(0.9895, 1, 0.37, 0.698039)
+shader_parameter/nebula_color3 = Color(0.896934, 0.720106, 0.971436, 0.7)
+shader_parameter/star_color = Color(0.676578, 0.390948, 0.463896, 1)
+shader_parameter/star_density = 0.187
+shader_parameter/nebula_density = 1.0
+shader_parameter/star_size = 1.539
+shader_parameter/nebula_scale = 6.451
+shader_parameter/speed = 0.045
+shader_parameter/time_scale = 2.663
+shader_parameter/scroll_direction = Vector2(0.7, 0.2)
+shader_parameter/animate_stars = true
+shader_parameter/animate_nebula = true
+shader_parameter/animate_texture = false
+shader_parameter/texture_scroll_direction = Vector2(0.05, 0.03)
+shader_parameter/emission_strength = 1.0
+shader_parameter/texture_emission = 0.5
+shader_parameter/roughness_value = 0.7
+shader_parameter/metallic_value = 0.3
+shader_parameter/specular_value = 0.5
+shader_parameter/use_rim_effect = false
+shader_parameter/rim_power = 3.0
+shader_parameter/rim_color = Color(0, 0.5, 1, 1)
+shader_parameter/use_fresnel = false
+shader_parameter/fresnel_power = 2.0
+shader_parameter/octaves = 3
+shader_parameter/persistence = 0.5
+shader_parameter/lacunarity = 2.0
+shader_parameter/texture_blend_mode = 3
+shader_parameter/use_texture_mask = false
+shader_parameter/texture_mask_threshold = 0.5
+shader_parameter/invert_mask = false
+
+[node name="SnuppyStage" type="Control" unique_id=1491783811]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ntpjl")
+devmode_start_page = 41
+
+[node name="LineReader" type="Node" parent="." unique_id=1485344176 node_paths=PackedStringArray("name_label", "body_label", "text_container", "name_container")]
+unique_name_in_owner = true
+script = ExtResource("2_o6agj")
+instruction_text_mode = 0
+show_text_during_text = false
+actor_config = Dictionary[String, ExtResource("3_lu0fj")]({
+"argo": ExtResource("4_m3l8y"),
+"audrey": ExtResource("5_e24d5"),
+"blank": ExtResource("6_7gp50"),
+"haley": ExtResource("7_u6may"),
+"harshnoise": ExtResource("8_ihxou"),
+"leah": ExtResource("9_82d58"),
+"maya": ExtResource("10_b04uq"),
+"noni": ExtResource("11_cdufy"),
+"roaches": ExtResource("12_ewohc"),
+"vanessa": ExtResource("13_556eh"),
+"xelia": ExtResource("14_6au1v")
+})
+blank_names = Array[String](["narrator"])
+name_style = 1
+name_label = NodePath("SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/DefaultTextContainer/HBoxContainer/PanelContainer/VBoxContainer/NameContainer/NameLabel")
+body_label = NodePath("SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/DefaultTextContainer/HBoxContainer/PanelContainer/VBoxContainer/BodyLabel")
+text_container = NodePath("SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/DefaultTextContainer")
+name_container = NodePath("SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/DefaultTextContainer/HBoxContainer/PanelContainer/VBoxContainer/NameContainer/NameLabel")
+chatlog_fuse_lines = false
+inline_name_separator = "~"
+warn_on_non_bool_function_return = false
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="LineReader" unique_id=1045436103]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="SubViewport" type="SubViewport" parent="LineReader/SubViewportContainer" unique_id=989206550]
+handle_input_locally = false
+size = Vector2i(1000, 750)
+render_target_update_mode = 4
+
+[node name="Camera2D" type="Camera2D" parent="LineReader/SubViewportContainer/SubViewport" unique_id=1897723832 node_paths=PackedStringArray("vnui")]
+unique_name_in_owner = true
+position = Vector2(502, 377)
+script = ExtResource("15_7unr3")
+vnui = NodePath("VNUICanvasLayer/VNUIRoot/VNUI")
+
+[node name="Background" type="Node2D" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1957926307]
+unique_name_in_owner = true
+position = Vector2(-500, -375)
+
+[node name="Sprite2D" type="Sprite2D" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/Background" unique_id=971699545]
+position = Vector2(493, 334)
+texture = ExtResource("16_ntpjl")
+
+[node name="DitherColorCorrection" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=2028257384]
+
+[node name="ColorRect" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/DitherColorCorrection" unique_id=687629454]
+material = ExtResource("17_ntpjl")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DitherLayer2" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1293371998]
+
+[node name="BGDither" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/DitherLayer2" unique_id=225993170]
+material = SubResource("ShaderMaterial_ij3no")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FadeOut" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1376694010]
+
+[node name="ColorRect" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/FadeOut" unique_id=1830500270]
+material = SubResource("ShaderMaterial_3ca2q")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VNUICanvasLayer" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1124209125]
+
+[node name="VNUIRoot" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer" unique_id=495993326]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("20_ntpjl")
+
+[node name="Control" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=761683603]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CGBottomContainer" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/Control" unique_id=718391384]
+auto_translate_mode = 1
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="VNUI" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=1174971078]
+auto_translate_mode = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="AndroidHackButton" type="Button" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI" unique_id=1987830431]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+text = "sdfgdg"
+
+[node name="TextContainers" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI" unique_id=427812608]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DefaultTextContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=44073994]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -933.0
+offset_right = -157.0
+offset_bottom = 336.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 15
+script = ExtResource("21_8qha8")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/DefaultTextContainer" unique_id=1669315154]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Portrait" type="TextureRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/DefaultTextContainer/HBoxContainer" unique_id=1134766495]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_vertical = 0
+texture = ExtResource("22_bbq1l")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="PanelContainer" type="PanelContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/DefaultTextContainer/HBoxContainer" unique_id=1271550236]
+custom_minimum_size = Vector2(0, 81)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"DefaultText"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/DefaultTextContainer/HBoxContainer/PanelContainer" unique_id=947818191]
+layout_mode = 2
+
+[node name="BodyLabel" type="RichTextLabel" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/DefaultTextContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1771266257]
+custom_minimum_size = Vector2(550, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+mouse_filter = 1
+bbcode_enabled = true
+text = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet."
+fit_content = true
+scroll_active = false
+
+[node name="NameContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/DefaultTextContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=365804571]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/DefaultTextContainer/HBoxContainer/PanelContainer/VBoxContainer/NameContainer" unique_id=805697410]
+layout_mode = 2
+
+[node name="FullCoverText" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=1893192017]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("21_8qha8")
+target_id = 6
+full_cover = true
+use_portrait = false
+ignore_actor_name_changes = true
+
+[node name="MarginContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/FullCoverText" unique_id=2085119952]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 40
+
+[node name="BodyLabel" type="RichTextLabel" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/FullCoverText/MarginContainer" unique_id=1111230167]
+layout_mode = 2
+mouse_filter = 2
+bbcode_enabled = true
+text = "sdfsdf
+sdfsd
+fsdf"
+
+[node name="NameLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/FullCoverText/MarginContainer/BodyLabel" unique_id=2090106581]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 21.0
+
+[node name="EndingTextRight" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=1760818335]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 1.0
+offset_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("21_8qha8")
+target_id = 10
+
+[node name="Portrait" type="TextureRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextRight" unique_id=1774504339]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 0
+offset_left = 512.0
+offset_top = 47.0
+offset_right = 662.0
+offset_bottom = 197.0
+size_flags_vertical = 0
+texture = ExtResource("22_bbq1l")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="MarginContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextRight" unique_id=2076398354]
+custom_minimum_size = Vector2(375, 0)
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 39
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 40
+
+[node name="BodyLabel" type="RichTextLabel" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextRight/MarginContainer" unique_id=940547709]
+layout_mode = 2
+mouse_filter = 2
+bbcode_enabled = true
+text = "hfhdfgh dgfgh fghfgh fgh fgh fghhg 
+fghghj"
+
+[node name="NameLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextRight/MarginContainer/BodyLabel" unique_id=92609382]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 21.0
+
+[node name="EndingTextLeft" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=399511128]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("21_8qha8")
+target_id = 11
+
+[node name="Portrait" type="TextureRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextLeft" unique_id=591334386]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 0
+offset_left = 15.0
+offset_top = 46.0
+offset_right = 165.0
+offset_bottom = 196.0
+size_flags_vertical = 0
+texture = ExtResource("22_bbq1l")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="MarginContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextLeft" unique_id=1112889846]
+custom_minimum_size = Vector2(375, 0)
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 120.0
+offset_right = 495.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="BodyLabel" type="RichTextLabel" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextLeft/MarginContainer" unique_id=243301829]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+mouse_filter = 2
+bbcode_enabled = true
+text = "hfhdfgh dgfgh fghfgh fgh fgh fghhg  fgdfg dfg
+fghghj"
+
+[node name="NameLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/EndingTextLeft/MarginContainer/BodyLabel" unique_id=1695215079]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 21.0
+
+[node name="CGBottomText" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers" unique_id=470012452]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("21_8qha8")
+target_id = 12
+ignore_actor_name_changes = true
+
+[node name="Control" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/CGBottomText" unique_id=1842033231]
+visible = false
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Portrait" type="TextureRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/CGBottomText/Control" unique_id=821657229]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 0
+offset_left = 15.0
+offset_top = 46.0
+offset_right = 165.0
+offset_bottom = 196.0
+size_flags_vertical = 0
+texture = ExtResource("22_bbq1l")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="MarginContainer" type="MarginContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/CGBottomText" unique_id=1894756292]
+custom_minimum_size = Vector2(375, 0)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 443.0
+offset_bottom = 679.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 80
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 325
+theme_override_constants/margin_bottom = 40
+
+[node name="BodyLabel" type="RichTextLabel" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/CGBottomText/MarginContainer" unique_id=308576918]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+bbcode_enabled = true
+text = "hfhdfgh dgfgh fghfgh fgh fgh fghhg 
+fghghj
+sdf
+sdf
+sdf
+sdf
+asd
+asd
+"
+fit_content = true
+
+[node name="NameLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/TextContainers/CGBottomText/MarginContainer/BodyLabel" unique_id=1100756555]
+layout_mode = 0
+offset_right = 11.0
+offset_bottom = 21.0
+
+[node name="Windows" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI" unique_id=1696656183]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="ChatLogWindow1" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1974870096 instance=ExtResource("23_t4ogw")]
+layout_mode = 1
+offset_left = 489.0
+offset_top = 306.0
+offset_right = 1017.0
+offset_bottom = 460.0
+id = 1
+include_title_bar = false
+
+[node name="ChatLogWindow2" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1669941590 instance=ExtResource("23_t4ogw")]
+layout_mode = 1
+offset_left = -25.0
+offset_top = 455.0
+offset_right = 503.0
+offset_bottom = 609.0
+id = 2
+include_title_bar = false
+
+[node name="ChatLogWindow3" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1672232146 instance=ExtResource("23_t4ogw")]
+layout_mode = 1
+offset_left = 471.0
+offset_top = 599.0
+offset_right = 999.0
+offset_bottom = 753.0
+id = 3
+title = "PADS"
+icon = ExtResource("24_eiime")
+
+[node name="ChatLogWindow4" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1620196442 instance=ExtResource("23_t4ogw")]
+layout_mode = 1
+offset_left = 453.0
+offset_top = 447.0
+offset_right = 981.0
+offset_bottom = 601.0
+is_voice_call = true
+id = 4
+icon = ExtResource("25_o4x1d")
+
+[node name="ChatLogWindow5" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1868655325 instance=ExtResource("23_t4ogw")]
+layout_mode = 1
+offset_left = -50.0
+offset_top = 559.0
+offset_right = 478.0
+offset_bottom = 713.0
+id = 5
+title = "PADS"
+icon = ExtResource("24_eiime")
+
+[node name="ChatLogWindow7" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1419381888 instance=ExtResource("23_t4ogw")]
+layout_mode = 1
+offset_left = 435.0
+offset_top = 94.0
+offset_right = 963.0
+offset_bottom = 248.0
+id = 7
+title = "PADS"
+icon = ExtResource("24_eiime")
+
+[node name="ChatLogWindow8" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1289811241 instance=ExtResource("23_t4ogw")]
+layout_mode = 1
+offset_left = 43.0
+offset_top = 76.0
+offset_right = 571.0
+offset_bottom = 230.0
+id = 8
+title = "PADS"
+icon = ExtResource("24_eiime")
+
+[node name="ChatLogWindow9" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=160161111 instance=ExtResource("23_t4ogw")]
+layout_mode = 1
+offset_left = 25.0
+offset_top = 282.0
+offset_right = 553.0
+offset_bottom = 436.0
+id = 9
+title = "PADS"
+icon = ExtResource("24_eiime")
+
+[node name="ImageViewerWindow" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=965493097 instance=ExtResource("26_ylqrd")]
+layout_mode = 0
+offset_left = 13.0
+offset_top = 183.0
+offset_right = 296.0
+offset_bottom = 283.0
+id = 100
+
+[node name="WaveFormWindow" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/Windows" unique_id=1962530549 instance=ExtResource("27_ot4bn")]
+layout_mode = 0
+offset_left = 848.0
+offset_top = 678.0
+offset_right = 960.0
+offset_bottom = 714.0
+id = 200
+
+[node name="ControlsContainer" type="HBoxContainer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI" unique_id=1908141292]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -45.0
+offset_right = 146.0
+grow_vertical = 0
+
+[node name="HistoryButton" type="Button" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/ControlsContainer" unique_id=1903735677]
+layout_mode = 2
+theme_type_variation = &"FreeButton"
+text = "History"
+
+[node name="VSeparator" type="VSeparator" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/ControlsContainer" unique_id=1009949134]
+custom_minimum_size = Vector2(0, 18.77)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="MenuButton" type="Button" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/ControlsContainer" unique_id=16977686]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"FreeButton"
+text = "Menu"
+
+[node name="CGTopContainer" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=675383470]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DevModeLabel" type="Label" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=1092121756]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -82.5
+offset_right = 82.5
+offset_bottom = 23.0
+grow_horizontal = 2
+text = "DEV MODE ENABLED"
+
+[node name="OpeningSplash" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=894302665 instance=ExtResource("29_v7th4")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+
+[node name="StartCover" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=512787440]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("30_70nfe")
+
+[node name="Suicide" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1415906554]
+unique_name_in_owner = true
+visible = false
+
+[node name="BlackBG" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/Suicide" unique_id=1083461723]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Floaty" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/Suicide" unique_id=1096555274]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_d8rgb")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.831373)
+
+[node name="Desaturation" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/Suicide" unique_id=1374423409]
+material = SubResource("ShaderMaterial_nhjyc")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BlackLayer" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1364165989]
+
+[node name="BlackFade" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/BlackLayer" unique_id=182508163 instance=ExtResource("33_q5q7j")]
+visible = false
+z_index = 10
+
+[node name="CreditsLayer" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=515532619]
+
+[node name="ColorRect" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/CreditsLayer" unique_id=714725639]
+material = SubResource("ShaderMaterial_awxun")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RollingCredits" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/CreditsLayer" unique_id=470184808 instance=ExtResource("35_mm5tx")]
+visible = false
+
+[node name="ShockDesaturationLayer" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1441514731]
+unique_name_in_owner = true
+
+[node name="ColorRect" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/ShockDesaturationLayer" unique_id=1332720254]
+material = SubResource("ShaderMaterial_l42ct")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DitherLayer" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=378477394]
+visible = false
+
+[node name="Dither" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/DitherLayer" unique_id=1437244231]
+material = SubResource("ShaderMaterial_knhaa")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PsychedelicsLayer" type="CanvasLayer" parent="LineReader" unique_id=874630596]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="LineReader/PsychedelicsLayer" unique_id=1022640951]
+material = SubResource("ShaderMaterial_isj81")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[connection signal="start_black_fade" from="LineReader" to="LineReader/SubViewportContainer/SubViewport/Camera2D/BlackLayer/BlackFade" method="_on_line_reader_start_black_fade"]
+[connection signal="start_show_cg" from="LineReader" to="." method="_on_line_reader_start_show_cg"]
+[connection signal="pressed" from="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/AndroidHackButton" to="." method="_on_android_hack_button_pressed"]

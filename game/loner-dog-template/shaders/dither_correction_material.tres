@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://daron3uhruccc"]
+
+[ext_resource type="Shader" uid="uid://c1qinhglcvyy3" path="res://game/loner-dog-template/shaders/hsv_brightness.gdshader" id="1_toles"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_toles")
+shader_parameter/hue_shift = 0.0
+shader_parameter/saturation_mult = 0.861
+shader_parameter/value_mult = 1.0
+shader_parameter/brightness_add = 0.171
+shader_parameter/contrast_mult = 1.037
