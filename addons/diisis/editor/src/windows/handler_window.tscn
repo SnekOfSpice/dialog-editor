@@ -6,7 +6,7 @@
 
 [node name="HandlerWindow" type="Window" unique_id=278483235]
 oversampling_override = 1.0
-title = "Functions & Variables"
+title = "Functions & Parameters"
 position = Vector2i(0, 29)
 theme = ExtResource("1_6c5k8")
 script = ExtResource("1_6ygk2")

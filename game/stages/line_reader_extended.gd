@@ -6,7 +6,7 @@ extends LineReader
 # NOTE: Only one LineReader can be active at any given time.
 
 # CRITICAL: When you rename this script, remember to also edit the path
-# saved in DIISIS > Setup > Functions & Variables
+# saved in DIISIS > Setup > Functions & Parameters
 
 @export var camera : GameCamera
 @export var credits : RollingCredits

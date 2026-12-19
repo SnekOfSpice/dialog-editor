@@ -22,7 +22,7 @@ func _on_close_requested() -> void:
 		popup.ok_button_text = "Discard Changes"
 		popup.cancel_button_text = "Stay"
 		return
-	_on_close_dialog_confirmed()
+	hide()
 
 func _on_close_dialog_canceled() -> void:
 	$CloseDialog.hide()

@@ -23,12 +23,12 @@ grow_horizontal = 2
 grow_vertical = 2
 current_tab = 0
 
-[node name="Stringkit Restrictions" parent="TabContainer" unique_id=1882740516 instance=ExtResource("2_07arm")]
+[node name="Paths" parent="TabContainer" unique_id=1497231583 instance=ExtResource("2_6avix")]
 unique_name_in_owner = true
 layout_mode = 2
 metadata/_tab_index = 0
 
-[node name="Paths" parent="TabContainer" unique_id=1497231583 instance=ExtResource("2_6avix")]
+[node name="Stringkit Restrictions" parent="TabContainer" unique_id=1882740516 instance=ExtResource("2_07arm")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

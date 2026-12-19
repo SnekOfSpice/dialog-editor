@@ -931,7 +931,7 @@ func update_error_text_box():
 	var invalid_instructions : String = Pages.get_all_invalid_instructions()
 	error_text_box.text = ""
 	if not error_text_box.text.is_empty() and Pages.evaluator_paths.is_empty():
-		error_text_box.text += "Function errors are present but no evaluating LineReader has been defined. Consider defining one in [url=open-HandlerWindow-1]Setup > Functions & Variables[/url]. "
+		error_text_box.text += "Function errors are present but no evaluating LineReader has been defined. Consider defining one in [url=open-HandlerWindow-1]Setup > Functions & Parameters[/url]. "
 	
 	error_text_box.text += invalid_instructions
 	error_text_box.text += Pages.get_all_invalid_address_pointers()

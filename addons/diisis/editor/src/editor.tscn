@@ -230,7 +230,7 @@ item_5/id = 35
 item_5/separator = true
 item_6/text = "Facts    (Ctrl+Shift+F)"
 item_6/id = 5
-item_7/text = "Functions & Variables    (Ctrl+R)"
+item_7/text = "Functions & Parameters    (Ctrl+R)"
 item_7/id = 3
 item_8/text = "Dialog Config    (Ctrl+H)"
 item_8/id = 8
@@ -871,7 +871,7 @@ text = "thinking..."
 [node name="UpdatingPuppyLabel" type="Label" parent="UpdatingAnchor/HBoxContainer" unique_id=1161430210]
 unique_name_in_owner = true
 layout_mode = 2
-text = "=;ω;="
+text = ">.w.<"
 horizontal_alignment = 1
 
 [connection signal="pressed" from="VBoxContainer/ScrollContainer/Core/FunnyDebugButton" to="." method="_on_funny_debug_button_pressed"]

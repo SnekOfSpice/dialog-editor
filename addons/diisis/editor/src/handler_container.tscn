@@ -17,8 +17,11 @@ layout_mode = 2
 
 [node name="Label" type="RichTextLabel" parent="VBoxContainer" unique_id=431884050]
 layout_mode = 2
-text = "- file paths to scripts that inherit from LineReader
-- ending in .gd & formatted like \"res://line_reader.gd\""
+bbcode_enabled = true
+text = "[ul bullet=❥]Enter a file path to a script that inherits from LineReader
+Will be used for argument hinting inside DIISIS
+Path has to begin with [code]res://[/code] and end with [code].gd[/code], e.g. [code]res://line_reader.gd[/code]
+Path has to lie outside of [code]res://addons[/code][/ul]"
 fit_content = true
 scroll_active = false
 
