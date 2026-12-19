@@ -90,7 +90,6 @@ var terminated_page_index := -1
 
 var facts := {}
 var starting_facts := {}
-var full_custom_method_defaults := {}
 
 var max_line_index_on_page := 0
 
@@ -185,9 +184,7 @@ func _initialize(data:Dictionary):
 	stringkits = data.get("stringkits", {})
 	file_config = data.get("file_config", {})
 	Pages.evaluator_paths = file_config.get("evaluator_paths", [])
-	Pages.custom_method_defaults = file_config.get("custom_method_defaults", {})
 	Pages.custom_method_stringkit_limiters = file_config.get("custom_method_stringkit_limiters", {})
-	full_custom_method_defaults = data.get("full_custom_method_defaults", {})
 	text_data = data.get("text_data", {})
 	_default_locale = data.get("default_locale", "en_US")
 	regions = data.get("regions", regions)
@@ -208,8 +205,6 @@ func _initialize(data:Dictionary):
 			translation.locale = TranslationServer.get_locale()
 			TranslationServer.add_translation(translation)
 
-func get_custom_method_defaults(method_name:String) -> Dictionary:
-	return full_custom_method_defaults.get(method_name, {})
 
 func _process(delta: float) -> void:
 	if not OS.has_feature("editor"):

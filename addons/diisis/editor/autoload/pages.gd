@@ -85,7 +85,6 @@ var default_locale := "en_US"
 var facts := {}
 var local_line_insert_offset:int
 
-var custom_method_defaults := {}
 var custom_method_stringkit_limiters := {}
 var callable_autoloads := []
 var ingestion_actor_declaration := ""
@@ -255,7 +254,6 @@ func serialize() -> Dictionary:
 		"callable_autoloads": callable_autoloads,
 		"character_count" : counts.y,
 		"custom_method_stringkit_limiters": custom_method_stringkit_limiters,
-		"custom_method_defaults": custom_method_defaults,
 		"default_locale" : default_locale,
 		"stringkits": stringkits,
 		"stringkit_titles": stringkit_titles,
@@ -266,7 +264,6 @@ func serialize() -> Dictionary:
 		"evaluator_modified_times": evaluator_modified_times,
 		"facts": facts,
 		"file_config": get_file_config(),
-		"full_custom_method_defaults": _get_custom_method_full_defaults(),
 		"id_counter" : id_counter,
 		"import_modified_times_by_path" : import_modified_times_by_path,
 		"ingestion_actor_declaration": ingestion_actor_declaration,
@@ -297,7 +294,6 @@ func deserialize(data:Dictionary):
 	
 	page_data.clear()
 	page_data = int_data.duplicate()
-	custom_method_defaults = data.get("custom_method_defaults", {})
 	custom_method_stringkit_limiters = data.get("custom_method_stringkit_limiters", {})
 	callable_autoloads = data.get("callable_autoloads", [])
 	ingestion_actor_declaration = data.get("ingestion_actor_declaration", "")
@@ -853,29 +849,8 @@ func get_custom_method_base_defaultsd(instruction_name: String) -> Dictionary:
 		i += 1
 	return result
 
-func _get_custom_method_full_defaults() -> Dictionary:
-	var result := {}
-	for method in get_all_instruction_names():
-		result[method] = get_custom_method_defaults(method)
-	return result
 
-func set_custom_method_defaults(defaults:Dictionary):
-	for method in defaults.keys():
-		var args : Dictionary = defaults.get(method)
-		custom_method_defaults.set(method, args.duplicate(true))
 
-func get_custom_method_defaults(instruction_name: String) -> Dictionary:
-	var base_defaults : Dictionary = get_custom_method_base_defaultsd(instruction_name)
-	var defaults := {}
-	var args : Array = get_custom_method_args(instruction_name)
-	var i := 0
-	for arg in base_defaults.keys():
-		defaults[arg] = base_defaults.get(arg)
-		i += 1
-	var customs : Dictionary = custom_method_defaults.get(instruction_name, {})
-	for arg in customs.keys():
-		defaults[arg] = customs.get(arg)
-	return defaults
 
 func get_instruction_arg_count(instruction_name: String) -> int:
 	return get_custom_method_arg_names(instruction_name).size()
@@ -1886,16 +1861,30 @@ func get_custom_method_types(instruction_name:String) -> Array:
 	for arg in get_custom_method_args(instruction_name):
 		result.append(arg.get("type"))
 	return result
+
+
 func get_custom_method_typesd(instruction_name:String) -> Dictionary:
 	var result := {}
 	for arg in get_custom_method_args(instruction_name):
 		result[arg.get("name")] = arg.get("type")
 	
 	return result
+
+
 func get_custom_method_base_default(instruction_name:String, arg_name:String):
 	return get_custom_method_base_defaultsd(instruction_name).get(arg_name)
-func get_default_arg_value(instruction_name:String, arg_name:String):
-	return get_custom_method_defaults(instruction_name).get(arg_name)
+
+
+func get_custom_method_defaults(instruction_name: String) -> Dictionary:
+	var base_defaults : Dictionary = get_custom_method_base_defaultsd(instruction_name)
+	var defaults := {}
+	var args : Array = get_custom_method_args(instruction_name)
+	var i := 0
+	for arg in base_defaults.keys():
+		defaults[arg] = base_defaults.get(arg)
+		i += 1
+	return defaults
+
 
 func does_instruction_name_exist(instruction_name:String):
 	return get_all_instruction_names().has(instruction_name)
@@ -1968,8 +1957,6 @@ func get_method_validity(instruction:String) -> String:
 		var arg_value : String = arg_string.split(":")[0]
 		if arg_value.is_empty() and get_custom_method_base_default(entered_name, template_arg_names[i]) == null:
 			return str("Argument ", i+1, " is empty")
-		if arg_value == "*" and get_default_arg_value(entered_name, template_arg_names[i]) == null:
-			return str("Argument ", i+1, " is declared as default but argument ", template_arg_names[i], " has no default value.")
 		
 		var type_compliance : String = get_type_compliance(entered_name, template_arg_names[i], arg_value, template_types[i], i)
 		if not type_compliance.is_empty():
@@ -1982,9 +1969,6 @@ func get_type_compliance(method:String, arg:String, value:String, type:int, arg_
 	if value.is_empty() and get_custom_method_base_defaultsd(method).get(arg) != null:
 		return ""
 	var default_notice := ""
-	if value == "*":
-		value = str(get_custom_method_defaults(method).get(arg))
-		default_notice = "\n(Derived from default)"
 	if type == TYPE_BOOL:
 		if value != "true" and value != "false":
 			return str("Bool argument ", arg_index + 1, " is neither \"true\" nor \"false\"")

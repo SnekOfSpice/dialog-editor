@@ -34,8 +34,8 @@ func build(instruction_name: String, full_text:String, caret_column:int, on_node
 		else:
 			default_color = "ceb1bc"
 		if arg_default != null:
-			arg_string += str("[color=ceb1bcB7] %s[/color] [color=%s]%s[/color]") % [":=" if default_in_base else "::=", default_color, arg_default]
-			arg_string_no_bbcode += str(" ", ":=" if default_in_base else "::=", " ", arg_default)
+			arg_string += str("[color=ceb1bcB7] %s[/color] [color=%s]%s[/color]") % [":=", default_color, arg_default]
+			arg_string_no_bbcode += str(" ", ":=", " ", arg_default)
 		arg_strings.append(arg_string)
 		arg_strings_no_bbcode.append(arg_string_no_bbcode)
 		i += 1
