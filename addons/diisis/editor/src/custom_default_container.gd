@@ -190,7 +190,7 @@ func clear_values_container():
 		child.queue_free()
 	for child in stringkit_container.get_children():
 		child.queue_free()
-	await get_tree().process_frame
+	#await get_tree().process_frame
 
 
 func _on_item_list_gui_input(event: InputEvent) -> void:
