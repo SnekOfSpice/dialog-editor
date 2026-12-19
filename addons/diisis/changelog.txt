@@ -2,6 +2,7 @@ DIISIS 0.10 20xx-xx-xx
 
 The Sunless Horizon 1.5 Update (+associated post-jam additions!)
 + yuri jam 2026!
++ loner dog template!
 
 - Add disco elysium-style inline choices
 - It searches from the back of the Text Line and displays a fail if it is present
@@ -43,6 +44,10 @@ The Sunless Horizon 1.5 Update (+associated post-jam additions!)
 - Fix bug where moving a page wouldn't update the word count of the current page in page view
 - add "include skipped" checkbox to text export
 - add Utility option to bake readable text ids
+- create loner dog template
+- remove custom method overrides (keep stringkit restrictions tho)
+- add zipper.bat for interal utility
+- revert to old sound system that didn't use the audiostream interactive
 
 DIISIS 0.9 2026-08-19
 post TDOHN update (Or: The hot reload fixes update, apparently)
