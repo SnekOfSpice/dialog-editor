@@ -180,10 +180,6 @@ func on_request_setup_template(template:int):
 	var load_error := ""
 	if not ResourceLoader.exists("res://addons/diisis/templates/template_setup_confirmation_window.tscn"):
 		load_error = "res://addons/diisis/templates/template_setup_confirmation_window.tscn"
-	if not DirAccess.dir_exists_absolute("res://addons/diisis/templates/_meta"):
-		load_error = "res://addons/diisis/templates/_meta"
-	if not DirAccess.dir_exists_absolute("res://addons/diisis/templates"):
-		load_error = "res://addons/diisis/templates"
 	if not load_error.is_empty():
 		push_warning("%s doesn't exist! If you moved or deleted the templates, you can restore them by downloading the plugin again." % load_error)
 		return
