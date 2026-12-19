@@ -48,6 +48,7 @@ The Sunless Horizon 1.5 Update (+associated post-jam additions!)
 - remove custom method overrides (keep stringkit restrictions tho)
 - add zipper.bat for interal utility
 - revert to old sound system that didn't use the audiostream interactive
+- change evaluator paths to use single line reader only
 
 DIISIS 0.9 2026-08-19
 post TDOHN update (Or: The hot reload fixes update, apparently)
