@@ -48,17 +48,9 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 bbcode_enabled = true
-text = "Set default overrides. Any method called by diisis will have 2 steps of default applied. First the one set in the function signature in [img]res://addons/diisis/parser/style/icon_line_reader.svg[/img]LineReader scripts. Then the ones you set here.
-use them with a [font=res://addons/diisis/editor/visuals/theme/fonts/Hack-Regular.ttf]*[/font] in function calls
-Additionally, you can set string-based arguments to only accept stringkit-defined values here."
+text = "You can set string-based function arguments to only accept stringkit-defined values here."
 fit_content = true
 scroll_active = false
-
-[node name="Fuck" type="RichTextLabel" parent="HSplitContainer/PanelContainer/VSplitContainer/VBoxContainer" unique_id=317044348]
-visible = false
-custom_minimum_size = Vector2(300, 300)
-layout_mode = 2
-fit_content = true
 
 [node name="HBoxContainer" type="HBoxContainer" parent="HSplitContainer/PanelContainer/VSplitContainer/VBoxContainer" unique_id=693344597]
 layout_mode = 2

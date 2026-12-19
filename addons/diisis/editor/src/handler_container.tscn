@@ -17,19 +17,16 @@ layout_mode = 2
 
 [node name="Label" type="RichTextLabel" parent="VBoxContainer" unique_id=431884050]
 layout_mode = 2
-text = "- file paths to scripts that inherit from LineReader
-- ending in .gd & formatted like \"res://line_reader.gd\""
+bbcode_enabled = true
+text = "[ul bullet=❥]Enter a file path to a script that inherits from LineReader
+Will be used for argument hinting inside DIISIS
+Path has to begin with [code]res://[/code] and end with [code].gd[/code], e.g. [code]res://line_reader.gd[/code]
+Path has to lie outside of [code]res://addons[/code][/ul]"
 fit_content = true
 scroll_active = false
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer" unique_id=839830018]
 layout_mode = 2
-
-[node name="EvaluatorSortButton" type="Button" parent="VBoxContainer/HBoxContainer2" unique_id=824158118]
-layout_mode = 2
-size_flags_horizontal = 8
-focus_mode = 0
-text = "sort A-Z"
 
 [node name="FindHandlersButton" type="Button" parent="VBoxContainer/HBoxContainer2" unique_id=1433233420]
 layout_mode = 2
@@ -39,7 +36,12 @@ icon = ExtResource("2_cg5g2")
 [node name="FoundHandlersLabel" type="Label" parent="VBoxContainer/HBoxContainer2" unique_id=728096336]
 layout_mode = 2
 
-[node name="EvaluatorLabel" type="TextEdit" parent="VBoxContainer" unique_id=1007728964]
+[node name="EvaluatorLabel" type="LineEdit" parent="VBoxContainer" unique_id=1938532429]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PathOptionsContainer" type="VBoxContainer" parent="VBoxContainer" unique_id=48945010]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -58,7 +60,6 @@ layout_mode = 2
 focus_mode = 0
 text = "reset changes"
 
-[connection signal="pressed" from="VBoxContainer/HBoxContainer2/EvaluatorSortButton" to="." method="_on_evaluator_sort_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer2/FindHandlersButton" to="." method="_on_find_handlers_button_pressed"]
 [connection signal="text_changed" from="VBoxContainer/EvaluatorLabel" to="." method="_on_evaluator_label_text_changed"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/SaveEvaluatorChangesButton" to="." method="_on_save_evaluator_changes_button_pressed"]

@@ -1,8 +1,19 @@
 @tool
 extends Node
 
-func clear():
-	deserialize({})
+
+enum RegionDeliniation {
+	PAGES,
+	INSTRUCTIONS,
+}
+
+enum ElipseC12NMode {
+	REMAIN,
+	UPPER,
+	LOWER,
+}
+var capitalization_rule_after_elipse : ElipseC12NMode = ElipseC12NMode.REMAIN
+
 
 var auto_complete_context := ""
 
@@ -10,6 +21,7 @@ var stringkits := {"character": ["narrator", "amber"], "amber-emotion" : ["neutr
 var stringkit_titles := ["character", "amber-emotion"]
 var stringkit_dialog_arguments := ["amber-emotion"]
 var stringkit_title_for_dialog_syntax := "character"
+var stringkit_title_for_skillchecks := "character"
 var use_dialog_syntax := true
 var text_lead_time_same_actor := 0.0
 var text_lead_time_other_actor := 0.0
@@ -20,7 +32,7 @@ var id_counter := NEGATIVE_INF
 const PUNCTUATION_MARKS := [
 	".", "?", "~", "!", ":", ";", "]", ">", "*", "<", "\"", "-", "^"
 ]
-const FONT_SIZES = [8, 10, 12, 14, 16, 20, 26, 32, 40, 48, 60]
+
 
 const PREFERENCE_PROPS := [
 	"append_periods",
@@ -41,7 +53,9 @@ const PREFERENCE_PROPS := [
 	"require_colons_on_actor_ingestion",
 	"save_on_play",
 	"shader",
+	"theme",
 	"show_facts_buttons",
+	"show_updating_status",
 	"silly",
 	"validate_function_calls_on_focus",
 	"warn_on_fact_deletion",
@@ -71,7 +85,6 @@ var default_locale := "en_US"
 var facts := {}
 var local_line_insert_offset:int
 
-var custom_method_defaults := {}
 var custom_method_stringkit_limiters := {}
 var callable_autoloads := []
 var ingestion_actor_declaration := ""
@@ -80,17 +93,6 @@ var evaluator_modified_times := {}
 # im sorry diisis this is an actual sti I just gave you jfc
 # i couldnt figure out why the choice labels would just refuse to get updated on import
 var text_hacks_by_id := {}
-
-enum DataTypes {_String, _Stringkit, _Boolean}
-const DATA_TYPE_STRINGS := {
-	DataTypes._String : "String",
-	#DataTypes._Integer : "Integer",
-	#DataTypes._Float : "Float",
-	#DataTypes._Array : "Array",
-	#DataTypes._Dictionary : "Dictionary",
-	DataTypes._Stringkit : "Stringkit",
-	DataTypes._Boolean : "Boolean",
-}
 
 
 var editor:DiisisEditor
@@ -104,6 +106,7 @@ var evaluator_paths := []
 const TOOLTIP_CAPITALIZE := "Capitalizes words around sentence beginnings and punctuation."
 const TOOLTIP_NEATEN_WHITESPACE := "Cleans up spaces around punctuation marks, tags, brackets. Successive spaces get collapsed into one."
 const TOOLTIP_FIX_PUNCTUATION := "Add periods. (maybe do other stuff in the future)"
+const TOOLTIP_FIX_SKILLCHECK_INDENTATION := "Indent skillchecks. Is only a visual aid to help with nested skillchecks.\nShortcut: Ctrl+Shift+T\nUndo: Ctrl+Shift+Alt+T"
 
 #region toggle settings
 const TOGGLE_SETTINGS := {
@@ -112,6 +115,7 @@ const TOGGLE_SETTINGS := {
 	"show_facts_buttons" : "Shows toggle buttons to open and close facts & conditionals. (Hide if you write kinetic novels or whatever)",
 	"collapse_conditional_controls_by_default" : "Determines if Conditionals have their combine mode and resulting behavior hidden by default.",
 	"silly" : "Adds a bit of visual fluff to the editor :3",
+	"show_updating_status" : "Shows an indicator when diisis is working (may appear unresponsive at times.)",
 	"confirm_linearize" : "Adds a confirm dialogue to the \"Linearize\" option in the Pages window.",
 	"first_index_as_page_reference_only" : "If enabled, Pages will only consider being referenced by choices when those choices target line index 0. If disabled, the page indexes all choices that point to any line on it.",
 	"validate_function_calls_on_focus" : "Checks if all functions match the source scripts when refocusing the editor window. Might cause a few frames of stutters.",
@@ -124,7 +128,8 @@ var jump_page_references_by_page := {}
 #endregion
 
 const STRING_SETTINGS := {
-	"shader" : "Applies a shader to the editor. Restart to apply. Accepts res:// and uid:// paths :3"
+	"shader" : "Applies a shader to the editor. Restart to apply. Accepts res:// and uid:// paths :3",
+	"theme" : "asf",
 }
 
 
@@ -134,7 +139,7 @@ var append_periods := true
 var collapse_conditional_controls_by_default := true
 var confirm_linearize := true
 var current_page_number_by_file_name := {}
-var default_address_mode_pages : AddressModeButton.Mode = AddressModeButton.Mode.Objectt
+var default_address_mode_pages : AddressModeButton.Mode = AddressModeButton.Mode.OBJECT
 var first_index_as_page_reference_only := true
 var fix_apostrophes := true
 var page_scroll_by_idx_by_file_name := {}
@@ -142,17 +147,19 @@ var preferences_import := {}
 var preferences_export := {}
 var preferences_l10n := {}
 var region_baking_enabled := false
-var region_delination := RegionDeliniation.Pages
+var region_delination := RegionDeliniation.PAGES
 var region_delinator_instruction := ""
 var replacement_rules := []
 var require_colons_on_actor_ingestion := true
 var save_on_play := true
 var shader := ""
+var theme : String = DiisisEditor.DEFAULT_THEME
 var show_facts_buttons := true
+var show_updating_status := true
 var silly := true
 var validate_function_calls_on_focus := false
 var warn_on_fact_deletion := true
-var editor_page_view : DiisisEditor.PageView = DiisisEditor.PageView.Full
+var editor_page_view : DiisisEditor.PageView = DiisisEditor.PageView.FULL
 var editor_text_size_id : int = 3
 var ingest_is_capitalize_checked := false
 var ingest_is_whitespace_checked := true
@@ -208,7 +215,7 @@ func sync_line_references():
 		var page := get_page_data(page_index)
 		var line_index := 0
 		for line in page.get("lines", []):
-			if line.get("line_type") != DIISISGlobal.LineType.Choice:
+			if line.get("line_type") != DIISISGlobal.LineType.CHOICE:
 				line_index += 1
 				continue
 			
@@ -247,17 +254,16 @@ func serialize() -> Dictionary:
 		"callable_autoloads": callable_autoloads,
 		"character_count" : counts.y,
 		"custom_method_stringkit_limiters": custom_method_stringkit_limiters,
-		"custom_method_defaults": custom_method_defaults,
 		"default_locale" : default_locale,
 		"stringkits": stringkits,
 		"stringkit_titles": stringkit_titles,
 		"stringkit_dialog_arguments": stringkit_dialog_arguments,
 		"stringkit_title_for_dialog_syntax": stringkit_title_for_dialog_syntax,
+		"stringkit_title_for_skillchecks": stringkit_title_for_skillchecks,
 		"empty_strings_for_l10n": empty_strings_for_l10n,
 		"evaluator_modified_times": evaluator_modified_times,
 		"facts": facts,
 		"file_config": get_file_config(),
-		"full_custom_method_defaults": _get_custom_method_full_defaults(),
 		"id_counter" : id_counter,
 		"import_modified_times_by_path" : import_modified_times_by_path,
 		"ingestion_actor_declaration": ingestion_actor_declaration,
@@ -288,7 +294,6 @@ func deserialize(data:Dictionary):
 	
 	page_data.clear()
 	page_data = int_data.duplicate()
-	custom_method_defaults = data.get("custom_method_defaults", {})
 	custom_method_stringkit_limiters = data.get("custom_method_stringkit_limiters", {})
 	callable_autoloads = data.get("callable_autoloads", [])
 	ingestion_actor_declaration = data.get("ingestion_actor_declaration", "")
@@ -308,6 +313,7 @@ func deserialize(data:Dictionary):
 	stringkit_titles = data.get("stringkit_titles", data.get("dropdown_titles", []))
 	stringkit_dialog_arguments = data.get("stringkit_dialog_arguments", data.get("dropdown_dialog_arguments", []))
 	stringkit_title_for_dialog_syntax = data.get("stringkit_title_for_dialog_syntax", data.get("dropdown_title_for_dialog_syntax", ""))
+	stringkit_title_for_skillchecks = data.get("stringkit_title_for_skillchecks", "")
 	locales_to_export = data.get("locales_to_export", DOMINANT_LOCALES)
 	default_locale = data.get("default_locale", "en_US")
 	empty_strings_for_l10n = data.get("empty_strings_for_l10n", false)
@@ -335,13 +341,21 @@ func deserialize(data:Dictionary):
 		if not arg_data.is_empty():
 			custom_method_stringkit_limiters.set(method, arg_data)
 
+
+
+func clear() -> void:
+	deserialize({})
+
+
 func get_page_count() -> int:
 	return page_data.size()
 
-func get_line_count(page:int) -> int:
+
+func get_line_count(page : int) -> int:
 	return get_page_data(page).get("lines", []).size()
 
-func create_page_data(number:int, overwrite_existing := false, overwrite_data:={}):
+
+func create_page_data(number : int, overwrite_existing := false, overwrite_data := {}):
 	if page_data.keys().has(number) and not overwrite_existing:
 		push_warning(str("page_data already has page with number ", number))
 		return
@@ -381,27 +395,27 @@ func swap_line_references(on_page:int, from:int, to:int):
 	var current_page_number := editor.get_current_page_number()
 	for page in page_data.values():
 		for line in page.get("lines"):
-			if line.get("line_type") == DIISIS.LineType.Choice:
+			if line.get("line_type") == DIISIS.LineType.CHOICE:
 				var content = line.get("content")
 				for choice in content.get("choices"):
 					var page_number : int = page.get("number")
 					if choice.get("target_page") == on_page:
 					
-						if choice.get("target_line") == from and choice.get("jump_address_mode", AddressModeButton.Mode.Objectt) == AddressModeButton.Mode.Objectt:
+						if choice.get("target_line") == from and choice.get("jump_address_mode", AddressModeButton.Mode.OBJECT) == AddressModeButton.Mode.OBJECT:
 							choice["target_line"] = to
 							if page_number == current_page_number:
 								edited_current_page = true
-						elif choice.get("target_line") == to and choice.get("jump_address_mode", AddressModeButton.Mode.Objectt) == AddressModeButton.Mode.Objectt:
+						elif choice.get("target_line") == to and choice.get("jump_address_mode", AddressModeButton.Mode.OBJECT) == AddressModeButton.Mode.OBJECT:
 							choice["target_line"] = from
 							if page_number == current_page_number:
 								edited_current_page = true
 					
 					if choice.get("loopback_target_page") == on_page:
-						if choice.get("loopback_target_line") == from and choice.get("loop_address_mode", AddressModeButton.Mode.Objectt) == AddressModeButton.Mode.Objectt:
+						if choice.get("loopback_target_line") == from and choice.get("loop_address_mode", AddressModeButton.Mode.OBJECT) == AddressModeButton.Mode.OBJECT:
 							choice["loopback_target_line"] = to
 							if page_number == current_page_number:
 								edited_current_page = true
-						elif choice.get("loopback_target_line") == to and choice.get("loop_address_mode", AddressModeButton.Mode.Objectt) == AddressModeButton.Mode.Objectt:
+						elif choice.get("loopback_target_line") == to and choice.get("loop_address_mode", AddressModeButton.Mode.OBJECT) == AddressModeButton.Mode.OBJECT:
 							choice["loopback_target_line"] = from
 							if page_number == current_page_number:
 								edited_current_page = true
@@ -416,7 +430,7 @@ func get_lines(page_number: int):
 
 func swap_page_references(from: int, to: int):
 	for page in page_data.values():
-		if page.get("meta.address_mode_next", default_address_mode_pages) == AddressModeButton.Mode.Objectt:
+		if page.get("meta.address_mode_next", default_address_mode_pages) == AddressModeButton.Mode.OBJECT:
 			var next = page.get("next")
 			if next == from:
 				page["next"] = to
@@ -424,15 +438,15 @@ func swap_page_references(from: int, to: int):
 				page["next"] = from
 		
 		for line in page.get("lines"):
-			if line.get("line_type") == DIISIS.LineType.Choice:
+			if line.get("line_type") == DIISIS.LineType.CHOICE:
 				var content = line.get("content")
 				for choice in content.get("choices"):
-					if choice.get("jump_address_mode", AddressModeButton.Mode.Objectt) == AddressModeButton.Mode.Objectt:
+					if choice.get("jump_address_mode", AddressModeButton.Mode.OBJECT) == AddressModeButton.Mode.OBJECT:
 						if choice.get("target_page") == from:
 							choice["target_page"] = to
 						elif choice.get("target_page") == to:
 							choice["target_page"] = from
-					if choice.get("loop_address_mode", AddressModeButton.Mode.Objectt) == AddressModeButton.Mode.Objectt:
+					if choice.get("loop_address_mode", AddressModeButton.Mode.OBJECT) == AddressModeButton.Mode.OBJECT:
 						if choice.get("loopback_target_page") == from:
 							choice["loopback_target_page"] = to
 						elif choice.get("loopback_target_page") == to:
@@ -445,18 +459,18 @@ func change_line_references_directional(on_page:int, starting_index_of_change:in
 	var current_page_number := editor.get_current_page_number()
 	for page in page_data.values():
 		for line in page.get("lines"):
-			if line.get("line_type") == DIISIS.LineType.Choice:
+			if line.get("line_type") == DIISIS.LineType.CHOICE:
 				var content = line.get("content")
 				for choice : Dictionary in content.get("choices"):
 					var page_number : int = page.get("number")
-					if choice.get("target_page") == on_page and choice.get("jump_address_mode") == AddressModeButton.Mode.Objectt:
+					if choice.get("target_page") == on_page and choice.get("jump_address_mode") == AddressModeButton.Mode.OBJECT:
 						var target_line : int = choice.get("target_line")
 						if target_line >= starting_index_of_change and target_line <= end_index_of_change:
 							choice["target_line"] = target_line + operation
 							if page_number == current_page_number:
 								edited_current_page = true
 					
-					if choice.get("loopback_target_page") == on_page and choice.get("loop_address_mode") == AddressModeButton.Mode.Objectt:
+					if choice.get("loopback_target_page") == on_page and choice.get("loop_address_mode") == AddressModeButton.Mode.OBJECT:
 						var loopback_target_line : int = choice.get("loopback_target_line")
 						if loopback_target_line >= starting_index_of_change and loopback_target_line <= end_index_of_change:
 							choice["loopback_target_line"] = loopback_target_line + operation
@@ -474,18 +488,18 @@ func change_page_references_dir(changed_page: int, operation:int):
 		return
 	for page in page_data.values():
 		var next : int = page.get("next", page.get("number") + 1)
-		if next >= changed_page and page.get("meta.address_mode_next", AddressModeButton.Mode.Objectt) == AddressModeButton.Mode.Objectt:
+		if next >= changed_page and page.get("meta.address_mode_next", AddressModeButton.Mode.OBJECT) == AddressModeButton.Mode.OBJECT:
 			page["next"] = next + operation
 		
 		
 		for line in page.get("lines"):
-			if line.get("line_type") == DIISIS.LineType.Choice:
+			if line.get("line_type") == DIISIS.LineType.CHOICE:
 				var content = line.get("content")
 				var choices = content.get("choices")
 				for choice : Dictionary in choices:
-					if choice.get("target_page", 0) >= changed_page and choice.get("jump_address_mode", AddressModeButton.Mode.Objectt) == AddressModeButton.Mode.Objectt:
+					if choice.get("target_page", 0) >= changed_page and choice.get("jump_address_mode", AddressModeButton.Mode.OBJECT) == AddressModeButton.Mode.OBJECT:
 						choice["target_page"] = choice.get("target_page", 0) + operation
-					if choice.get("loopback_target_page", 0) >= changed_page and choice.get("loop_address_mode", AddressModeButton.Mode.Objectt) == AddressModeButton.Mode.Objectt:
+					if choice.get("loopback_target_page", 0) >= changed_page and choice.get("loop_address_mode", AddressModeButton.Mode.OBJECT) == AddressModeButton.Mode.OBJECT:
 						choice["loopback_target_page"] = choice.get("loopback_target_page", 0) + operation
 	
 		write_to_user(page, "changed%s" % int(page.get("number")))
@@ -554,13 +568,13 @@ func get_file_config() -> Dictionary:
 func get_line_type_str(page_index:int, line_index:int) -> String:
 	var line_type = get_line_type(page_index, line_index)
 	match line_type:
-		DIISIS.LineType.Text:
+		DIISIS.LineType.TEXT:
 			return "Text"
-		DIISIS.LineType.Choice:
+		DIISIS.LineType.CHOICE:
 			return "Choice"
-		DIISIS.LineType.Instruction:
+		DIISIS.LineType.INSTRUCTION:
 			return "Instruction"
-		DIISIS.LineType.Folder:
+		DIISIS.LineType.FOLDER:
 			return "Folder"
 	return "undefined"
 
@@ -571,8 +585,8 @@ func get_choice_text_adr(address:String, length:=-1):
 func get_choice_text(page_index:int, line_index:int, choice_index:int, length := -1) -> String:
 	var page = page_data.get(page_index, {})
 	var lines : Array = page.get("lines", [])
-	if lines.size() >= line_index:
-		return "FETCH ERROR"
+	if line_index >= lines.size():
+		return "FETCH ERROR (%s, %s)" % [lines.size(), line_index]
 	var line = lines[line_index]
 	var choice = line.get("content").get("choices")[choice_index]
 	var choice_text:String
@@ -593,7 +607,7 @@ func get_page_references(page_index:int) -> Array:
 	
 	for line in page.get("lines"):
 		var line_type = line.get("line_type")
-		if not line_type == DIISIS.LineType.Choice:
+		if not line_type == DIISIS.LineType.CHOICE:
 			continue
 		var content = line.get("content")
 		
@@ -654,17 +668,23 @@ func get_data_from_address(address:String) -> Dictionary:
 	var depth = DiisisEditorUtil.get_address_depth(address)
 	var parts = DiisisEditorUtil.get_split_address(address)
 	
-	if depth == DiisisEditorUtil.AddressDepth.Page:
+	if depth == DiisisEditorUtil.AddressDepth.PAGE:
 		return page_data.get(address_page)
-	elif depth == DiisisEditorUtil.AddressDepth.Line:
+	elif depth == DiisisEditorUtil.AddressDepth.LINE:
 		var lines : Array = page_data.get(address_page).get("lines")
 		return lines[parts[1]]
-	elif depth == DiisisEditorUtil.AddressDepth.ChoiceItem:
+	elif depth == DiisisEditorUtil.AddressDepth.CHOICE_ITEM:
 		var lines : Array = page_data.get(address_page).get("lines")
 		var line : Dictionary = lines[parts[1]]
 		return line.get("content", {}).get("choices", [])[parts[2]]
 	push_warning("This shouldn't happen.")
 	return {}
+
+
+# Godot sometimes starts throwing errors "member request_delete is not a function"
+# this circumvents that
+func _dumb_error_workaround(target):
+	target.request_delete()
 
 func delete_data_from_address(address:String):
 	var cpn = editor.get_current_page_number()
@@ -674,23 +694,21 @@ func delete_data_from_address(address:String):
 	# if current page is address
 	if cpn == address_page:
 		var target = DiisisEditorUtil.get_node_at_address(address)
-		if depth == DiisisEditorUtil.AddressDepth.Line:
-			target.request_delete()
+		if depth == DiisisEditorUtil.AddressDepth.LINE:
+			_dumb_error_workaround(target)
 			return
-		elif depth == DiisisEditorUtil.AddressDepth.ChoiceItem:
-			target.request_delete()
+		elif depth == DiisisEditorUtil.AddressDepth.CHOICE_ITEM:
+			_dumb_error_workaround(target)
 			return
 	
 	# get from internal data
-	
-	
-	if depth == DiisisEditorUtil.AddressDepth.Page:
+	if depth == DiisisEditorUtil.AddressDepth.PAGE:
 		delete_page_data(parts[0])
-	elif depth == DiisisEditorUtil.AddressDepth.Line:
+	elif depth == DiisisEditorUtil.AddressDepth.LINE:
 		var lines : Array = page_data.get(address_page).get("lines")
 		lines.remove_at(parts[1])
 		page_data[address_page]["lines"] = lines
-	elif depth == DiisisEditorUtil.AddressDepth.ChoiceItem:
+	elif depth == DiisisEditorUtil.AddressDepth.CHOICE_ITEM:
 		var lines : Array = page_data.get(address_page).get("lines")
 		var line : Dictionary = lines[parts[1]]
 		var choices : Array = line.get("content", {}).get("choices", [])
@@ -831,29 +849,8 @@ func get_custom_method_base_defaultsd(instruction_name: String) -> Dictionary:
 		i += 1
 	return result
 
-func _get_custom_method_full_defaults() -> Dictionary:
-	var result := {}
-	for method in get_all_instruction_names():
-		result[method] = get_custom_method_defaults(method)
-	return result
 
-func set_custom_method_defaults(defaults:Dictionary):
-	for method in defaults.keys():
-		var args : Dictionary = defaults.get(method)
-		custom_method_defaults.set(method, args.duplicate(true))
 
-func get_custom_method_defaults(instruction_name: String) -> Dictionary:
-	var base_defaults : Dictionary = get_custom_method_base_defaultsd(instruction_name)
-	var defaults := {}
-	var args : Array = get_custom_method_args(instruction_name)
-	var i := 0
-	for arg in base_defaults.keys():
-		defaults[arg] = base_defaults.get(arg)
-		i += 1
-	var customs : Dictionary = custom_method_defaults.get(instruction_name, {})
-	for arg in customs.keys():
-		defaults[arg] = customs.get(arg)
-	return defaults
 
 func get_instruction_arg_count(instruction_name: String) -> int:
 	return get_custom_method_arg_names(instruction_name).size()
@@ -875,7 +872,7 @@ func get_all_invalid_instructions() -> String:
 		var lines : Array = get_page_data(page.get("number")).get("lines", [])
 		var line_index := 0
 		for line in lines:
-			if line.get("line_type") in [DIISIS.LineType.Instruction, DIISIS.LineType.Text]:
+			if line.get("line_type") in [DIISIS.LineType.INSTRUCTION, DIISIS.LineType.TEXT]:
 				var compliance : String = line.get("content").get("meta.validation_status")
 				if compliance != "OK":
 					malformed_instructions.append(str("[url=goto-",str(page_index, ".", line_index),"]", page_index, ".", line_index, "[/url]"))
@@ -901,7 +898,7 @@ func get_all_invalid_address_pointers() -> String:
 			lines = editor.get_current_page().serialize().get("lines", [])
 		var line_index := 0
 		for line in lines:
-			if line.get("line_type") != DIISIS.LineType.Choice:
+			if line.get("line_type") != DIISIS.LineType.CHOICE:
 				continue
 			if not does_address_exist(str(page_index, ".", line_index)):
 				continue
@@ -972,7 +969,7 @@ func lines_referencing_fact(fact_name: String):
 						ref_pages.append(page.get("number"))
 					ref_lines_condition.append(str(page.get("number"), ".", i))
 			
-			if line.get("line_type") == DIISIS.LineType.Choice:
+			if line.get("line_type") == DIISIS.LineType.CHOICE:
 				var options = line.get("content")
 				var choice_index := 0
 				for option in options.get("choices", {}):
@@ -1022,11 +1019,11 @@ func get_text_on_page(page_number:int) -> String:
 	for line in data.get("lines", []):
 		var line_type = line.get("line_type")
 		var content = line.get("content")
-		if line_type == DIISIS.LineType.Choice:
+		if line_type == DIISIS.LineType.CHOICE:
 			for choice in content.get("choices"):
 				result +=  Pages.get_text(choice.get("text_id_enabled", ""))
 				result +=  Pages.get_text(choice.get("text_id_disabled", ""))
-		elif line_type == DIISIS.LineType.Text:
+		elif line_type == DIISIS.LineType.TEXT:
 			var text : String = Pages.get_text(content.get("text_id", ""))
 			if use_dialog_syntax:
 				var actor_tag_index := text.find("[]>")
@@ -1051,13 +1048,13 @@ func get_count_on_page(page_number:int, include_skipped:=false) -> Vector2i:
 			continue
 		var line_type = line.get("line_type")
 		var content = line.get("content")
-		if line_type == DIISIS.LineType.Choice:
+		if line_type == DIISIS.LineType.CHOICE:
 			for choice in content.get("choices"):
 				character_count +=  Pages.get_text(choice.get("text_id_enabled", "")).length()
 				character_count +=  Pages.get_text(choice.get("text_id_disabled", "")).length()
 				word_count += Pages.get_text(choice.get("text_id_enabled", "")).count(" ") + 1
 				word_count += Pages.get_text(choice.get("text_id_disabled", "")).count(" ") + 1
-		elif line_type == DIISIS.LineType.Text:
+		elif line_type == DIISIS.LineType.TEXT:
 			var text : String = Pages.get_text(content.get("text_id", ""))
 			if use_dialog_syntax:
 				var actor_tag_index := text.find("[]>")
@@ -1098,12 +1095,14 @@ func rename_stringkit_title(from:String, to:String):
 			stringkit_dialog_arguments.erase(from)
 		if stringkit_title_for_dialog_syntax == from:
 			stringkit_title_for_dialog_syntax = to
+		if stringkit_title_for_skillchecks == from:
+			stringkit_title_for_skillchecks = to
 	
 	# change in line data
 	for page in page_data.values():
 		var lines : Array = page.get("lines")
 		for line : Dictionary in lines:
-			if line.get("line_type") != DIISIS.LineType.Text:
+			if line.get("line_type") != DIISIS.LineType.TEXT:
 				continue
 			var text_id : String = line.get("content", {}).get("text_id")
 			var content : String = Pages.get_text(text_id)
@@ -1139,7 +1138,7 @@ func set_stringkit_options(stringkit_title:String, options:Array, replace_in_tex
 		for page in page_data.values():
 			var lines : Array = page.get("lines")
 			for line : Dictionary in lines:
-				#if line.get("line_type") == DIISIS.LineType.Instruction:
+				#if line.get("line_type") == DIISIS.LineType.INSTRUCTION:
 					##print(line)
 					#var instruction_name : String = line.get("content", {}).get("name")
 					#var args_normal : Dictionary = custom_method_stringkit_limiters.get(instruction_name)
@@ -1151,7 +1150,7 @@ func set_stringkit_options(stringkit_title:String, options:Array, replace_in_tex
 					### same for reverse
 					#var args_reverse : Array = custom_method_stringkit_limiters.get(line.get("content", {}).get("reverse_name"))
 					
-				if line.get("line_type") != DIISIS.LineType.Text:
+				if line.get("line_type") != DIISIS.LineType.TEXT:
 					continue
 				
 				var i := 0
@@ -1188,7 +1187,7 @@ func delete_stringkit(title:String, erase_from_text:=true):
 		for page in page_data.values():
 			var lines : Array = page.get("lines")
 			for line : Dictionary in lines:
-				if line.get("line_type") != DIISIS.LineType.Text:
+				if line.get("line_type") != DIISIS.LineType.TEXT:
 					continue
 				
 				var text_id : String = line.get("content", {}).get("text_id")
@@ -1249,7 +1248,7 @@ func alter_fact(from:String, to=null):
 						fact_data["fact_name"] = to
 						line_conditionals[to] = fact_data
 					line_conditionals.erase(from)
-			if line.get("line_type") == DIISIS.LineType.Text:
+			if line.get("line_type") == DIISIS.LineType.TEXT:
 				var text_id =  line.get("content").get("text_id")
 				var text := get_text(text_id)
 				text = text.replace(
@@ -1257,7 +1256,7 @@ func alter_fact(from:String, to=null):
 					str("<fact:", to, ">")
 				)
 				save_text(text_id, text)
-			if line.get("line_type") == DIISIS.LineType.Choice:
+			if line.get("line_type") == DIISIS.LineType.CHOICE:
 				var options = line.get("content")
 				var choice_index := 0
 				for option in options.get("choices", {}):
@@ -1308,28 +1307,38 @@ func does_address_exist(address:String) -> bool:
 		if page_data.get(parts[0], {}).get("lines", []).size() <= parts[1]:
 			return false
 		var line = page_data.get(parts[0], {}).get("lines", [])[parts[1]]
-		if line.get("line_type") != DIISIS.LineType.Choice:
+		if line.get("line_type") != DIISIS.LineType.CHOICE:
 			return false
 		return line.get("content", {}).get("choices", []).size() > parts[2]
 	
 	return false
 
+
 func delete_fact(fact:String):
 	alter_fact(fact)
 
+
+var _invalid_scripts := []
 func get_list_of_evaluator_scripts() -> Array[Script]:
 	var result : Array[Script] = []
 	for evaluator : String in evaluator_paths:
 		if evaluator.ends_with(".gd"):
-			var n = load(evaluator)
-			if not n:
-				push_warning(str("Couldn't load", evaluator))
+			if not ResourceLoader.exists(evaluator):
+				# only error every 15 seconds to not
+				# clog up the console
+				if not _invalid_scripts.has(evaluator):
+					push_warning(str("Couldn't find ", evaluator, ". Please check path in Setup > Functions & Parameters > Paths. Perhaps it has been renamed or deleted?"))
+					_invalid_scripts.append(evaluator)
+					var t := get_tree().create_timer(15)
+					t.timeout.connect(_invalid_scripts.erase.bind(evaluator))
 				continue
+			var n = load(evaluator)
 			result.append(n)
 		else:
-			push_warning(str("Couldn't resolve", evaluator, "because it doesn't end with .tscn or .gd"))
+			push_warning(str("Couldn't resolve", evaluator, "because it doesn't end with .gd"))
 			continue
 	return result
+
 
 func get_instruction_handler_methods() -> Array:
 	var methods := []
@@ -1341,6 +1350,7 @@ func get_instruction_handler_methods() -> Array:
 	methods = add_usable_line_reader_parts(false, methods)
 	methods.sort()
 	return methods
+
 
 func get_custom_properties() -> Array:
 	var methods := []
@@ -1356,6 +1366,7 @@ func get_custom_properties() -> Array:
 			methods.erase(method)
 	
 	return methods
+
 
 ## calls get_property_list if [member properties] else get_method_list
 func add_usable_line_reader_parts(properties:bool, custom_array:Array) -> Array:
@@ -1394,6 +1405,7 @@ func add_usable_line_reader_parts(properties:bool, custom_array:Array) -> Array:
 	base_node.queue_free()
 	return custom_array
 
+
 func search_string(substr:String, case_insensitive:=false, include_tags:=false) -> Dictionary:
 	var found_facts := {}
 	for fact : String in facts:
@@ -1406,7 +1418,7 @@ func search_string(substr:String, case_insensitive:=false, include_tags:=false) 
 	for page in page_data.values():
 		var line_index := 0
 		for line in page.get("lines"):
-			if line.get("line_type") == DIISIS.LineType.Choice:
+			if line.get("line_type") == DIISIS.LineType.CHOICE:
 				var choice_index := 0
 				for choice in line.get("content", {}).get("choices", []):
 					var text_enabled : String = Pages.get_text(choice.get("text_id_enabled"))
@@ -1416,14 +1428,14 @@ func search_string(substr:String, case_insensitive:=false, include_tags:=false) 
 					if (case_insensitive and text_disabled.findn(substr) != -1) or (not case_insensitive and text_disabled.find(substr) != -1):
 						found_choices[str(page_index, ".", line_index, ".", choice_index, " - disabled")] = text_disabled
 					choice_index += 1
-			elif line.get("line_type") == DIISIS.LineType.Text:
+			elif line.get("line_type") == DIISIS.LineType.TEXT:
 				var text : String = Pages.get_text(line.get("content", {}).get("text_id", ""))
 				if not include_tags:
 					text = remove_tags(text)
 				
 				if (case_insensitive and text.findn(substr) != -1) or (not case_insensitive and text.find(substr) != -1):
 					found_text[str(page_index, ".", line_index)] = text
-			elif line.get("line_type") == DIISIS.LineType.Instruction:
+			elif line.get("line_type") == DIISIS.LineType.INSTRUCTION:
 				var text : String = line.get("content", {}).get("meta.text", "")
 				var reverse_text : String = line.get("content", {}).get("meta.reverse_text", "")
 				if (case_insensitive and text.findn(substr) != -1) or (not case_insensitive and text.find(substr) != -1):
@@ -1460,6 +1472,11 @@ func stringify_page(page_index:int, modifiers := {}) -> String:
 	
 	var syntax_detail : int = modifiers.get("syntax_detail", 0)
 	var line_types_to_include : Array = modifiers.get("line_types_to_include",[0,1,2,3])
+	var include_skipped : bool = modifiers.get("include_skipped", false)
+	
+	if data.get("skip", false) and not include_skipped:
+		return "\n"
+	
 	var include_ids := syntax_detail == 0
 	var exclude_args := syntax_detail == 2
 	var include_file_outline := syntax_detail != 2
@@ -1475,16 +1492,19 @@ func stringify_page(page_index:int, modifiers := {}) -> String:
 		if not line_type in line_types_to_include:
 			line_index += 1
 			continue
+		if line.get("skip") and not include_skipped:
+			line_index += 1
+			continue
 		result += "\n"
 		var line_type_letter : String
 		match line_type:
-			DIISIS.LineType.Text:
+			DIISIS.LineType.TEXT:
 				line_type_letter = "t"
-			DIISIS.LineType.Instruction:
+			DIISIS.LineType.INSTRUCTION:
 				line_type_letter = "i"
-			DIISIS.LineType.Choice:
+			DIISIS.LineType.CHOICE:
 				line_type_letter = "c"
-			DIISIS.LineType.Folder:
+			DIISIS.LineType.FOLDER:
 				line_type_letter = "f"
 		if include_file_outline:
 			result += "\nLINE %s %s" % [line_type_letter ,str(page_index, ".", line_index)]
@@ -1493,7 +1513,7 @@ func stringify_page(page_index:int, modifiers := {}) -> String:
 		result += "\n"
 		var content : Dictionary = line.get("content")
 		match line_type:
-			DIISIS.LineType.Text:
+			DIISIS.LineType.TEXT:
 				var text : String = get_text(content.get("text_id"))
 				text = text.replace("[]>", "")
 				
@@ -1508,7 +1528,7 @@ func stringify_page(page_index:int, modifiers := {}) -> String:
 						has_args = text.contains("{") and text.contains("}:")
 				
 				result += text
-			DIISIS.LineType.Instruction:
+			DIISIS.LineType.INSTRUCTION:
 				result += content.get("meta.text")
 				var reverse_text : String = content.get("meta.reverse_text")
 				var has_reverse : bool = content.get("meta.has_reverse", false)
@@ -1519,7 +1539,7 @@ func stringify_page(page_index:int, modifiers := {}) -> String:
 					else:
 						prefix += "x<"
 					result += prefix + content.get("meta.reverse_text")
-			DIISIS.LineType.Choice:
+			DIISIS.LineType.CHOICE:
 				var choices : Array = content.get("choices")
 				var first_choice := true # just for visual \n placement
 				for choice : Dictionary in choices:
@@ -1536,7 +1556,7 @@ func stringify_page(page_index:int, modifiers := {}) -> String:
 					
 					if include_ids:
 						result += "ID:"+choice.get("id")
-			DIISIS.LineType.Folder:
+			DIISIS.LineType.FOLDER:
 				if not include_file_outline:
 					line_index += 1
 					continue
@@ -1562,11 +1582,11 @@ func update_line_content(new_content_by_line_id:Dictionary):
 				var new_content : Dictionary = new_content_by_line_id.get(line_id)
 				var line_content : Dictionary = line.get("content")
 				match line_type:
-					DIISISGlobal.LineType.Text:
+					DIISISGlobal.LineType.TEXT:
 						var new_text : String = new_content.get("text")
 						var text_id : String = line_content.get("text_id")
 						save_text(text_id, new_text)
-					DIISISGlobal.LineType.Choice:
+					DIISISGlobal.LineType.CHOICE:
 						var choice_texts : Array = new_content.get("choice_texts")
 						var existing_choices : Array = line_content.get("choices", [])
 						var choice_index := 0
@@ -1611,11 +1631,11 @@ func update_line_content(new_content_by_line_id:Dictionary):
 						line["content"]["choice_order"] = id_order.duplicate(true)
 						existing_choices = sort_choices(id_order, existing_choices)
 						line["content"]["choices"] = existing_choices
-					DIISISGlobal.LineType.Instruction:
+					DIISISGlobal.LineType.INSTRUCTION:
 						line["content"]["meta.text"] = new_content.get("meta.text")
 						line["content"]["meta.has_reverse"] = new_content.get("meta.has_reverse", line.get("content").get("meta.has_reverse"))
 						line["content"]["meta.reverse_text"] = new_content.get("meta.reverse_text", line.get("content").get("meta.reverse_text"))
-					DIISISGlobal.LineType.Folder:
+					DIISISGlobal.LineType.FOLDER:
 						line["content"]["range"] = new_content.get("range")
 		
 		page_data[page_index] = data
@@ -1681,11 +1701,6 @@ func remove_tags(t:String) -> String:
 	return text
 
 
-enum RegionDeliniation{
-	Pages,
-	Instructions
-}
-
 ## Only useful for linear games.
 func get_regions(deliniation := region_delination) -> Dictionary:
 	var trail := get_cascading_trail(0)
@@ -1709,8 +1724,8 @@ func get_regions(deliniation := region_delination) -> Dictionary:
 	while i < trail.size():
 		var page_index = trail[i]
 		for line_index in get_line_count(page_index):
-			if deliniation == RegionDeliniation.Instructions:
-				if get_line_type(page_index, line_index) == DIISIS.LineType.Instruction:
+			if deliniation == RegionDeliniation.INSTRUCTIONS:
+				if get_line_type(page_index, line_index) == DIISIS.LineType.INSTRUCTION:
 					var line := get_line_data(page_index, line_index)
 					var instruction_name : String = line.get("content").get("name")
 					var instruction_text : String = line.get("content").get("meta.text")
@@ -1733,7 +1748,7 @@ func get_regions(deliniation := region_delination) -> Dictionary:
 					actors_this_region.append(actor)
 			last_line_index = line_index
 		last_page_index = page_index
-		if deliniation == RegionDeliniation.Pages:
+		if deliniation == RegionDeliniation.PAGES:
 			# put into region
 			var end : String
 			if i < trail.size() - 1:
@@ -1749,7 +1764,7 @@ func get_regions(deliniation := region_delination) -> Dictionary:
 			actors_this_region.clear()
 		i += 1
 	
-	if deliniation == RegionDeliniation.Instructions:
+	if deliniation == RegionDeliniation.INSTRUCTIONS:
 		result["%s.%s" % [region_start_page_index, region_start_line_index]] = {
 			"actors" : actors_this_region.duplicate(),
 			"text" : region_text,
@@ -1763,7 +1778,7 @@ func get_regions(deliniation := region_delination) -> Dictionary:
 func get_actors_at_line(page_index : int, line_index : int) -> Array:
 	var line := get_line_data(page_index, line_index)
 	
-	if line.get("line_type") != DIISIS.LineType.Text:
+	if line.get("line_type") != DIISIS.LineType.TEXT:
 		return []
 		
 	var result := []
@@ -1818,7 +1833,7 @@ func update_compliances(instruction_name:String):
 		var lines : Array = page.get("lines", [])
 		for line in lines:
 			var content : Dictionary = line.get("content", {})
-			if line.get("line_type") == DIISIS.LineType.Instruction:
+			if line.get("line_type") == DIISIS.LineType.INSTRUCTION:
 				if content.get("name", "") == instruction_name:
 					var text : String = content.get("meta.text", "")
 					var text_reverse : String = content.get("meta.reverse_text", "")
@@ -1831,7 +1846,7 @@ func update_compliances(instruction_name:String):
 						line["content"]["meta.validation_status"] = status
 						continue
 					line["content"]["meta.validation_status"] = "OK"
-			elif line.get("line_type") == DIISIS.LineType.Text:
+			elif line.get("line_type") == DIISIS.LineType.TEXT:
 				var functions : Array = content.get("meta.function_calls", [])
 				var compliance : String = "OK"
 				for function in functions:
@@ -1846,16 +1861,30 @@ func get_custom_method_types(instruction_name:String) -> Array:
 	for arg in get_custom_method_args(instruction_name):
 		result.append(arg.get("type"))
 	return result
+
+
 func get_custom_method_typesd(instruction_name:String) -> Dictionary:
 	var result := {}
 	for arg in get_custom_method_args(instruction_name):
 		result[arg.get("name")] = arg.get("type")
 	
 	return result
+
+
 func get_custom_method_base_default(instruction_name:String, arg_name:String):
 	return get_custom_method_base_defaultsd(instruction_name).get(arg_name)
-func get_default_arg_value(instruction_name:String, arg_name:String):
-	return get_custom_method_defaults(instruction_name).get(arg_name)
+
+
+func get_custom_method_defaults(instruction_name: String) -> Dictionary:
+	var base_defaults : Dictionary = get_custom_method_base_defaultsd(instruction_name)
+	var defaults := {}
+	var args : Array = get_custom_method_args(instruction_name)
+	var i := 0
+	for arg in base_defaults.keys():
+		defaults[arg] = base_defaults.get(arg)
+		i += 1
+	return defaults
+
 
 func does_instruction_name_exist(instruction_name:String):
 	return get_all_instruction_names().has(instruction_name)
@@ -1928,8 +1957,6 @@ func get_method_validity(instruction:String) -> String:
 		var arg_value : String = arg_string.split(":")[0]
 		if arg_value.is_empty() and get_custom_method_base_default(entered_name, template_arg_names[i]) == null:
 			return str("Argument ", i+1, " is empty")
-		if arg_value == "*" and get_default_arg_value(entered_name, template_arg_names[i]) == null:
-			return str("Argument ", i+1, " is declared as default but argument ", template_arg_names[i], " has no default value.")
 		
 		var type_compliance : String = get_type_compliance(entered_name, template_arg_names[i], arg_value, template_types[i], i)
 		if not type_compliance.is_empty():
@@ -1942,9 +1969,6 @@ func get_type_compliance(method:String, arg:String, value:String, type:int, arg_
 	if value.is_empty() and get_custom_method_base_defaultsd(method).get(arg) != null:
 		return ""
 	var default_notice := ""
-	if value == "*":
-		value = str(get_custom_method_defaults(method).get(arg))
-		default_notice = "\n(Derived from default)"
 	if type == TYPE_BOOL:
 		if value != "true" and value != "false":
 			return str("Bool argument ", arg_index + 1, " is neither \"true\" nor \"false\"")
@@ -1968,6 +1992,7 @@ func get_type_compliance(method:String, arg:String, value:String, type:int, arg_
 			return str("Stringkit argument \"", value, "\" (", arg_index + 1, ") is not an option for ", ", ".join(selected_limiters), ".", default_notice, "\nValid strings are: ", ", ".join(valid_strings))
 	return ""
 
+
 func are_all_of_these_stringkit_titles(names:Array) -> bool:
 	var result := true
 	for dd_name in names:
@@ -1976,13 +2001,6 @@ func are_all_of_these_stringkit_titles(names:Array) -> bool:
 			break
 	return result
 
-
-enum ElipseC12NMode {
-	REMAIN,
-	UPPER,
-	LOWER,
-}
-var capitalization_rule_after_elipse : ElipseC12NMode = ElipseC12NMode.REMAIN
 
 func capitalize_sentence_beginnings(text:String) -> String:
 	var c12n_prefixes := [
@@ -2003,8 +2021,8 @@ func capitalize_sentence_beginnings(text:String) -> String:
 					letter_indices_after_elipses[elipse_position + elipse_length + 2] = text[elipse_position + elipse_length + 2]
 					elipse_position = text.find("...", elipse_position + elipse_length + 1)
 					continue
+		
 		elipse_position = text.find("...", elipse_position + elipse_length + 1)
-		print(elipse_position)
 
 	var tags_in_text := []
 	var scan_index := 0
@@ -2155,7 +2173,10 @@ func neaten_whitespace(text:String) -> String:
 	
 	return text
 
+
 func fix_punctuation(text:String) -> String:
+	if text.is_empty():
+		return text
 	var lines = text.split("\n")
 	var result := []
 	var punctuation_marks := PUNCTUATION_MARKS.duplicate(true)
@@ -2189,9 +2210,11 @@ func fix_punctuation(text:String) -> String:
 			result.append(line + ".")
 	
 	var apostrophe_pairs := [
+		["aint", "ain't"],
 		["arent", "aren't"],
 		["cant", "can't"],
 		["couldnt", "couldn’t"],
+		["couldve", "could've"],
 		["didnt", "didn't"],
 		["dont", "don't"],
 		["hadnt", "hadn't"],
@@ -2200,7 +2223,10 @@ func fix_punctuation(text:String) -> String:
 		["hed", "he'd"],
 		["hes", "he's"],
 		["ive", "I've"],
+		["im", "I'm"],
 		["isnt", "isn't"],
+		["itd", "it'd"],
+		["itll", "it'll"],
 		["mightnt", "mightn't"],
 		["mustnt", "mustn't"],
 		["shant", "shan't"],
@@ -2234,24 +2260,42 @@ func fix_punctuation(text:String) -> String:
 	var suffixes := PUNCTUATION_MARKS.duplicate(true)
 	suffixes.append(" ")
 	
+	
+	var things_that_get_fucked_by_capitalize := [
+		" ",
+		"_",
+		"-"
+	]
+	
 	if fix_apostrophes:
 		for i in result.size():
 			var line : String = result[i]
 			for pair : Array in apostrophe_pairs:
+				var typo : String = pair[0]
+				#var beginning_sequence : int = 
+				
 				for j in 3:
-					for suffix1 in suffixes:
-						for suffix2 in suffixes:
-							var what : String = suffix1 + pair[0] + suffix2
-							var forwhat : String = suffix1 + pair[1] + suffix2
+					for prefix in suffixes:
+						for suffix in suffixes:
+							var what : String = prefix + pair[0] + suffix
+							var forwhat : String = prefix + pair[1] + suffix
 							
 							if j == 0:
 								what = what.capitalize()
 								forwhat = forwhat.capitalize()
+								for thing : String in things_that_get_fucked_by_capitalize:
+									if suffix == thing:
+										what += thing
+										forwhat += thing
+									if prefix == thing:
+										what = str(thing, what)
+										forwhat = str(thing, forwhat)
 							elif j == 1:
 								what = what.to_upper()
 								forwhat = forwhat.to_upper()
+							
 							line = line.replace(what, forwhat)
-						
+
 			result[i] = line
 	
 	for rule : Dictionary in replacement_rules:
@@ -2266,6 +2310,68 @@ func fix_punctuation(text:String) -> String:
 	
 	
 	return "\n".join(result)
+
+
+func fix_skillcheck_indentation(text : String) -> IndentResult:
+	var indent_level := 0
+	var lines := text.split("\n", false)
+	
+	var last_closing_tag_index := lines.size() - 1
+	var line_index := 0
+	var indent_level_by_index := {}
+	var fail_count_by_indent_level := {}
+	while line_index < lines.size():
+		var line : String = lines[line_index]
+		
+		if not line.contains("[]>"):
+			line_index += 1
+			continue
+		
+		var begins_with_control := line.begins_with("[]>")
+		while not begins_with_control:
+			line = line.erase(0)
+			begins_with_control = line.begins_with("[]>")
+		
+		lines[line_index] = line
+		
+		if "<skillcheck:" in line:
+			while last_closing_tag_index >= 0:
+				var line_text := lines[last_closing_tag_index]
+				var is_closing := "</skillcheck>" in line_text
+				if is_closing:
+					#print("closing skillcheck in ", last_closing_tag_index, line_text)
+					for line_index_to_indent in range(line_index, last_closing_tag_index + 1):
+						indent_level_by_index[line_index_to_indent] = indent_level
+					indent_level += 1
+					last_closing_tag_index -= 1
+					break
+				last_closing_tag_index -= 1
+		line_index += 1
+	
+	line_index = 0
+	var fail_strings := []
+	while line_index < lines.size():
+		var indent_amount : int = indent_level_by_index.get(line_index, 0)
+		var line_text := lines[line_index]
+		if "<fail>" in line_text:
+			var fail_count := fail_count_by_indent_level.get(indent_amount, 0)
+			fail_count_by_indent_level[indent_amount] = fail_count + 1
+			if fail_count_by_indent_level[indent_amount] > 1:
+				var fail_string = "More than one <fail> tag present in line %s. Order of skillcheck tags is probably wrong." % line_index
+				fail_strings.append(fail_string)
+		var indent_string := ""
+		for i in indent_amount:
+			indent_string += "	"
+		
+		lines[line_index] = "%s%s" % [indent_string, line_text]
+		line_index += 1
+	
+	var result := IndentResult.new()
+	result.text = "\n".join(lines)
+	if not fail_strings.is_empty():
+		result.fail_string = "\n".join(fail_strings)
+	return result
+
 
 func save_text(id:String, text:String) -> void:
 	text_data[id] = text
@@ -2282,7 +2388,7 @@ func get_text_id_address_and_type(id:String) -> Array:
 		var line_index := 0
 		for line in page.get("lines"):
 			var content = line.get("content")
-			if line.get("line_type") == DIISIS.LineType.Choice:
+			if line.get("line_type") == DIISIS.LineType.CHOICE:
 				if content.get("title_id") == id:
 					var address := str(page_index, ".", line_index)
 					return [address, "Choice Title"]
@@ -2294,7 +2400,7 @@ func get_text_id_address_and_type(id:String) -> Array:
 					elif choice.get("text_id_disabled") == id:
 						return [address, "Choice Disabled"]
 					choice_index += 1
-			elif line.get("line_type") == DIISIS.LineType.Text:
+			elif line.get("line_type") == DIISIS.LineType.TEXT:
 				if content.get("text_id") == id:
 					var address := str(page_index, ".", line_index)
 					return [address, "Text Line"]
@@ -2305,7 +2411,7 @@ func get_speakers() -> Array:
 	return stringkits.get(stringkit_title_for_dialog_syntax, []).duplicate()
 
 ## exact means only the passed speakers can be entered
-func get_text_line_adrs_with_speakers(speakers:Array, search_mode := ActorSearchContainer.SearchMode.All) -> Array:
+func get_text_line_adrs_with_speakers(speakers:Array, search_mode := ActorSearchContainer.SearchMode.ALL) -> Array:
 	if speakers.is_empty():
 		#push_warning("Speakers is empty. Returning empty results.")
 		return []
@@ -2313,22 +2419,22 @@ func get_text_line_adrs_with_speakers(speakers:Array, search_mode := ActorSearch
 	for i in page_data.size():
 		var pdata = get_page_data(i)
 		for line : Dictionary in pdata.get("lines", []):
-			if line.get("line_type") != DIISIS.LineType.Text:
+			if line.get("line_type") != DIISIS.LineType.TEXT:
 				continue
 			var text = get_text(line.get("content").get("text_id"))
 			var contains_all := true
-			if search_mode == ActorSearchContainer.SearchMode.Any:
+			if search_mode == ActorSearchContainer.SearchMode.ANY:
 				contains_all = false
 				for speaker : String in speakers:
 					if text.contains("[]>%s" % speaker):
 						contains_all = true
 						break
-			if search_mode == ActorSearchContainer.SearchMode.All:
+			if search_mode == ActorSearchContainer.SearchMode.ALL:
 				for speaker : String in speakers:
 					if not text.contains("[]>%s" % speaker):
 						contains_all = false
 						break
-			if search_mode == ActorSearchContainer.SearchMode.Exact:
+			if search_mode == ActorSearchContainer.SearchMode.EXACT:
 				for speaker : String in speakers:
 					if not text.contains("[]>%s" % speaker):
 						contains_all = false
@@ -2344,13 +2450,13 @@ func get_text_line_adrs_with_speakers(speakers:Array, search_mode := ActorSearch
 				results.append(line.get("address"))
 	return results
 
-func change_text_id(old_id:String, new_id:String) -> void:
+func change_text_id(old_id : String, new_id : String) -> void:
 	for page in page_data.values():
 		var page_index = page.get("number")
 		var broken:=false
 		for line in page.get("lines"):
 			var content = line.get("content")
-			if line.get("line_type") == DIISIS.LineType.Choice:
+			if line.get("line_type") == DIISIS.LineType.CHOICE:
 				if content.get("title_id") == old_id:
 					content["title_id"] = new_id
 					broken = true
@@ -2364,7 +2470,7 @@ func change_text_id(old_id:String, new_id:String) -> void:
 						choice["text_id_disabled"] = new_id
 						broken = true
 						break
-			elif line.get("line_type") == DIISIS.LineType.Text:
+			elif line.get("line_type") == DIISIS.LineType.TEXT:
 				if content.get("text_id") == old_id:
 					content["text_id"] = new_id
 					broken = true
@@ -2376,7 +2482,58 @@ func change_text_id(old_id:String, new_id:String) -> void:
 		var old_value : String = text_data.get(old_id)
 		text_data[new_id] = old_value
 		text_data.erase(old_id)
+
+
+## Takes all things that have a text id
+## (text lines, choice lines, choice line titles,
+## choice items (enabled&disabled))
+## and gives them a context-sensitive text id.
+## note that this becomes nonsense as soon as you add another item anywhere
+## so this is usually better used towards script finalization
+## it also overrides ALL text ids, even if you set them yourself (sorry)
+## I could add a feature tzhat prevents this by tracking all manually-set
+## ids once they've been changed via the dialogue but that's overkill for now?
+## this one goes out to the l10n talk at inerga 2026
+func bake_readable_text_ids() -> void:
+	# first do this to avoid collisions
+	var keys := text_data.keys()
+	for i in keys.size():
+		var old_key : String = keys[i]
+		change_text_id(old_key, "OLDKEYAAAAA%s" % i)
+		await get_tree().process_frame
 	
+	await get_tree().process_frame
+	
+	# then bake
+	for page in page_data.values():
+		var page_index : int = page.get("number")
+		var broken := false
+		for line in page.get("lines"):
+			var line_index : int = line.get("meta.line_index")
+			var content = line.get("content")
+			if line.get("line_type") == DIISIS.LineType.CHOICE:
+				var title_id = content.get("title_id")
+				var readable_title_id = "page%s.choice%s.title" % [page_index, line_index]
+				change_text_id(title_id, readable_title_id)
+				var choice_index := 0
+				for choice in content.get("choices"):
+					var text_id_enabled : String = choice.get("text_id_enabled")
+					var text_id_disabled : String = choice.get("text_id_disabled")
+					var readable_enabled_id = "page%s.choice%s.item%s.enabled" % [page_index, line_index, choice_index]
+					var readable_disabled_id = "page%s.choice%s.item%s.disabled" % [page_index, line_index, choice_index]
+					
+					change_text_id(text_id_enabled, readable_enabled_id)
+					change_text_id(text_id_disabled, text_id_disabled)
+					choice_index += 1
+					
+			elif line.get("line_type") == DIISIS.LineType.TEXT:
+				var text_id = content.get("text_id")
+				var readable_text_id = "page%s.text%s" % [page_index, line_index]
+				change_text_id(text_id, readable_text_id)
+	
+	await get_tree().process_frame
+	editor.refresh(false)
+
 func get_new_id() -> String:
 	id_counter += 1
 	return str(str("%0.3f" % Time.get_unix_time_from_system()), "-", id_counter)
@@ -2413,13 +2570,13 @@ func get_facts_data(address:String) -> Dictionary:
 	var parts = DiisisEditorUtil.get_split_address(address)
 	var cpn : int = editor.get_current_page_number()
 	match DiisisEditorUtil.get_address_depth(address):
-		DiisisEditorUtil.AddressDepth.Page:
+		DiisisEditorUtil.AddressDepth.PAGE:
 			var data : Dictionary = editor.get_current_page().serialize()
 			return data.get("facts", {}).get("fact_data_by_name", {})
-		DiisisEditorUtil.AddressDepth.Line:
+		DiisisEditorUtil.AddressDepth.LINE:
 			var data := get_line_data(parts[0], parts[1])
 			return data.get("facts", {}).get("fact_data_by_name", {})
-		DiisisEditorUtil.AddressDepth.ChoiceItem:
+		DiisisEditorUtil.AddressDepth.CHOICE_ITEM:
 			var data : Dictionary = get_line_data(parts[0], parts[1]).get("content").get("choices")[parts[2]]
 			return data.get("facts", {}).get("fact_data_by_name", {})
 	
@@ -2437,7 +2594,7 @@ func get_fact_data_payload_before_deletion(address:String) -> Dictionary:
 	var facts_by_address := {}
 	var parts = DiisisEditorUtil.get_split_address(address)
 	match DiisisEditorUtil.get_address_depth(address):
-		DiisisEditorUtil.AddressDepth.Page:
+		DiisisEditorUtil.AddressDepth.PAGE:
 			var facts_data : Dictionary = get_facts_data(address)
 			if not facts_data.is_empty():
 				facts_by_address[address] = facts_data
@@ -2447,20 +2604,20 @@ func get_fact_data_payload_before_deletion(address:String) -> Dictionary:
 				if not line_payload.is_empty():
 					for key : String in line_payload.keys():
 						facts_by_address[key] = line_payload.get(key)#.get(line_address)
-		DiisisEditorUtil.AddressDepth.Line:
+		DiisisEditorUtil.AddressDepth.LINE:
 			var line_type := get_line_type(parts[0], parts[1])
 			var line_data = get_line_data(parts[0], parts[1])
 			var line_facts_data = get_facts_data(address)
 			if not line_facts_data.is_empty():
 				facts_by_address[address] = line_facts_data
-			if line_type == DIISIS.LineType.Choice:
+			if line_type == DIISIS.LineType.CHOICE:
 				var choices : Array = line_data.get("content", {}).get("choices", [])
 				for i in choices.size():
 					var choice_address := str(address, ".", i)
 					var choice_payload = get_fact_data_payload_before_deletion(choice_address)
 					if not choice_payload.is_empty():
 						facts_by_address[choice_address] = choice_payload.get(choice_address)
-		DiisisEditorUtil.AddressDepth.ChoiceItem:
+		DiisisEditorUtil.AddressDepth.CHOICE_ITEM:
 			var facts_data = get_facts_data(address)
 			if not facts_data.is_empty():
 				facts_by_address[address] = facts_data
@@ -2536,100 +2693,15 @@ func linearize_pages():
 	await get_tree().process_frame
 	editor.refresh(false)
 
+
 func get_editor_window() -> Node:
 	if DiisisEditorUtil.embedded:
 		return editor.get_parent().get_parent()
 	else:
 		return editor
 
-func apply_font_size_overrides(from:Node):
-	set_size_override(from, FONT_SIZES[editor_text_size_id])
 
-
-
-func set_size_override(from:Node, new_size : int):
-	var theme_factor := float(new_size) / 14.0
-	if from is Label:
-		from.remove_theme_font_size_override("font_size")
-		var font_size : int = from.get_theme_font_size("font_size", "Label")
-		from.add_theme_font_size_override("font_size", font_size * theme_factor)
-	elif from is LineEdit:
-		from.remove_theme_font_size_override("font_size")
-		var font_size : int = from.get_theme_font_size("font_size", "LineEdit")
-		from.add_theme_font_size_override("font_size", font_size * theme_factor)
-	elif from is SpinBox:
-		var line_edit : LineEdit = from.get_line_edit()#.get_theme_font_size("font_size", "LineEdit"))
-		line_edit.remove_theme_font_size_override("font_size")
-		var font_size : int = line_edit.get_theme_font_size("font_size", "SpinBoxInnerLineEdit")
-		line_edit.add_theme_font_size_override("font_size", font_size * theme_factor)
-	elif from is CodeEdit:
-		from.remove_theme_font_size_override("font_size")
-		var font_size : int = from.get_theme_font_size("font_size", "CodeEdit")
-		from.add_theme_font_size_override("font_size", font_size * theme_factor)
-	elif from is TextEdit:
-		from.remove_theme_font_size_override("font_size")
-		var font_size : int = from.get_theme_font_size("font_size", "TextEdit")
-		from.add_theme_font_size_override("font_size", font_size * theme_factor)
-	elif from is MenuBar:
-		var parent : Node = from.get_parent()
-		parent.custom_minimum_size.x = 0
-		await RenderingServer.frame_post_draw
-		parent.custom_minimum_size.x = parent.size.x * theme_factor
-		
-		from.remove_theme_font_size_override("font_size")
-		var font_size : int = from.get_theme_font_size("font_size", "MenuBar")
-		from.add_theme_font_size_override("font_size", font_size * theme_factor)
-	elif from is MenuButton:
-		from.remove_theme_font_size_override("font_size")
-		var font_size : int = from.get_theme_font_size("font_size", "MenuButton")
-		from.add_theme_font_size_override("font_size", font_size * theme_factor)
-	elif from is RichTextLabel:
-		for size_name in [
-			"bold_font_size",
-			"bold_italics_font_size",
-			"italics_font_size",
-			"mono_font_size",
-			"normal_font_size"
-		]:
-			from.remove_theme_font_size_override(size_name)
-			var font_size : int = from.get_theme_font_size(size_name, "RichTextLabel")
-			from.add_theme_font_size_override(size_name, font_size * theme_factor)
-	elif from is PopupMenu:
-		for size_name in [
-			"font_separator_size",
-			"font_size",
-			"title_font_size",
-		]:
-			from.remove_theme_font_size_override(size_name)
-			var font_size : int = from.get_theme_font_size(size_name, "RichTextLabel")
-			from.add_theme_font_size_override(size_name, font_size * theme_factor)
-	elif from is Button:
-		from.remove_theme_font_size_override("font_size")
-		var font_size : int = from.get_theme_font_size("font_size", "Button")
-		from.add_theme_font_size_override("font_size", font_size * theme_factor)
-	elif from is TabContainer:
-		from.remove_theme_font_size_override("font_size")
-		var font_size : int = from.get_theme_font_size("font_size", "TabContainer")
-		from.add_theme_font_size_override("font_size", font_size * theme_factor)
-	elif from is Window:
-		from.remove_theme_font_size_override("title_font_size")
-		var font_size : int = from.get_theme_font_size("title_font_size", "Window")
-		from.add_theme_font_size_override("title_font_size", font_size * theme_factor)
-	
-	if from is CheckBox:
-		from.remove_theme_font_size_override("font_size")
-		var font_size : int = from.get_theme_font_size("font_size", "CheckBox")
-		from.add_theme_font_size_override("font_size", font_size * theme_factor)
-	if from is CheckButton:
-		from.remove_theme_font_size_override("font_size")
-		var font_size : int = from.get_theme_font_size("font_size", "CheckButton")
-		from.add_theme_font_size_override("font_size", font_size * theme_factor)
-	
-	
-	for child in from.get_children():
-		set_size_override(child, new_size)
-
-func purge_unused_text_ids():
+func purge_unused_text_ids() -> void:
 	var used_text_ids := []
 	
 	for i in get_page_count():
@@ -2638,9 +2710,9 @@ func purge_unused_text_ids():
 			var line_type : DIISIS.LineType = line.get("line_type")
 			var content : Dictionary = line.get("content")
 			match line_type:
-				DIISIS.LineType.Text:
+				DIISIS.LineType.TEXT:
 					used_text_ids.append(content.get("text_id"))
-				DIISIS.LineType.Choice:
+				DIISIS.LineType.CHOICE:
 					used_text_ids.append(content.get("title_id"))
 					var choices : Array = content.get("choices")
 					for choice : Dictionary in choices:
@@ -2653,31 +2725,77 @@ func purge_unused_text_ids():
 
 
 
-func ensure_line_reader_scripts():
+func ensure_line_reader_scripts() -> void:
 	if evaluator_paths.is_empty() and editor:
 		evaluator_paths = editor.get_line_reader_scripts()
 
 
 
-func save_csv(path : String, locales := []):
-	locales.push_front(ProjectSettings.get_setting("internationalization/locale/fallback"))
+func save_csv(
+	path : String,
+	locales := [],
+	separate_files := false,
+	split_dialines := false
+) -> void:
+	await purge_unused_text_ids()
 	
-	var file:FileAccess
+	var key_lists := []
+	if separate_files:
+		for extra_locale in locales:
+			var keys := [
+				"key",
+				ProjectSettings.get_setting("internationalization/locale/fallback"),
+				extra_locale
+			]
+			key_lists.append(keys)
+	else:
+		locales.push_front(ProjectSettings.get_setting("internationalization/locale/fallback"))
+		var keys := ["key"]
+		keys.append_array(locales)
+		key_lists.append(keys)
 	
-	file = FileAccess.open(path, FileAccess.WRITE)
-	var keys := ["key"]
-	keys.append_array(locales)
-	file.store_csv_line(keys)
+	var base_path := path
+	for keys : Array in key_lists:
+		var file:FileAccess
+		
+		if key_lists.size() > 1:
+			var actual_locale : String = keys[2]
+			var parts := base_path.rsplit(".", true, 1)
+			path = str(parts[0], "_", actual_locale, ".", parts[1])
+		
+		file = FileAccess.open(path, FileAccess.WRITE)
+		file.store_csv_line(keys)
+		
+		file.seek_end()
+		
+		var extra_locales := []
+		for i in keys.size() - 2: # -1 for "keys" and -1 for "fallback"
+			extra_locales.append("")
+		
+		for key in text_data.keys():
+			var text : String = text_data.get(key)
+			if text.begins_with("[]>") and split_dialines:
+				var dialines := text.split("[]>")
+				var i := 0
+				for dialine : String in dialines:
+					if dialine.ends_with("\n"):
+						dialine = dialine.trim_suffix("\n")
+					if dialine.is_empty():
+						continue
+					var subkey := "%s:%s" % [key, i]
+					var line := [subkey, dialine]
+					line.append_array(extra_locales) # pad with empty strings to be filled with l10n
+					file.store_csv_line(line)
+					i += 1
+			else:
+				var line := [key, text]
+				line.append_array(extra_locales) # pad with empty strings to be filled with l10n
+				file.store_csv_line(line)
+		
+		file.close()
+
+
+class IndentResult:
+	var fail_string : String = "OK"
+	var text : String
 	
-	file.seek_end()
-	
-	var extra_locales := []
-	for i in locales.size() - 1:
-		extra_locales.append("")
-	
-	for key in text_data.keys():
-		var line := [key, text_data.get(key)]
-		line.append_array(extra_locales)
-		file.store_csv_line(line)
-	
-	file.close()

@@ -8,26 +8,14 @@ extends Window
 
 func _on_about_to_popup() -> void:
 	if container_path:
+		for child in get_children():
+			child.queue_free()
 		var container = load(container_path).instantiate()
 		add_child(container)
 		if container.has_method("init"):
 			container.init()
 		else:
-			push_warning("LMAO")
-		Pages.apply_font_size_overrides(container)
-		
-		#container.resized.connect(
-			#func():
-				#await get_tree().process_frame
-				#if container.size.x < size.x and container.size.y < size.y:
-					#size = Vector2i.ONE
-				##size.x = max(size.x, container.size.x)
-				##size.y = max(size.y, container.size.y)
-		#)
-		##
-		#await get_tree().process_frame
-		#size.x = max(size.x, container.size.x)
-		#size.y = max(size.y, container.size.y)
+			push_warning("container %s doesn't have init() function" % container_path)
 
 
 func _on_close_requested() -> void:

@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://hu6l7uh84cr4"]
+
+[ext_resource type="Script" uid="uid://c88qlgphl70qq" path="res://addons/loner-dog-template/windows/custom_window_title_bar.gd" id="1_8odap"]
+
+[node name="CustomWindowTitleBar" type="HBoxContainer" unique_id=766777598]
+script = ExtResource("1_8odap")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1903276775]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1754052602]
+layout_mode = 2
+expand_mode = 3
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="." unique_id=516091323]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "GAZE"
+
+[node name="CloseButton" type="Button" parent="." unique_id=1208484077]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "X"
+
+[connection signal="pressed" from="CloseButton" to="." method="_on_close_button_pressed"]

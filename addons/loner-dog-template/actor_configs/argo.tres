@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LineReaderActorConfig" format=3 uid="uid://7ao03lbsc2w1"]
+
+[ext_resource type="Script" uid="uid://dycysb8joq17f" path="res://addons/diisis/parser/src/resources/line_reader_actor_config.gd" id="1_kbrkf"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_csh23"]
+font_color = Color(0.5058824, 0.6509804, 0.90588236, 1)
+
+[resource]
+script = ExtResource("1_kbrkf")
+name_display = "Argo"
+default_settings = SubResource("LabelSettings_csh23")
+metadata/_custom_type_script = "uid://dycysb8joq17f"

@@ -16,28 +16,28 @@ const _UI_PROPERTIES := ["choice_container", "choice_list", "body_label", "text_
 ## respect [member name_map] and [member color_map].
 enum NameStyle {
 	## The actor's name will be displayed in [member name_label].
-	NameLabel,
+	NAME_LABEL,
 	## The actor's name will be inserted in front of the text with a sequence of optional spaces and characters (See [member inline_name_space_prefix] [member prefix_space] [member inline_name_space_suffix]). [member name_label] will be hidden.
-	Prepend,
+	PREPEND,
 	## Actor name will not be shown. [member name_label] will be hidden.
-	None,
+	NONE,
 }
 
 
 enum TextFlow{
 	## The text will smoothly grow across [member body_label].
-	Smooth,
-	## Each word will be read one word at a time instead of character by character.
+	SMOOTH,
+	## Each line will be read one word at a time instead of character by character.
 	## [br]Spaces will be preserved and trigger a pause. The length of the pause will be [constant MAX_TEXT_SPEED] / [member text_speed] seconds.
-	FullWords,
+	FULL_WORDS,
 	## The text will be broken up along spaces.
 	## [br]Each word will smoothly grow across [member body_label].
 	## [br][b]Note:[/b] Incompatible with rubies.
-	SmoothSingle,
+	SMOOTH_SINGLE,
 	## Each word will be displayed individually and instantly, broken along spaces.
-	## This is equivalent to using [enum TextFlow.SmoothSingle] with [member text_speed] set to [constant MAX_TEXT_SPEED].
+	## This is equivalent to using [enum TextFlow.SMOOTH_SINGLE] with [member text_speed] set to [constant MAX_TEXT_SPEED].
 	## [br][b]Note:[/b] Incompatible with rubies.
-	FullWordsSingle
+	FULL_WORDS_SINGLE,
 }
 
 
@@ -53,13 +53,13 @@ enum TextFlow{
 ## Set to [code]-1[/code] (default) to disable.
 @export_range(-1.0, MAX_TEXT_SPEED, 1.0) var custom_text_speed_override := -1.0
 ## Determines the text flow of characters when [member text_speed] isn't [constant MAX_TEXT_SPEED].
-@export var text_flow : TextFlow = TextFlow.Smooth
+@export var text_flow : TextFlow = TextFlow.SMOOTH
 var _full_words := false:
 	get():
-		return text_flow in [TextFlow.FullWords,TextFlow.FullWordsSingle]
+		return text_flow in [TextFlow.FULL_WORDS,TextFlow.FULL_WORDS_SINGLE]
 var _single_words := false:
 	get():
-		return text_flow in [TextFlow.SmoothSingle,TextFlow.FullWordsSingle]
+		return text_flow in [TextFlow.SMOOTH_SINGLE,TextFlow.FULL_WORDS_SINGLE]
 ## The delay that <ap> tags imply, in seconds.
 @export_range(0, 1, 0.01, "or_greater","hide_slider") var auto_pause_duration := 0.2
 ## Disables user-based calls of [method request_advance].
@@ -79,8 +79,28 @@ var _auto_continue_duration:= auto_continue_delay
 @export_subgroup("Show Text During", "show_text_during")
 ## If [code]true[/code], shows [param text_container] when choices are being displayed.
 @export var show_text_during_choices := true
+var _text_container_smart_visibility := true:
+	set(value):
+		if value != _text_container_smart_visibility:
+			_text_container_smart_visibility = value
+		if text_container:
+			text_container.visible = _can_text_container_be_visible()
+enum InstructionTextMode {
+	## [param text_container] will always be visible while instructions are being executed.
+	SHOW,
+	## [param text_container] will always be hidden while instructions are being executed.
+	HIDE,
+	## Shows [param text_container] when called functions return [code]false[/code].
+	## Hides [param text_container] when called functions return [code]true[/code].
+	## i.e. if the Parser is waiting on some execution, the [param text_container] will be hidden.
+	## otherwise, it'll be shown.
+	SMART,
+}
+## Determines if [param text_container] is displayed while instructions are
+## being excecuted.
+@export var instruction_text_mode := InstructionTextMode.SMART
 ## If [code]true[/code], shows [param text_container] when instructions are being executed.
-@export var show_text_during_instructions := false
+#@export var show_text_during_instructions := false
 ## As opposed to [member show_text_during_choices] or [member show_text_during_instructions], this property [i]guarantees[/i] that the [member text_container] will be visible when text is being read.
 @export var show_text_during_text := true
 ## If disabled, [method advance] can only be called if the line reader is at the end of the current chunk
@@ -91,14 +111,8 @@ var _auto_continue_duration:= auto_continue_delay
 @export var actor_config : Dictionary[String, LineReaderActorConfig]
 ## If the newly speaking actor name is in this array, the name label will be hidden altogether.
 @export var blank_names : Array[String] = []
-## A String:String Dictionary. The keys are the actor names set in the options of the Speaker Stringkit in DIISIS.
-## The respective value is the name to be displayed in the [member name_label] or [member body_label], depending on [member name_style].
-#@export var name_map : Dictionary[String, String] = {}
-## A String:Color Dictionary. The keys are the actor names set in the options of the Speaker Stringkit in DIISIS.
-## The respective value is the color modulation applied to [member name_label] or bbcode color tag inserted around the name in [member body_label], depending on [member name_style].
-#@export var color_map : Dictionary[String, Color] = {}
 ## Style in which names get displayed. See [enum LineReader.NameStyle].
-@export var name_style : NameStyle = NameStyle.NameLabel
+@export var name_style : NameStyle = NameStyle.NAME_LABEL
 var _prepend_length := 0
 
 @export_group("Text Nodes")
@@ -144,7 +158,7 @@ var name_container: Control:
 @export var choice_title_label: Label
 ## The Control holding [member choice_list].[br][br]
 ## I like setting using [code]mouse_filter[/code] [code]Stop[/code] and [b]FullRect Layout[/b].
-@export var choice_container:PanelContainer:
+@export var choice_container:Container:
 	get:
 		return choice_container
 	set(value):
@@ -166,7 +180,7 @@ var name_container: Control:
 ## If [code]0[/code], [param body_label] will be filled as far as possible.
 ## Breaks will be caused by <lc> tags, 
 ## a file with [param Pages.use_dialog_syntax] enabled, and a
-## new [Line] of type [member DIISIS.LineType.Text] being read.[br]
+## new [Line] of type [member DIISIS.LineType.TEXT] being read.[br]
 ## If set to more than [code]0[/code], the text will additionally be split to
 ## ensure it never runs more than that amount of lines. [br]
 ## [b]Note:[/b] Resizing the [param body_label] after a Line has started to be read will
@@ -185,12 +199,18 @@ var name_container: Control:
 @export var name_prefix : String
 ## Suffix after the name.
 @export var name_suffix : String
+## if true, body_label_prefix (from actor configs and linereader) will
+## be put after preüends, e.g. name style or skill check result.
+## useful for quotation marks
+## if false, they#ll be put before all of that. useful
+## for global bbcode wrappers.
+@export var put_prefixes_after_prepends := true
 ## List of functions that get called with [method callv_custom] with the text of the [member body_label] as argument whenever that text gets set. (So referencing autoloads is also valid)
-## Each call will replace the text as it gets passed along the array.
-## This can be used to mangle the text in arbitrary ways before adding it to [member body_label], such as adding or replacing contents with your own custom text.
-## [br][b]For example:[/b] [code]h3h3[/code] in [member body_label_function_funnel] will call [code]h3h3(text)[/code]. Giving [LineReader] the function with the name [code]h3h3[/code] will transform the text in interesting ways!
+## Each call will replace the text as it gets passed along the array.[br][br][b]Any function named here should return [String].[/b]
+## [br][br]This can be used to mangle the text in arbitrary ways before adding it to [member body_label], such as adding or replacing contents with your own custom text.
+## [br][br][b]For example:[/b] [code]h3h3[/code] in [member body_label_function_funnel] will call [code]h3h3(text)[/code]. Giving [LineReader] the function with the name [code]h3h3[/code] will transform the text in interesting ways!
 ## [codeblock]
-## func h3h3(text:String):
+## func h3h3(text: String) -> String:
 ##     text = text.to_upper()
 ##     text = text.replace("E", "3")
 ##     text = text.replace("I", "1")
@@ -235,14 +255,14 @@ var _last_raw_name := ""
 @export var ruby_enabled := true
 enum RubySizeMode {
 	## Centers the ruby above its base line.
-	Center,
+	CENTER,
 	## Centers the ruby above its base line if it contains no spaces. Otherwise, stretches it across the entire base line.
-	SingleWordCenter,
+	SINGLE_WORD_CENTER,
 	## Stretches the ruby across the entire base line, left-adjusted.
-	Stretch,
+	STRETCH,
 }
 ## Determines the growth and positioning behavior of generated rubies.
-@export var ruby_size_mode : RubySizeMode = RubySizeMode.Center
+@export var ruby_size_mode : RubySizeMode = RubySizeMode.CENTER
 ## Font size factor for rubies, relative to the normal font size of [member body_label].
 ## This property also lightly affects the vertical positioning of rubies. Note that [member ruby_offset] also affects the vertical positioning of rubies.
 @export_range(0.1, 1, 0.01) var ruby_scale := 0.8
@@ -297,6 +317,32 @@ var _built_virtual_choices := []
 ## If left unassigned, will use a default button.[br]
 ## If overridden, it must inherit from [ChoiceButton].
 @export var button_scene:PackedScene
+@export_subgroup("Skillchecks")
+enum SkillRollResultStyle {
+	## [code]<skillcheck:>[/code] tags are erased from the dialogue lines.
+	HIDE,
+	## [code]<skillcheck:>[/code] tags are prepended to the next dialogue line,
+	## using [method _get_skill_roll_last_result_string] and
+	## [method _get_skill_roll_prepend_separator_string].
+	PREPEND,
+	## [code]<skillcheck:>[/code] tags are converted a dialogue line using
+	## [method _get_skill_roll_last_result_string].
+	EXTRA_LINE,
+}
+## Determines how the results of calls to [method _skill_roll] are displayed.
+@export var skill_roll_result_style := SkillRollResultStyle.PREPEND
+## For DIISIS Choices: If the next natural Line* of the choice is a Text Line,
+## and the first dialog line is a [code]<skillcheck:>[/code] tag, that skillcheck
+## will be prepended to the choice button pointing there using
+## [method _get_skillcheck_prepend_text].
+##[br][br]
+##* "Natural" meaning for jump choices: the target address. And for non-jump choices,
+## the next line. (The latter cannot wrap around pages atm)
+@export var prepend_upcoming_skillchecks := true
+## Internal delay after a skillcheck is begun. Can be used to delay further dialogue parsing
+## after hitting a [code]<skillcheck>[/code] tag.
+## [b]Note:[/b] Should be accessed by writing your own [method _skill_roll] implementation.
+var skillcheck_delay := 0.0
 
 @export_subgroup("Input Prompt")
 ## If [code]true[/code], [LineReader] will fade in either [member prompt_unfinished] or [member prompt_finished] whenever the player can give input to advance.
@@ -357,7 +403,7 @@ var _terminator_node_incomplete : Control
 ## So this is the option for that.
 @export var include_auto_continue_in_accept_advance_signal := false
 @export_subgroup("Inline Name Separator Sequence", "inline_name_")
-## [enum NameStyle.Prepend] and [param preserve_name_in_past_lines] use this.
+## [enum NameStyle.PREPEND] and [param preserve_name_in_past_lines] use this.
 @export var inline_name_separator := "-"
 ## Adds a space before [member inline_name_separator].
 @export var inline_name_space_prefix := true
@@ -403,7 +449,7 @@ signal line_finished(line_index: int)
 signal jump_to_page(page_index: int, target_line: int)
 signal start_accepting_advance()
 signal stop_accepting_advance()
-@onready var _is_advance_blocked := is_advance_blocked()
+@onready var _was_advance_blocked := _is_advance_blocked()
 
 var _line_data := {}
 ## [enum DIISISGlobal.LineType] that's currently being read.
@@ -424,7 +470,11 @@ var _comments := {}
 var _called_positions := []
 var _handled_comments := []
 var _next_pause_type := 0
-enum _PauseTypes {Manual, Auto, EoL}
+enum _PauseTypes {
+	MANUAL,
+	AUTO,
+	END_OF_LINE,
+}
 var _dialog_lines := []
 #var _dialog_base_lines := [] # unchanged thing needed to rebuild on setting new config
 var _full_prefix := ""
@@ -490,7 +540,10 @@ func _serialize() -> Dictionary:
 	result["handled_comments"] = _handled_comments
 	result["instruction_handler"] = _serialize_instruction_handler_data() 
 	result["is_last_actor_name_different"] = _is_last_actor_name_different
+	result["_text_container_smart_visibility"] = _text_container_smart_visibility
 	result["_last_raw_name"] = _last_raw_name
+	result["_last_skill"] = _last_skill
+	result["_last_skill_success"] = _last_skill_success
 	result["line_data"] = _line_data 
 	result["line_index"] = line_index 
 	result["line_type"] = line_type 
@@ -511,6 +564,7 @@ func _serialize() -> Dictionary:
 	result["_ruby_strings"] = _ruby_strings
 	result["_ruby_indices"] = _ruby_indices
 	result["showing_text"] = _showing_text 
+	result["skill_roll_result_style"] = skill_roll_result_style 
 	result["_subaddresses_in_history"] = _subaddresses_in_history 
 	result["terminated"] = terminated
 	result["_text_delay"] = _text_delay
@@ -547,10 +601,13 @@ func _deserialize(data: Dictionary):
 	_handled_comments = data.get("handled_comments", [])
 	_deserialize_instruction_handler_data(data.get("instruction_handler", {}))
 	_is_last_actor_name_different = data.get("is_last_actor_name_different", true)
+	_text_container_smart_visibility = data.get("_text_container_smart_visibility", _text_container_smart_visibility)
 	_last_raw_name = data.get("_last_raw_name", "")
+	_last_skill = data.get("_last_skill", _last_skill)
+	_last_skill_success = data.get("_last_skill_success", _last_skill_success)
 	_line_data = data.get("line_data", {})
 	line_index = int(data.get("line_index", 0))
-	line_type = int(data.get("line_type", DIISIS.LineType.Text))
+	line_type = int(data.get("line_type", DIISIS.LineType.TEXT))
 	max_past_lines = data.get("max_past_lines", -1)
 	_next_pause_position_index = int(data.get("next_pause_position_index"))
 	_next_pause_type = int(data.get("next_pause_type"))
@@ -564,6 +621,7 @@ func _deserialize(data: Dictionary):
 	_ruby_strings = data.get("_ruby_strings")
 	_ruby_indices = _strarr_to_vec2iarr(data.get("_ruby_indices"))
 	_showing_text = data.get("showing_text")
+	skill_roll_result_style = data.get("skill_roll_result_style", skill_roll_result_style)
 	_subaddresses_in_history = data.get("_subaddresses_in_history")
 	terminated = data.get("terminated")
 	_text_delay = data.get("_text_delay", _text_delay)
@@ -574,14 +632,14 @@ func _deserialize(data: Dictionary):
 	_set_choice_title_or_warn(data.get("current_choice_title", ""))
 	
 	text_container.visible = _can_text_container_be_visible()
-	_showing_text = line_type == DIISIS.LineType.Text
+	_showing_text = line_type == DIISIS.LineType.TEXT
 	if choice_container:
-		choice_container.visible = line_type == DIISIS.LineType.Choice
+		choice_container.visible = line_type == DIISIS.LineType.CHOICE
 	
 	if persist_ui_visibilities:
 		apply_ui_visibilities(data.get("ui_visibilities", {}))
 	
-	if line_type == DIISIS.LineType.Choice:
+	if line_type == DIISIS.LineType.CHOICE:
 		var raw_content = _line_data.get("content")
 		var content = _line_data.get("content").get("content")
 		var choices = _line_data.get("content").get("choices")
@@ -628,14 +686,14 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("Body Label is null")
 	if not text_container:
 		warnings.append("Text Container is null")
-	if not name_label and name_style == NameStyle.NameLabel:
+	if not name_label and name_style == NameStyle.NAME_LABEL:
 		warnings.append("Name Label is null")
-	elif name_style == NameStyle.NameLabel and not (
+	elif name_style == NameStyle.NAME_LABEL and not (
 			name_label is Label or  
 			name_label is RichTextLabel
 			):
 			warnings.append("Name Label is not Label, or RichTextLabel")
-	if not name_container and name_style == NameStyle.NameLabel:
+	if not name_container and name_style == NameStyle.NAME_LABEL:
 		warnings.append("Name Container is null")
 	if show_input_prompt and not prompt_unfinished:
 		warnings.append("Prompt Unfinished is null")
@@ -654,8 +712,8 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	
-	Parser.connect("read_new_line", _read_new_line)
-	Parser.connect("page_terminated", _close)
+	Parser.line_started.connect(_read_line)
+	Parser.page_terminated.connect(_close)
 	ParserEvents.comment.connect(_on_comment)
 	ParserEvents.rollback_accepted.connect(_on_rollback_accepted)
 	
@@ -673,7 +731,7 @@ func _ready() -> void:
 	_body_duplicate.focus_mode = Control.FOCUS_NONE
 	_body_duplicate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body_duplicate.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	add_child(_body_duplicate)
+	add_child(_body_duplicate, false, Node.INTERNAL_MODE_FRONT)
 	
 	if body_label:
 		body_label.visible_ratio = 0
@@ -681,12 +739,16 @@ func _ready() -> void:
 		body_label.bbcode_enabled = true
 		set_body_label(body_label)
 	if name_label:
-		name_label.text = ""
+		_set_name_label_text("")
 	
 	if not show_input_prompt and prompt_unfinished:
 		prompt_unfinished.modulate.a = 0
 	if not show_input_prompt and prompt_finished:
 		prompt_finished.modulate.a = 0
+	
+	for config : LineReaderActorConfig in actor_config.values():
+		if config:
+			config.changed.connect(update_body_label)
 	
 	emit_signal("line_reader_ready")
 
@@ -725,18 +787,29 @@ func remove_custom_blocker():
 
 func _set_custom_blockers(new_value:int):
 	custom_blockers = new_value
-	_is_advance_blocked = is_advance_blocked(false, false)
+	_was_advance_blocked = _is_advance_blocked(false, false)
 	_update_input_prompt(0)
 
+
+## Polls the internal state of this [LineReader].
+## Call this function before calling [method request_advance] to know if the
+## internal call of [method _advance] will succeed, for instance if you
+## need to cache something beforehand.
+func can_advance(include_warnings:=false, include_auto_continue:=true) -> bool:
+	return not _is_advance_blocked(include_warnings, include_auto_continue)
+
 var _yield_instruction_to_advance := false
-## you can use this to poll the internal state
-func is_advance_blocked(include_warnings:=false, include_auto_continue:=true) -> bool:
+func _is_advance_blocked(include_warnings:=false, include_auto_continue:=true) -> bool:
 	if Engine.is_editor_hint():
 		return false
+	if skillcheck_delay > 0:
+		if include_warnings:
+			push_warning("Cannot advance because skillcheck_delay > 0.")
+		return true
 	if _lead_time > 0:
 		if include_warnings:
 			push_warning("Cannot advance because _lead_time > 0.")
-		return false
+		return true
 	if Parser.paused:
 		if warn_advance_on_parser_paused and include_warnings:
 			push_warning("Cannot advance because Parser.paused is true.")
@@ -769,18 +842,18 @@ func is_advance_blocked(include_warnings:=false, include_auto_continue:=true) ->
 
 ## Advances the interpreting of lines from the input file if possible. Will push an appropriate warning if not possible.
 func request_advance():
-	if is_advance_blocked(true):
+	if _is_advance_blocked(true):
 		return
 	
-	advance()
+	_advance()
 
-## Advances the reading of lines directly. Do not call this directly. Use [code]request_advance()[/code] instead.
-func advance():
-	#_full_prefix = ""
+## Advances the reading of lines directly. Do not call this directly. Use [method request_advance] instead.
+func _advance():
 	_last_visible_characters = 0
 	_last_visible_ratio = 0
 	_text_delay = 0
 	_yield_instruction_to_advance = false
+	_reverse_next_instruction = false
 	if auto_continue:
 		_auto_continue_duration = auto_continue_delay
 	if _showing_text:
@@ -798,13 +871,13 @@ func advance():
 					return false
 			if _next_pause_position_index < _pause_positions.size():
 				body_label.visible_characters = _get_end_of_chunk_position() 
-				if _next_pause_type != _PauseTypes.EoL:
+				if _next_pause_type != _PauseTypes.END_OF_LINE:
 					if _next_pause_position_index < _pause_positions.size() - 1:
 						_next_pause_position_index += 1
 					_find_next_pause()
 				elif _auto_advance:
 					_auto_advance = false
-					advance()
+					_advance()
 				_remaining_prompt_delay = input_prompt_delay
 	else:
 		emit_signal("line_finished", line_index)
@@ -874,21 +947,21 @@ func _close(_terminating_page):
 	terminated = true
 
 var _last_text_line_id : String
-func _read_new_line(new_line: Dictionary):
+func _read_line(new_line: Dictionary):
 	_line_data = new_line
 	var skip : bool = _line_data.get("skip", false)
 	line_index = new_line.get("meta.line_index")
 	line_type = int(_line_data.get("line_type"))
 	terminated = false
 	if not skip:
-		ParserEvents.read_new_line.emit(line_index)
+		ParserEvents.line_started.emit(line_index)
 	
 	var eval = _evaluate_conditionals(_line_data.get("conditionals"))
-	var conditional_is_true = eval[0]
-	var behavior = eval[1]
+	var conditional_is_true : bool = eval[0]
+	var behavior : Conditionals.Behavior = eval[1]
 	
 	var last_line_index:int
-	if line_type == DIISIS.LineType.Folder:
+	if line_type == DIISIS.LineType.FOLDER:
 		var range = _line_data.get("content", {}).get("range", 0)
 		last_line_index = line_index + range
 	else:
@@ -899,11 +972,11 @@ func _read_new_line(new_line: Dictionary):
 		ParserEvents.line_skipped.emit()
 		return
 	
-	if behavior == "Show" or behavior == "Enable":
+	if behavior == Conditionals.Behavior.SHOW or behavior == Conditionals.Behavior.ENABLE:
 		if not conditional_is_true:
 			emit_signal("line_finished", last_line_index)
 			return
-	if behavior == "Hide" or behavior == "Disable":
+	if behavior == Conditionals.Behavior.HIDE or behavior == Conditionals.Behavior.DISABLE:
 		if conditional_is_true:
 			emit_signal("line_finished", last_line_index)
 			return
@@ -912,25 +985,23 @@ func _read_new_line(new_line: Dictionary):
 	var content = _line_data.get("content").get("content")
 	var content_address
 	var choices
-	if line_type == DIISIS.LineType.Choice:
+	if line_type == DIISIS.LineType.CHOICE:
 		choices = _line_data.get("content").get("choices")
-	if line_type == DIISIS.LineType.Text:
+	if line_type == DIISIS.LineType.TEXT:
 		_last_text_line_id = raw_content.get("text_id")
 		content = Parser.get_text(_last_text_line_id)
 		if content.begins_with("<fbrf:"):
 			var tag : String = content.substr(0, content.find(">") + 1)
 			if content.trim_prefix(tag).is_empty():
 				var func_name : String = content.trim_prefix("<fbrf:").trim_suffix(">")
-				var full_body_replacement : String = call_from_string(func_name, CallMode.Func)
+				var full_body_replacement : String = call_from_string(func_name, CallMode.FUNC)
 				content = full_body_replacement
 	var content_name = _line_data.get("content").get("name")
 	
-	#for key in _UI_PROPERTIES:
-		#get(key).visible = get
 	text_container.visible = _can_text_container_be_visible()
-	_showing_text = line_type == DIISIS.LineType.Text
+	_showing_text = line_type == DIISIS.LineType.TEXT
 	if choice_container:
-		choice_container.visible = line_type == DIISIS.LineType.Choice
+		choice_container.visible = line_type == DIISIS.LineType.CHOICE
 	
 	# register facts
 	var facts = _line_data.get("facts", {}).get("fact_data_by_name", {})
@@ -944,13 +1015,13 @@ func _read_new_line(new_line: Dictionary):
 		prompt_finished.modulate.a = 0
 	
 	match line_type:
-		DIISIS.LineType.Text:
+		DIISIS.LineType.TEXT:
 			reparse_text()
-		DIISIS.LineType.Choice:
+		DIISIS.LineType.CHOICE:
 			var auto_switch : bool = raw_content.get("auto_switch")
 			_set_choice_title_or_warn(Parser.get_text(raw_content.get("title_id"), true))
 			_build_choices(choices, auto_switch)
-		DIISIS.LineType.Instruction:
+		DIISIS.LineType.INSTRUCTION:
 			var text : String
 			var delay_before: float
 			var delay_after: float
@@ -981,7 +1052,7 @@ func _read_new_line(new_line: Dictionary):
 				return
 			
 			_wrapper_execute(text, delay_before, delay_after)
-		DIISIS.LineType.Folder:
+		DIISIS.LineType.FOLDER:
 			if not _line_data.get("content", {}).get("meta.contents_visible", true):
 				push_warning(str("Line ", line_index, " was an invisible folder. It will get read regardless."))
 			emit_signal("line_finished", line_index)
@@ -989,6 +1060,18 @@ func _read_new_line(new_line: Dictionary):
 	_remaining_prompt_delay = input_prompt_delay
 	
 	_reverse_next_instruction = false
+	
+	#text_container.visible = _can_text_container_be_visible()
+	#_showing_text = line_type == DIISIS.LineType.TEXT
+	#if choice_container:
+		#choice_container.visible = line_type == DIISIS.LineType.CHOICE
+	
+	# only add addresses to the trail if we actually visit them from a player's perspective
+	# if we skip them through conditionals, they shouldn't be added
+	var new_address := str(Parser.page_index, ".", line_index)
+	Parser.address_trail.append(new_address)
+	if Parser.address_trail_index >= Parser.address_trail.size():
+		Parser.address_trail_index = Parser.address_trail.size() - 1
 
 
 ## Returns the current dialog line index. See [method reparse_text].
@@ -1000,7 +1083,7 @@ func get_dialine() -> int:
 ## Fetches the full text data for this Text Line. Can be used in conjunction with [method get_dialine] to make dynamic localization (l10n) work.
 ## [br][b]Note:[/b] Currently unsure if switching this while not currently being inside a Text Line breaks things. But seems to be stable?
 func reparse_text(dialine := 0):
-	#if line_type != DIISIS.LineType.Text:
+	#if line_type != DIISIS.LineType.TEXT:
 		#push_warning("Can only reparse text while the current line type is Text. if you want to switch locales, consider (read: try out idk this shit) storing the new locale and then reparse on the next time the linetype switches to Text")
 		#return
 	
@@ -1009,6 +1092,9 @@ func reparse_text(dialine := 0):
 	if str(content).is_empty():
 		emit_signal("line_finished", line_index)
 		return
+	
+	
+	content = DIISIS.remove_leading_tabs(content)
 	
 	if Parser.use_dialog_syntax:
 		content = _replace_lc_tags(content)
@@ -1126,6 +1212,11 @@ func _find_next_speaking_line_index(text : String, from : int) -> Array:
 	
 	return [next_break_index, next_break_string]
 
+
+
+
+
+## Goes to each <lc> tag and replaces it with []> syntax appropriate to the preceeding actor
 func _replace_lc_tags(full_line_text:String) -> String:
 	var r := _find_next_speaking_line_index(full_line_text, 0)
 	var next_break_index : int = r[0]
@@ -1166,7 +1257,7 @@ func _get_prepend_separator_sequence() -> String:
 func _get_end_of_chunk_position() -> int:
 	if _pause_positions.size() == 0:
 		return body_label.get_parsed_text().length()
-	elif _pause_types[_next_pause_position_index] == _PauseTypes.EoL:
+	elif _pause_types[_next_pause_position_index] == _PauseTypes.END_OF_LINE:
 		return body_label.get_parsed_text().length()
 	else:
 		return _pause_positions[_next_pause_position_index] - 4 * _next_pause_position_index# - prepend_offset
@@ -1192,13 +1283,13 @@ func _physics_process(delta: float) -> void:#(delta: float) -> void:
 	if Parser.paused:
 		return
 	
-	var new_block := is_advance_blocked(false, include_auto_continue_in_accept_advance_signal)
-	if _is_advance_blocked != new_block:
+	var new_block := _is_advance_blocked(false, include_auto_continue_in_accept_advance_signal)
+	if _was_advance_blocked != new_block:
 		if new_block:
 			emit_signal("stop_accepting_advance")
 		else:
 			emit_signal("start_accepting_advance")
-	_is_advance_blocked = new_block
+	_was_advance_blocked = new_block
 	_update_input_prompt(delta)
 	
 	if is_executing:
@@ -1207,26 +1298,26 @@ func _physics_process(delta: float) -> void:#(delta: float) -> void:
 			return
 		
 		if not _has_executed:
-			ParserEvents.instruction_started_after_delay.emit(_execution_text, _delay_before)
+			ParserEvents.instruction_started_after_delay.emit(execution_text, _delay_before)
 			_has_executed = true
-			_has_received_execute_callback = not _execute(_execution_text)
+			_has_received_execute_callback = not _execute(execution_text)
 		
 		if not _has_received_execute_callback:
 			return
 		
 		if _delay_after > 0:
 			if _delay_after_max == _delay_after:
-				ParserEvents.instruction_completed.emit(_execution_text, _delay_after_max)
+				ParserEvents.instruction_completed.emit(execution_text, _delay_after_max)
 			_delay_after -= delta
 			if _delay_after <= 0:
-				ParserEvents.instruction_completed_after_delay.emit(_execution_text, _delay_after_max)
+				ParserEvents.instruction_completed_after_delay.emit(execution_text, _delay_after_max)
 				_emitted_complete = true
 			return
 		elif not _emitted_complete:
-			ParserEvents.instruction_completed.emit(_execution_text, _delay_after_max)
+			ParserEvents.instruction_completed.emit(execution_text, _delay_after_max)
 		
 		_on_instruction_wrapped_completed()
-		ParserEvents.instruction_completed_after_delay.emit(_execution_text, _delay_after_max)
+		ParserEvents.instruction_completed_after_delay.emit(execution_text, _delay_after_max)
 		
 		is_executing = false
 		return
@@ -1234,6 +1325,9 @@ func _physics_process(delta: float) -> void:#(delta: float) -> void:
 	if _showing_text:
 		if _text_delay > 0:
 			_text_delay -= delta
+			return
+		if skillcheck_delay > 0:
+			skillcheck_delay -= delta
 			return
 	
 	
@@ -1275,7 +1369,7 @@ func _physics_process(delta: float) -> void:#(delta: float) -> void:
 					vis = body_label.get_parsed_text().length()
 				
 				
-				var can_get_input : bool = (_next_pause_type in [_PauseTypes.Manual, _PauseTypes.EoL] and body_label.visible_characters == _get_end_of_chunk_position()) or body_label.visible_characters == -1
+				var can_get_input : bool = (_next_pause_type in [_PauseTypes.MANUAL, _PauseTypes.END_OF_LINE] and body_label.visible_characters == _get_end_of_chunk_position()) or body_label.visible_characters == -1
 				if _terminator_node_incomplete:
 					_terminator_node_incomplete.position = get_body_label_text_draw_pos(vis) + terminator_offset
 					_terminator_node_incomplete.visible = not can_get_input
@@ -1283,7 +1377,7 @@ func _physics_process(delta: float) -> void:#(delta: float) -> void:
 					_terminator_node_complete.position = get_body_label_text_draw_pos(vis) + terminator_offset
 					_terminator_node_complete.visible = can_get_input
 	
-	elif _remaining_auto_pause_duration > 0 and _next_pause_type == _PauseTypes.Auto:
+	elif _remaining_auto_pause_duration > 0 and _next_pause_type == _PauseTypes.AUTO:
 		var last_dur = _remaining_auto_pause_duration
 		_remaining_auto_pause_duration -= delta
 		if last_dur > 0 and _remaining_auto_pause_duration <= 0:
@@ -1344,25 +1438,26 @@ func _physics_process(delta: float) -> void:#(delta: float) -> void:
 		_last_visible_characters = -1
 		_last_visible_ratio = 0
 	
-	if is_advance_blocked(false, false):
+	if _is_advance_blocked(false, false):
 		return
 	
 	if _last_visible_characters == -1 and _auto_advance:
-		advance()
+		_advance()
 		_auto_advance = false
 		return
 	
 	if auto_continue:
-		if not line_type == DIISIS.LineType.Text:
+		if not line_type == DIISIS.LineType.TEXT:
 			return
 		if _pause_types.is_empty() or _next_pause_position_index < 0:
 			return
-		if _pause_types[_next_pause_position_index] == _PauseTypes.Auto:
+		if _pause_types[_next_pause_position_index] == _PauseTypes.AUTO:
 			return
 		if body_label.visible_characters >= _pause_positions[_next_pause_position_index] - 4 * _next_pause_position_index or body_label.visible_characters == -1:
 			_auto_continue_duration -= delta
 			if _auto_continue_duration <= 0.0:
-				advance()
+				_advance()
+
 
 func _can_handle_text_position(pos: int, tracker_array:StringName) -> bool:
 	return (
@@ -1371,9 +1466,11 @@ func _can_handle_text_position(pos: int, tracker_array:StringName) -> bool:
 			body_label.visible_characters == -1
 		)
 
+
 func _remove_spaces_and_send_word_read_event(word: String):
 	word = word.replace(" ", "")
 	ParserEvents.word_read.emit(word)
+
 
 func _remove_symbols(from: String, symbols:=non_word_characters) -> String:
 	var s = from
@@ -1383,8 +1480,9 @@ func _remove_symbols(from: String, symbols:=non_word_characters) -> String:
 	
 	return s
 
+
 func _update_input_prompt(delta:float):
-	if (not show_input_prompt) or _is_advance_blocked:
+	if (not show_input_prompt) or _is_advance_blocked():
 		if prompt_finished:
 			prompt_finished.visible = false
 		if prompt_unfinished:
@@ -1405,7 +1503,7 @@ func _update_input_prompt(delta:float):
 		prompt_visible = true
 	elif _next_pause_position_index > _pause_positions.size() and _next_pause_position_index != -1:
 		prompt_visible = true
-	elif _pause_positions.size() > 0 and _next_pause_type == _PauseTypes.Manual:
+	elif _pause_positions.size() > 0 and _next_pause_type == _PauseTypes.MANUAL:
 		if body_label.visible_characters == _pause_positions[_next_pause_position_index] - 4 * _next_pause_position_index:
 			prompt_visible = true
 		else:
@@ -1442,26 +1540,60 @@ func _update_input_prompt(delta:float):
 	
 	target_prompt.modulate.a = lerp(target_prompt.modulate.a, 1.0, input_prompt_lerp_weight)
 
+
+
+class TagSequenceEndFinder:
+	var tag_string : String
+	var end_index : int
+
+## Ok so: Having 2 or more tags at the same index (after parsing) deleted
+## all tags beyond the first one if the function funnel was enabled.[br][br]
+## e.g. [code]text, <comment:first comment><comment:second comment>more text[/code], would have the second
+## comment deleted.[br][br]
+## this finds the end of any chain of tags (assuming there's no spaces between them)
+## I think this works but maybe there's some obscure case where it breaks idk[br]
+## tldr: keep an eye out nyan
+func _get_tag_sequence_end(text : String, from := 0) -> TagSequenceEndFinder:
+	var scan_index := from
+	var better_text := ""
+	while scan_index != -1:
+		var pairs := [
+			["[", "]"],
+			["<", ">"],
+			["&", ";"],
+		]
+		var found_pair := false
+		for pair in pairs:
+			var s1 : String = pair[0]
+			var s2 : String = pair[1]
+			if scan_index >= text.length():
+				break
+			if text[scan_index] == s1 and text.find(s2, scan_index) != -1:
+				var sub = text.substr(scan_index, text.find(s2, scan_index + 1) + 1 - scan_index)
+				better_text += sub
+				scan_index = text.find(s2, scan_index + 1) + 1
+				found_pair = true
+		
+		if not found_pair:
+			break
+	var r := TagSequenceEndFinder.new()
+	r.end_index = scan_index
+	r.tag_string = better_text
+	return r
+	
+
 func _replace_tags(lines:Array) -> Array:
 	for call in body_label_function_funnel:
 		var i := 0
 		while i < lines.size():
 			var text : String = lines[i]
 			
-			var scan_index := 0
+			var a : TagSequenceEndFinder = _get_tag_sequence_end(text)
+			var scan_index :int= a.end_index
+			var better_text :String= a.tag_string
 			var security := 999
 			var last_tag : String
-			var better_text := ""
 			
-			if text.begins_with("[") and text.find("]") != -1:
-				better_text = text.substr(0, text.find("]") + 1)
-				scan_index = text.find("]") + 1
-			if text.begins_with("<") and text.find(">") != -1:
-				better_text = text.substr(0, text.find(">") + 1)
-				scan_index = text.find(">") + 1
-			if text.begins_with("&") and text.find(";") != -1:
-				better_text = text.substr(0, text.find(";") + 1)
-				scan_index = text.find(";") + 1
 			while scan_index < text.length():
 				security -= 1
 				if security < 0:
@@ -1487,32 +1619,14 @@ func _replace_tags(lines:Array) -> Array:
 					ampersand = true
 					segment_end_index = min(segment_end_index, text.find("&", segment_start_index))
 				scan_index = segment_end_index + 1
-				var end1 = INF
-				var end2 = INF
-				var end3 = INF
-				if text.find("]", scan_index) != -1:
-					end1 = text.find("]", scan_index)
-					end1 += 1
-				if text.find(">", scan_index) != -1:
-					end2 = text.find(">", scan_index)
-					end2 += 1
-				if text.find(";", scan_index) != -1 and ampersand:
-					end3 = text.find(";", scan_index)
-					end3 += 1
-				if end1 < INF and end2 < INF and end3 < INF:
-					scan_index = min(end3, min(end1, end2))
-				elif end1 < INF and end2 < INF:
-					scan_index = min(end1, end2)
-				elif end2 < INF and end3 < INF:
-					scan_index = min(end2, end3)
-				elif end1 < INF and end3 < INF:
-					scan_index = min(end1, end3)
-				elif end1 < INF:
-					scan_index = end1
-				elif end2 < INF:
-					scan_index = end2
-				elif end3 < INF:
-					scan_index = end3
+				
+				# NOTE before, there was some other horrible hack here
+				# I *think* this fixes the dual-tag bug and makes the code shorter
+				# idk blame this in git if you wanna know where we came from
+				var b : TagSequenceEndFinder = _get_tag_sequence_end(text, scan_index)
+				if b.end_index > 0:
+					scan_index = b.end_index
+				
 				var nontag_text := text.substr(segment_start_index, segment_end_index - segment_start_index)
 				last_tag = text.substr(segment_end_index, scan_index - segment_end_index)
 				
@@ -1555,7 +1669,7 @@ func _replace_tags(lines:Array) -> Array:
 					while new_text[local_scan_index] != ">":
 						func_text += new_text[local_scan_index]
 						local_scan_index += 1
-					new_text = new_text.replace(str("<func:", func_text, ">"), call_from_string(func_text, CallMode.Func))
+					new_text = new_text.replace(str("<func:", func_text, ">"), call_from_string(func_text, CallMode.FUNC))
 				elif name_tag or clname_tag:
 					var local_scan_index := scan_index
 					var control_to_replace := ""
@@ -1613,7 +1727,7 @@ func _attempt_read_previous_dialine() -> bool:
 	if _dialog_line_index <= 0:
 		dialog_line_failure = true
 	else:
-		_set_dialog_line_index(_dialog_line_index - 1)
+		_set_dialog_line_index(_dialog_line_index - 1, true)
 		return true
 	
 	if dialog_line_failure:
@@ -1629,6 +1743,7 @@ func _get_contextual_actor_body_wrapper(wrapper:String) -> String:
 	else:
 		return get_actor_config_property(str("body_label_", wrapper), current_raw_name, "")
 	return ""
+
 
 
 func _insert_strings_in_current_dialine():
@@ -1653,32 +1768,53 @@ func _insert_strings_in_current_dialine():
 	for entity in DIISIS.HTML_ENTITIES.keys():
 		new_text = new_text.replace(entity, DIISIS.HTML_ENTITIES.get(entity))
 	
+	var contextual_prefix := _get_contextual_actor_body_wrapper("prefix")
+	var contextual_suffix := _get_contextual_actor_body_wrapper("suffix")
+	
+	var body_prefix_to_use := body_label_prefix
+	var body_suffix_to_use := body_label_suffix
+	
 	_prepend_length = 0
 	# prepend name
-	if name_style == NameStyle.Prepend and (not current_raw_name in blank_names) and not chatlog_enabled:
+	if name_style == NameStyle.PREPEND and (not current_raw_name in blank_names) and (not chatlog_enabled) and (not _is_skillcheck_line(new_text)):
 		new_text = new_text.trim_prefix(_full_prefix) # when calling set_actor_config_property mid line, the previous prefix is still here so we need to clean it up
 		
 		_full_prefix = _get_full_prefix(current_raw_name)
 		
-		new_text = str(
-			_full_prefix,
-			new_text
+		if put_prefixes_after_prepends:
+			new_text = str(
+				_full_prefix,
+				body_prefix_to_use,
+				contextual_prefix,
+				new_text
 			)
+			body_prefix_to_use = "" # prevent getting used a few lines down
+			contextual_prefix = ""
+		else:
+			new_text = str(
+				_full_prefix,
+				new_text
+				)
 		
 		var label := RichTextLabel.new()
 		label.bbcode_enabled = true
-		add_child(label)
+		add_child(label, false, Node.INTERNAL_MODE_BACK)
 		label.text = _full_prefix
 		_prepend_length = label.get_parsed_text().length()
 		label.queue_free()
 	
 	
+	
+	if _is_skillcheck_line(new_text) and put_prefixes_after_prepends:
+		body_prefix_to_use = ""
+		contextual_prefix = ""
+	
 	new_text = str(
-		body_label_prefix,
-		_get_contextual_actor_body_wrapper("prefix"),
+		body_prefix_to_use,
+		contextual_prefix,
 		new_text,
-		_get_contextual_actor_body_wrapper("suffix"),
-		body_label_suffix,
+		contextual_suffix,
+		body_suffix_to_use,
 		)
 	
 	for word in body_label_word_wrappers.keys():
@@ -1692,6 +1828,40 @@ func _insert_strings_in_current_dialine():
 		new_text = str(new_text, "<advance>")
 	
 	_dialog_lines[_dialog_line_index] = new_text
+
+
+
+func _is_skillcheck_line(line_text : String) -> bool:
+	return (line_text.begins_with("<skillcheck") or
+		line_text.begins_with("<fail") or
+		line_text.begins_with("</skillcheck") or 
+		line_text.begins_with(_get_skill_roll_last_result_string()))
+
+## Returns true if successful and the success block is to be read. If this returns false,
+## the <fail> fallback block is used. Note that you cannot implement additional
+## skillchecks in fail blocks.
+func _skill_roll(skill : String, threshold : int) -> bool:
+	push_warning("function _skill_roll was called but not overwritten. Please implement your own in a LineReader-derived script, as the default implementation always returns true.")
+	var success := true
+	_last_skill = skill
+	_last_skill_success = success
+	skillcheck_delay = 1.0
+	return success
+
+var _last_skill : String
+var _last_skill_success : bool
+
+func _get_skill_roll_last_result_string() -> String:
+	return str(_last_skill, " : ", "success" if _last_skill_success else "failed")
+
+
+func _get_skill_roll_prepend_separator_string() -> String:
+	return " - "
+
+
+func _get_skillcheck_prepend_text(skillcheck_name, skillcheck_value) -> String:
+	return "%s[%s] - " % [skillcheck_name, skillcheck_value]
+
 
 var _ruby_strings := []
 var _ruby_indices := []
@@ -1715,6 +1885,98 @@ func _handle_tags_and_start_reading():
 	_text_speed_by_character_index.clear()
 	
 	var new_text : String = _dialog_lines[_dialog_line_index]
+	
+	
+	
+	var skillcheck_regex := RegEx.create_from_string("<skillcheck:\\s*\\w+,\\s*\\d+>")
+	if skillcheck_regex.search(new_text) != null: # we have a skillcheck, time to recompile the dialines
+		# body label prefixes can cause the text to not exactly *start*
+		# with these tags so we have to do some extra steps
+		var skill_start := new_text.find("<skillcheck:")
+		var tag_length := "<skillcheck:".length()
+		var raw_name_threshold_pair := new_text.substr(
+			skill_start + tag_length,
+			new_text.find(">") - (skill_start + tag_length)
+		)#new_text.trim_prefix("<skillcheck:").trim_suffix(">")
+		var split := raw_name_threshold_pair.split(",")
+		var skill_name : String = split[0]
+		var skill_threshold : int = int(split[1])
+		
+		var skillcheck_closing_regex := RegEx.create_from_string("</skillcheck>")
+		var closing_searcher_index := _dialog_lines.size() - 1
+		var found_closing := false
+		while closing_searcher_index > _dialog_line_index:
+			var subline_text : String = _dialog_lines[closing_searcher_index]
+			if skillcheck_closing_regex.search(subline_text):
+				found_closing = true
+				break
+			closing_searcher_index -= 1
+		
+		var fail_searcher_index := _dialog_lines.size() - 1
+		var found_fail := false
+		while fail_searcher_index > _dialog_line_index:
+			if _dialog_lines[fail_searcher_index].contains("<fail>"):
+				found_fail = true
+				break
+			fail_searcher_index -= 1
+		
+		printt("we are doing a skillcheck, ", found_closing, found_fail, closing_searcher_index, fail_searcher_index)
+		
+		if found_closing:
+			_erase_dialog_line(closing_searcher_index)
+			var skill_roll_successful := _skill_roll(skill_name, skill_threshold)
+			if skill_roll_successful:
+				if found_fail: # erase all at and after fail
+					var i := fail_searcher_index
+					while i < closing_searcher_index:
+						_erase_dialog_line(fail_searcher_index)
+						i += 1
+			else:
+				var erase_bound := mini(fail_searcher_index, closing_searcher_index)
+				var i := _dialog_line_index + 1
+				while i <= erase_bound:
+					_erase_dialog_line(_dialog_line_index + 1)
+					i += 1
+			match skill_roll_result_style:
+				SkillRollResultStyle.HIDE:
+					_erase_dialog_line(_dialog_line_index)
+				SkillRollResultStyle.PREPEND:
+					_erase_dialog_line(_dialog_line_index)
+					var next_text : String = _dialog_lines[_dialog_line_index]
+					next_text = next_text.trim_prefix(body_label_prefix)
+					var contextual_prefix := _get_contextual_actor_body_wrapper("prefix")
+					next_text = next_text.trim_prefix(contextual_prefix)
+					# holy shit
+					var name_thing : String = ""
+					if name_style == NameStyle.PREPEND and not current_raw_name in blank_names:
+						name_thing = _get_full_prefix(current_raw_name, true)
+					if put_prefixes_after_prepends:
+						next_text = str(
+							_get_skill_roll_last_result_string(),
+							_get_skill_roll_prepend_separator_string(),
+							name_thing,
+							body_label_prefix,
+							contextual_prefix,
+							next_text
+						)
+					else:
+						next_text = str(
+							#body_label_prefix,
+							#contextual_prefix,
+							_get_skill_roll_last_result_string(),
+							_get_skill_roll_prepend_separator_string(),
+							name_thing,
+							next_text
+						)
+					_dialog_lines[_dialog_line_index] = next_text
+				SkillRollResultStyle.EXTRA_LINE:
+					_dialog_lines[_dialog_line_index] = _get_skill_roll_last_result_string()
+			_set_dialog_line_index(_dialog_line_index, true)
+			return
+		else:
+			push_warning("Skillcheck doesn't have a closing counterpart.")
+		
+		
 	new_text = _trim_trimmables(new_text)
 	
 	if new_text.contains("<advance>") and not new_text.ends_with("<advance>"):
@@ -1782,7 +2044,7 @@ func _handle_tags_and_start_reading():
 			elif bbcode_removed_text.find("<mp>", scan_index) == scan_index:
 				if not _pause_positions.has(scan_index + tag_buffer):
 					_pause_positions.append(scan_index + tag_buffer)
-					_pause_types.append(_PauseTypes.Manual)
+					_pause_types.append(_PauseTypes.MANUAL)
 				tag_buffer += 4
 				bbcode_removed_text = bbcode_removed_text.erase(scan_index, 4)
 				scan_index = max(scan_index - 4, -1)
@@ -1790,7 +2052,7 @@ func _handle_tags_and_start_reading():
 			elif bbcode_removed_text.find("<ap>", scan_index) == scan_index:
 				if not _pause_positions.has(scan_index + tag_buffer):
 					_pause_positions.append(scan_index + tag_buffer)
-					_pause_types.append(_PauseTypes.Auto)
+					_pause_types.append(_PauseTypes.AUTO)
 				tag_buffer += 4
 				bbcode_removed_text = bbcode_removed_text.erase(scan_index, 4)
 				scan_index = max(scan_index - 4, -1)
@@ -1861,7 +2123,7 @@ func _handle_tags_and_start_reading():
 
 	
 	_pause_positions.append(bbcode_removed_text.length()-1)
-	_pause_types.append(_PauseTypes.EoL)
+	_pause_types.append(_PauseTypes.END_OF_LINE)
 	
 	_next_pause_position_index = 0
 	_find_next_pause()
@@ -1891,10 +2153,10 @@ func _handle_tags_and_start_reading():
 		_lead_time = Parser.text_lead_time_same_actor
 	
 	if name_container:
-		if name_style == NameStyle.None:
-			name_container.modulate.a = 0.0
-		elif name_style == NameStyle.Prepend:
-			name_container.modulate.a = 0.0
+		if name_style == NameStyle.NONE:
+			name_container.hide()
+		elif name_style == NameStyle.PREPEND:
+			name_container.hide()
 		
 	
 	if body_label_tint_lines and not chatlog_enabled:
@@ -1926,12 +2188,12 @@ func _ensure_ruby_container(on_label:=body_label):
 		ruby_container.custom_minimum_size = on_label.size
 		_ruby_containers_by_label[on_label] = ruby_container
 		
-		ruby_root.add_child(ruby_container)
+		ruby_root.add_child(ruby_container, true, Node.INTERNAL_MODE_BACK)
 		#vbox.add_child(ruby_container)
 		#var spacer := vbox.add_spacer(false)
 		#spacer.custom_minimum_size.y = 1000
 		
-		on_label.add_child(ruby_root)
+		on_label.add_child(ruby_root, false, Node.INTERNAL_MODE_BACK)
 
 func set_ruby_enabled(value:bool):
 	ruby_enabled = value
@@ -2042,6 +2304,11 @@ func _build_rubies(on_label:RichTextLabel=body_label, ruby_indices: Array = _rub
 		var segment_index := 0
 		_ruby_containers_by_label.get(on_label).global_position = on_label.global_position
 		var last_index_end : = -1
+		for i in ruby_segment_indices.size():
+			var segment : Vector2i = ruby_segment_indices[i]
+			if i == ruby_segment_indices.size() - 1:
+				segment.y  -= 1
+			ruby_segment_indices[i] = segment
 		while segment_index < ruby_segment_indices.size():
 			var indices : Vector2i = ruby_segment_indices[segment_index]
 			var ruby = _build_ruby(on_label, indices, word_segments[segment_index])
@@ -2064,11 +2331,11 @@ func _build_rubies(on_label:RichTextLabel=body_label, ruby_indices: Array = _rub
 
 func _is_ruby_stretch(ruby_text:String) -> bool:
 	match ruby_size_mode:
-		RubySizeMode.Center:
+		RubySizeMode.CENTER:
 			return false
-		RubySizeMode.SingleWordCenter:
+		RubySizeMode.SINGLE_WORD_CENTER:
 			return " " in ruby_text
-		RubySizeMode.Stretch:
+		RubySizeMode.STRETCH:
 			return true
 	return true
 
@@ -2079,7 +2346,7 @@ func _build_ruby(on_label := body_label, indices:=Vector2i.ZERO, text := "") -> 
 		ruby_label.set_font(ruby_font_override)
 	ruby_label.set_font_size(float(body_label.get_theme_font_size("normal_font_size", "RichTextLabel")) * ruby_scale)
 	_ruby_containers_by_label.get(on_label).size = Vector2.ZERO
-	_ruby_containers_by_label.get(on_label).add_child(ruby_label)
+	_ruby_containers_by_label.get(on_label).add_child(ruby_label, false, INTERNAL_MODE_FRONT)
 	if on_label == body_label:
 		_ruby_labels.append(ruby_label)
 	
@@ -2090,7 +2357,9 @@ func _build_ruby(on_label := body_label, indices:=Vector2i.ZERO, text := "") -> 
 	ruby_label.set_height(draw_pos_x.y)
 	ruby_label.set_stretch(_is_ruby_stretch(ruby_label.get_text()))
 	if _is_ruby_stretch(ruby_label.get_text()):
-		ruby_label.set_minimum_width(draw_pos_y.x - draw_pos_x.x)
+		var draw_span : int = draw_pos_y.x - draw_pos_x.x
+		#var text_width := ruby_label.get_size().x
+		ruby_label.set_minimum_width(draw_span)
 	else:
 		var base_width : float = (draw_pos_y - draw_pos_x).x
 		var ruby_label_width : float = ruby_label.get_size().x
@@ -2125,16 +2394,16 @@ func _ensure_terminator_node(for_complete : bool, on_label:RichTextLabel=body_la
 	var terminator_style : TerminatorData.TerminatorStyle = get(data_property).get("terminator_style")
 	
 	
-	if terminator_style == TerminatorData.TerminatorStyle.None:
+	if terminator_style == TerminatorData.TerminatorStyle.NONE:
 		return
 	
 	match terminator_style:
-		TerminatorData.TerminatorStyle.Text:
+		TerminatorData.TerminatorStyle.LABEL:
 			terminator_node = Label.new()
 			terminator_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			terminator_node.focus_mode = Control.FOCUS_NONE
 			terminator_node.text = terminator_data.terminator_text
-		TerminatorData.TerminatorStyle.RichText:
+		TerminatorData.TerminatorStyle.RICH_TEXT_LABEL:
 			terminator_node = RichTextLabel.new()
 			terminator_node.fit_content = true
 			terminator_node.bbcode_enabled = true
@@ -2142,20 +2411,19 @@ func _ensure_terminator_node(for_complete : bool, on_label:RichTextLabel=body_la
 			terminator_node.focus_mode = Control.FOCUS_NONE
 			terminator_node.text = terminator_data.terminator_text
 			terminator_node.custom_minimum_size = body_label.size
-		TerminatorData.TerminatorStyle.Texture:
+		TerminatorData.TerminatorStyle.TEXTURE_RECT:
 			terminator_node = TextureRect.new()
 			terminator_node.texture = terminator_data.terminator_texture
 			terminator_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			terminator_node.focus_mode = Control.FOCUS_NONE
-		TerminatorData.TerminatorStyle.Scene:
+		TerminatorData.TerminatorStyle.SCENE:
 			terminator_node = Control.new()
 			terminator_node = terminator_data.terminator_scene.instantiate()
 			terminator_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			terminator_node.focus_mode = Control.FOCUS_NONE
-			#terminator_node.add_child(terminator_data.terminator_scene.instantiate())
 	
 	set(node_property, terminator_node)
-	on_label.add_child(terminator_node)
+	on_label.add_child(terminator_node, false, Node.INTERNAL_MODE_BACK)
 
 func _trim_trimmables(text:String) -> String:
 	var begins_trimmable := _begins_with_trimmable(text)
@@ -2193,7 +2461,7 @@ func _call_from_position(call_position: int):
 	for text : String in strings:
 		text = text.trim_prefix("<call:")
 		text = text.trim_suffix(">")
-		var result = call_from_string(text, CallMode.Call, call_position)
+		var result = call_from_string(text, CallMode.CALL, call_position)
 		if result is bool:
 			if result:
 				last_call = text
@@ -2263,23 +2531,26 @@ func _preserve_into_past_line_container():
 	past_line.set_theme_type_variation(body_label.get_theme_type_variation())
 	
 	var past_text := ""
-	if not _last_raw_name in blank_names and not body_label.text.is_empty() and not chatlog_enabled and (name_style == NameStyle.NameLabel and preserve_name_in_past_lines):
+	if not _last_raw_name in blank_names and not body_label.text.is_empty() and not chatlog_enabled and (name_style == NameStyle.NAME_LABEL and preserve_name_in_past_lines):
 		var actor_prefix := _wrap_in_color_tags_if_present(_last_raw_name)
 		past_text = str(actor_prefix, _get_prepend_separator_sequence())
 	
-	if not preserve_name_in_past_lines and name_style == NameStyle.Prepend:
+	if not preserve_name_in_past_lines and name_style == NameStyle.PREPEND:
 		push_warning("preserve_name_in_past_lines is false but name_style is set to Prepend. There will be a name in past lines.")
 	
 	var body_label_to_save = body_label.text
 	
+	
 	past_text += body_label_to_save
+	if past_text.is_empty():
+		return
 	past_line.text = past_text
 	past_line.clip_contents = false
 	past_line.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
 	past_lines_container.add_child(past_line)
 	
 	var indices := _ruby_indices
-	if name_style == NameStyle.NameLabel and preserve_name_in_past_lines and not _last_raw_name in blank_names:
+	if name_style == NameStyle.NAME_LABEL and preserve_name_in_past_lines and not _last_raw_name in blank_names:
 		var prefix = str(_get_actor_name(_last_raw_name), _get_prepend_separator_sequence())
 		var length := prefix.length()
 		var a := []
@@ -2288,12 +2559,13 @@ func _preserve_into_past_line_container():
 		indices = a
 	
 	_build_rubies(past_line, indices)
+	_set_body_label_text("", true)
 
-func _set_body_label_text(text: String, is_deserializing := false):
-	if text.is_empty() and not is_deserializing:
+func _set_body_label_text(text: String, internal := false):
+	if text.is_empty() and not internal:
 		push_warning("Dialog at subaddress %s is an empty String" % get_subaddress())
-		advance()
-		advance()
+		_advance()
+		_advance()
 		return
 	if body_label:
 		body_label.text = text
@@ -2388,13 +2660,13 @@ func set_name_controls(label, container:=name_container, keep_text:=true):
 	name_container = container
 	var old_text : String
 	if name_label:
-		old_text = name_label.text
+		old_text = _get_name_label_text()
 	else:
 		old_text = ""
 	name_label = label
 	if keep_text:
-		name_label.text = old_text
-	
+		_set_name_label_text(old_text)
+
 
 ## Helper function that you can use to switch [param keep_past_lines] to true and transfer all data to the [param new_label].
 ## [br]You can override set a new [param body_label] by passing in the [param new_label] parameter.
@@ -2431,39 +2703,42 @@ func _get_actor_name(actor_key:String) -> String:
 
 
 func _get_actor_color(actor:String) -> Color:
-	return _get_actor_color_config("color", actor)
+	return _get_actor_config_color_setting("color", actor)
 func _get_actor_outline_color(actor:String) -> Color:
-	return _get_actor_color_config("outline_color", actor)
+	return _get_actor_config_color_setting("outline_color", actor)
 func _get_actor_outline_size(actor:String) -> int:
-	return get_actor_config_property("outline_size", actor, 0)
+	var setting := get_label_settings(actor)
+	if setting:
+		return setting.outline_size
+	return 0
 
 ## Sensitive to chatlog_enabled. If blank, returns label or richtextlabel default color depending on name style
 ## base_property is either color or outline_color
-func _get_actor_color_config(base_property:String, actor_key:String) -> Color:
-	if actor_config.keys().has(actor_key):
-		var color : Color = (actor_config.get(actor_key) as LineReaderActorConfig).get(str("chatlog_" if chatlog_enabled else "", base_property))
-		if color == Color.TRANSPARENT:
-			color = (actor_config.get(actor_key) as LineReaderActorConfig).get(base_property)
+func _get_actor_config_color_setting(property:String, actor:String) -> Color:
+	if actor_config.has(actor):
+		var settings := get_label_settings(actor)
+		if settings:
+			if property == "color":
+				return settings.font_color
+			elif property == "outline_color":
+				return settings.outline_color
 		
-		if base_property == "outline_color":
-			return color
-		
-		if color != Color.TRANSPARENT:
-			return color
-		
-	if name_style == NameStyle.Prepend or chatlog_enabled: # prepend goes in body_label
+	if name_style == NameStyle.PREPEND or chatlog_enabled: # prepend goes in body_label
 		return body_label.get_theme_color("default_color", "RichTextLabel")
 	else:
-		if name_style == NameStyle.None and not name_label:
+		if name_style == NameStyle.NONE and not name_label:
 			return body_label.get_theme_color("default_color", "RichTextLabel")
-		return name_label.get_theme_color("font_color", "Label")
+		
+		if name_label:
+			return name_label.get_theme_color("font_%s" % property, "Label")
+		return Color.WHITE
 	
 
 ## returns array of size 2: prefix and suffix
 func _get_actor_color_prepend_tag_pair(actor: String) -> Array:
-	var color : Color = _get_actor_color_config("color", actor)
-	var outline_color : Color = _get_actor_color_config("outline_color", actor)
-	var outline_size : int = get_actor_config_property(str("chatlog_" if chatlog_enabled else "", "outline_size"), actor, 0)
+	var color : Color = _get_actor_config_color_setting("color", actor)
+	var outline_color : Color = _get_actor_config_color_setting("outline_color", actor)
+	var outline_size : int = _get_actor_outline_size(actor)
 	
 	var prefix := str("[color=", color.to_html(), "]")
 	if outline_size > 0:
@@ -2481,32 +2756,83 @@ func _get_actor_color_prepend_tag_pair(actor: String) -> Array:
 	
 	return [prefix, suffix]
 
-## Helper function derived from [method set_actor_config_property].
-func set_actor_name(actor_key:String, actor_name:String):
-	set_actor_config_property("name_display", actor_key, actor_name)
-## Helper function derived from [method set_actor_config_property].
-func set_actor_color(actor_key:String, color:Color):
-	set_actor_config_property("color", actor_key, color)
 
-## Helper function to set a color-based actor config with float values for RGB. See [method set_actor_config_property].
-func set_actor_config_property_color(config_property:String, actor_key:String, r:float, g:float, b:float):
-	var color = Color(r,g,b)
-	set_actor_config_property(config_property, actor_key, color)
+enum LabelSettingsAccessMode {
+	INHERIT,
+	BOTH,
+	DEFAULT,
+	CHATLOG,
+}
 
-## Sets the passed property and updates the dialog line accordingly. See [LineReaderActorConfig].[br][br]
-## [b]Note:[/b] Updating this mid-dialog line will have no effect if [member chatlog_enabled] is true.
-func set_actor_config_property(config_property:String, actor_key:String, value):
-	var previous_value
-	if not actor_config.keys().has(actor_key):
-		push_warning("No config exists for actor %s. Nothing has been changed. Maybe create one first?" % actor_key)
-		return
+
+
+func _get_accessed_label_settings(actor : String, access_mode : LabelSettingsAccessMode) -> Array[LabelSettings]:
+	var settings : Array[LabelSettings] = []
 	
-	previous_value = get_actor_config_property(config_property, actor_key)
-	(actor_config.get(actor_key) as LineReaderActorConfig).set(config_property, value)
+	var default_settings := get_label_settings(actor, LabelSettingsAccessMode.DEFAULT)
+	var chatlog_settings := get_label_settings(actor, LabelSettingsAccessMode.CHATLOG)
 	
-	# update display string
-	if previous_value != value:
-		update_body_label()
+	if access_mode == LabelSettingsAccessMode.BOTH:
+		settings.append(default_settings)
+		settings.append(chatlog_settings)
+	
+	if (not chatlog_enabled and access_mode == LabelSettingsAccessMode.INHERIT) or \
+		access_mode == LabelSettingsAccessMode.DEFAULT:
+		settings.append(default_settings)
+	
+	if (chatlog_enabled and access_mode == LabelSettingsAccessMode.INHERIT) or \
+		access_mode == LabelSettingsAccessMode.CHATLOG:
+		settings.append(chatlog_settings)
+	
+	var handled_resources := [] # small efficiency
+	var result : Array[LabelSettings] = []
+	for setting : LabelSettings in settings:
+		if not setting:
+			continue
+		if setting in handled_resources:
+			continue
+		result.append(setting)
+		handled_resources.append(setting)
+	return result
+
+
+func set_actor_color(
+	actor : String,
+	color : Color,
+	access_mode := LabelSettingsAccessMode.BOTH
+):
+	var settings : Array[LabelSettings] = _get_accessed_label_settings(actor, access_mode)
+	for setting : LabelSettings in settings:
+		setting.font_color = color
+
+
+func set_actor_name(
+	actor : String,
+	display_name : String,
+	access_mode := LabelSettingsAccessMode.INHERIT,
+):
+	var config : LineReaderActorConfig = get_actor_config(actor)
+	if access_mode == LabelSettingsAccessMode.INHERIT:
+		if chatlog_enabled:
+			config.chatlog_name_display = display_name
+		else:
+			config.name_display = display_name
+	
+	if access_mode == LabelSettingsAccessMode.BOTH:
+		config.chatlog_name_display = display_name
+		config.name_display = display_name
+	
+	if access_mode == LabelSettingsAccessMode.DEFAULT:
+		config.name_display = display_name
+	
+	if access_mode == LabelSettingsAccessMode.CHATLOG:
+		config.chatlog_name_display = display_name
+	
+
+
+func get_actor_config(actor : String) -> LineReaderActorConfig:
+	return actor_config.get(actor)
+
 
 func set_name_prefix(prefix : String, update := true):
 	var old_prefix = name_prefix
@@ -2532,6 +2858,7 @@ func get_actor_config_property(config_property:String, actor_key:String, default
 		return default
 	return (actor_config.get(actor_key) as LineReaderActorConfig).get(config_property)
 
+@export var preserve_past_line_on_choice_presented := true
 func _build_choices(choices, auto_switch:bool):
 	if not auto_switch:
 		if not choice_container:
@@ -2540,6 +2867,10 @@ func _build_choices(choices, auto_switch:bool):
 		if not choice_list:
 			push_error("Tried to build choices when choice_list is null")
 			return
+	
+	if preserve_past_line_on_choice_presented:
+		_preserve_into_past_line_container()
+	
 	if choice_list:
 		for c in choice_list.get_children():
 			c.queue_free()
@@ -2547,8 +2878,8 @@ func _build_choices(choices, auto_switch:bool):
 	var built_choices : Array = []
 	for option in choices:
 		var conditional_eval = _evaluate_conditionals(option.get("conditionals"), option.get("choice_text.enabled_as_default"))
-		var cond_true = conditional_eval[0]
-		var cond_behavior = conditional_eval[1]
+		var cond_true : bool = conditional_eval[0]
+		var cond_behavior : Conditionals.Behavior = conditional_eval[1]
 		var facts = option.get("facts").get("fact_data_by_name", {})
 		
 		if cond_true and auto_switch:
@@ -2559,39 +2890,57 @@ func _build_choices(choices, auto_switch:bool):
 		
 		var enable_option := true
 		var option_text := ""
+		var option_address : String = option.get("address", "")
 		
-		if (cond_true and cond_behavior == "Hide") or (not cond_true and cond_behavior == "Show"):
-			if Parser.selected_choices.has(option.get("address", "")):
-				if option.get("behavior_after_first_selection") == DIISIS.ChoiceBehaviorAfterSelection.Default:
+		if (
+			(cond_true and cond_behavior == Conditionals.Behavior.HIDE) or
+			(not cond_true and cond_behavior == Conditionals.Behavior.SHOW)
+		):
+			if Parser.selected_choices.has(option_address):
+				if option.get("behavior_after_first_selection") == DIISIS.ChoiceBehaviorAfterSelection.DEFAULT:
 					continue
 			else:
 				continue
 		
-		if (cond_true and cond_behavior == "Show") or (not cond_true and cond_behavior == "Hide"):
+		if (
+			(cond_true and cond_behavior == Conditionals.Behavior.SHOW) or
+			(not cond_true and cond_behavior == Conditionals.Behavior.HIDE)
+		):
 			enable_option = option.get("choice_text.enabled_as_default")
 		
-		if (cond_true and cond_behavior == "Enable") or (not cond_true and cond_behavior == "Disable"):
+		if (
+			(cond_true and cond_behavior == Conditionals.Behavior.ENABLE) or
+			(not cond_true and cond_behavior == Conditionals.Behavior.DISABLE)
+		):
 			enable_option = true
 			
-		if (cond_true and cond_behavior == "Disable") or (not cond_true and cond_behavior == "Enable"):
+		if (
+			(cond_true and cond_behavior == Conditionals.Behavior.DISABLE) or
+			(not cond_true and cond_behavior == Conditionals.Behavior.ENABLE)
+		):
 			enable_option = false
 		
 		if (
-			option.get("behavior_after_first_selection") != DIISIS.ChoiceBehaviorAfterSelection.Default and
-			Parser.selected_choices.has(option.get("address", ""))
+			option.get("behavior_after_first_selection") != DIISIS.ChoiceBehaviorAfterSelection.DEFAULT and
+			Parser.selected_choices.has(option_address)
 			):
 			match int(option.get("behavior_after_first_selection")):
-				DIISIS.ChoiceBehaviorAfterSelection.Enabled:
+				DIISIS.ChoiceBehaviorAfterSelection.ENABLED:
 					enable_option = true
-				DIISIS.ChoiceBehaviorAfterSelection.Disabled:
+				DIISIS.ChoiceBehaviorAfterSelection.DISABLED:
 					enable_option = false
-				DIISIS.ChoiceBehaviorAfterSelection.Hidden:
+				DIISIS.ChoiceBehaviorAfterSelection.HIDDEN:
 					continue
+		
+		if not Parser.presented_choices.has(option_address):
+			Parser.presented_choices.append(option_address)
+			
 		
 		if enable_option:
 			option_text = Parser.get_text(option.get("text_id_enabled"), not virtual_choices)
 		else:
 			option_text = Parser.get_text(option.get("text_id_disabled"), not virtual_choices)
+		
 		
 		# give to option to signal
 		var do_jump_page = option.get("do_jump_page", false)
@@ -2600,8 +2949,6 @@ func _build_choices(choices, auto_switch:bool):
 		var loopback = option.get("loopback", false)
 		var loopback_target_page = option.get("loopback_target_page", -1)
 		var loopback_target_line = option.get("loopback_target_line", -1)
-		
-		
 		
 		var new_option:ChoiceButton
 		if button_scene:
@@ -2612,6 +2959,43 @@ func _build_choices(choices, auto_switch:bool):
 				push_warning("button_scene is not a ChoiceButton. Falling back to default.")
 		if not new_option:
 			new_option = preload("res://addons/diisis/parser/src/choice_option.tscn").instantiate()
+		
+		if prepend_upcoming_skillchecks:
+			var next_line : int
+			var next_page : int
+			if do_jump_page:
+				next_line = target_line
+				next_page = target_page
+			else:
+				var next_address : String = _get_next_natural_line()
+				next_page = int(next_address.split(".")[0])
+				next_line = int(next_address.split(".")[1])
+				
+			var line_data : Dictionary = Parser.get_line_data("%s.%s" % [next_page, next_line])
+			
+				
+			var raw_content = line_data.get("content")
+			#var content = _line_data.get("content").get("content")
+			var content_address
+			if int(float(line_data.get("line_type"))) as DIISIS.LineType == DIISIS.LineType.TEXT:
+				var text_id = raw_content.get("text_id")
+				var content : String = Parser.get_text(text_id)
+				
+				if Parser.use_dialog_syntax:
+					content = content.split(":", false, 1)[1]
+				
+				content = content.trim_prefix(" ")
+				if content.begins_with("<skillcheck:"):
+					content = content.split(">", false, 1)[0]
+					content = content.trim_prefix("<skillcheck:")
+					var skillcheck_name := content.split(",")[0]
+					var skillcheck_value := int(content.split(",")[1])
+					
+					option_text = "%s%s" % [_get_skillcheck_prepend_text(skillcheck_name, skillcheck_value), option_text]
+					ParserEvents.option_button_was_prepended_skillcheck.emit(new_option, skillcheck_name, skillcheck_value)
+			
+		
+		
 		new_option.disabled = not enable_option
 		new_option.text = option_text
 		
@@ -2692,18 +3076,18 @@ func _choice_pressed(do_jump_page: bool, target_page : int, target_line : int):
 	emit_signal("line_finished", line_index)
 	
 
-## returns an array of size 2. index 0 is if the conditionals are satisfied. index 1 is the behavior if it's true
+## returns an array of size 2. index 0 is if the conditionals are satisfied.
+## index 1 is the behavior if it's true, typed as Conditionals.Behavior
 func _evaluate_conditionals(conditionals, enabled_as_default := true) -> Array:
 	var conditional_is_true := true
-	var behavior = conditionals.get("behavior_key")
+	var behavior := conditionals.get("behavior") as Conditionals.Behavior
 	var args : Array = conditionals.get("operand_args")
 	var facts_to_check : Dictionary = conditionals.get("facts", {}).get("fact_data_by_name", {})
 	if facts_to_check.is_empty():
-		var default_key = "Enable" if enabled_as_default else "Disable"
+		var default_key = Conditionals.Behavior.ENABLE if enabled_as_default else Conditionals.Behavior.DISABLE
 		return [true, default_key]
 	
-	
-	var operand_key = conditionals.get("operand_key")
+	var operand = conditionals.get("operand") as Conditionals.ConditionalOperand
 	var true_facts := []
 	for fact in facts_to_check.values():
 		var fact_name : String = fact.get("fact_name")
@@ -2734,18 +3118,17 @@ func _evaluate_conditionals(conditionals, enabled_as_default := true) -> Array:
 				5: # gte
 					if new_fact_value <= current_fact_value:
 						true_facts.append(fact_name)
-				
-		
-	match operand_key:
-		"AND":
+	
+	match operand:
+		Conditionals.ConditionalOperand.AND:
 			conditional_is_true = true_facts.size() == facts_to_check.size()
-		"OR":
+		Conditionals.ConditionalOperand.OR:
 			conditional_is_true = true_facts.size() > 0
-		"nOrMore":
+		Conditionals.ConditionalOperand.N_OR_MORE:
 			conditional_is_true = true_facts.size() >= args[0]
-		"nOrLess":
+		Conditionals.ConditionalOperand.N_OR_LESS:
 			conditional_is_true = true_facts.size() <= args[0]
-		"betweenNMincl":
+		Conditionals.ConditionalOperand.BETWEEN_INCL:
 			if args[0] > args[1]:
 				args.reverse()
 			conditional_is_true = true_facts.size() >= args[0] and true_facts.size() <= args[1]
@@ -2753,10 +3136,18 @@ func _evaluate_conditionals(conditionals, enabled_as_default := true) -> Array:
 	return [conditional_is_true, behavior]
 
 
-func _set_dialog_line_index(value: int):
+func _set_dialog_line_index(value: int, skip_preserving := false):
+	# pahimc had a weird  bug of randomly skipping to the end of dialines, this might fix it?
+	if value > _dialog_line_index:
+		if value - 1 > _dialog_line_index:
+			if OS.has_feature("debug"):
+				assert(false, "check what happened")
+			return
+		
 	_dialog_line_index = value
 	
-	_preserve_into_past_line_container()
+	if not skip_preserving:
+		_preserve_into_past_line_container()
 	
 	if _dialog_actors.is_empty():
 		return
@@ -2790,6 +3181,21 @@ func _trim_syntax_and_emit_dialog_line_args(raw_name:String) -> String:
 		ParserEvents.dialog_line_args_passed.emit(actor_name, dialog_line_arg_dict)
 	return actor_name
 
+
+## Override this to set custom name label behavior beyond writing the text to [member name_label].
+## [br][b]Note:[/b] If you override this, you should probably also consider overriding [method _get_name_label_text()].
+func _set_name_label_text(display_name : String, prefix := "", suffix := ""):
+	name_label.text = str(
+		name_prefix,
+		display_name,
+		name_suffix
+	)
+
+
+func _get_name_label_text() -> String:
+	return name_label.text
+
+
 ## Updates the [member name_label] for [param actor_name], including [member name_style],
 ## name color, name fetched from [member name_map], etc. Or hides it if [param actor_name]
 ## is part of [member blank_names]. [br]
@@ -2805,40 +3211,96 @@ func update_name_label(actor_name: String):
 	var name_outline_color : Color = _get_actor_outline_color(actor_name)
 	var name_outline_size : int = _get_actor_outline_size(actor_name)
 	
-	if name_style == NameStyle.NameLabel:
-		name_label.text = str(
-			name_prefix,
+	if name_style == NameStyle.NAME_LABEL:
+		_set_name_label_text(
 			display_name,
+			name_prefix,
 			name_suffix
 		)
-		name_label.add_theme_color_override("font_color", name_color)
-		name_label.add_theme_color_override("font_outline_color", name_color)
-		name_label.add_theme_color_override("outline_size", name_color)
+		
+		var label_settings : LabelSettings = get_label_settings(actor_name)
+		if name_label is Label:
+			name_label.label_settings = label_settings
+		elif name_label is RichTextLabel:
+			_apply_label_settings_to_rtl(label_settings, name_label)
 		
 		if actor_name in blank_names or chatlog_enabled:
-			name_container.modulate.a = 0.0
+			name_container.hide()
 		else:
-			name_container.modulate.a = 1.0
+			name_container.show()
 	
 	var name_visible:bool
-	if name_style == NameStyle.NameLabel:
-		name_visible = name_container.modulate.a > 0.0
-	elif name_style == NameStyle.Prepend:
-		name_visible = current_raw_name in blank_names
-	elif name_style == NameStyle.None:
+	if name_style == NameStyle.NAME_LABEL:
+		name_visible = name_container.visible
+	elif name_style == NameStyle.PREPEND:
+		name_visible = not blank_names.has(current_raw_name)
+	elif name_style == NameStyle.NONE:
 		name_visible = false
 	
 	ParserEvents.display_name_changed.emit(display_name, name_visible)
 	ParserEvents.actor_name_changed.emit(actor_name, name_visible)
 
 
+func _apply_label_settings_to_rtl(settings : LabelSettings, label : RichTextLabel) -> void:
+	if not settings:
+		return
+	var text := label.text
+	
+	text = str(
+		"[color=%s]" % settings.font_color.to_html(),
+		"[outline_color=%s]" % settings.outline_color.to_html(),
+		"[outline_size=%s]" % settings.outline_size,
+		"[font_size=%s]" % settings.font_size,
+		text,
+		"[/font_size]",
+		"[/outline_size]",
+		"[/outline_color]",
+		"[/color]",
+	)
+	
+	label.bbcode_enabled = true
+	label.text = text
+
+
+func get_label_settings(
+	actor : String,
+	access_mode := LabelSettingsAccessMode.INHERIT
+) -> LabelSettings:
+	var config : LineReaderActorConfig = actor_config.get(actor)
+	if not config:
+		return null
+	
+	if access_mode == LabelSettingsAccessMode.BOTH:
+		push_warning("Function does not support BOTH access mode, defaulting to INHERIT")
+		access_mode = LabelSettingsAccessMode.INHERIT
+	
+	if (access_mode == LabelSettingsAccessMode.INHERIT and not chatlog_enabled) or\
+		(access_mode == LabelSettingsAccessMode.DEFAULT):
+		return config.default_settings
+	
+	if (access_mode == LabelSettingsAccessMode.INHERIT and chatlog_enabled) or\
+		(access_mode == LabelSettingsAccessMode.CHATLOG):
+		if config.chatlog_settings:
+			return config.chatlog_settings
+	
+		return config.default_settings
+	
+	return config.default_settings
+
+
 func _can_text_container_be_visible() -> bool:
-	if line_type == DIISIS.LineType.Text:
+	if line_type == DIISIS.LineType.TEXT:
 		return show_text_during_text or text_container.visible
-	if line_type == DIISIS.LineType.Choice:
+	if line_type == DIISIS.LineType.CHOICE:
 		return show_text_during_choices
-	if line_type == DIISIS.LineType.Instruction:
-		return show_text_during_instructions
+	if line_type == DIISIS.LineType.INSTRUCTION:
+		match instruction_text_mode:
+			InstructionTextMode.SHOW:
+				return true
+			InstructionTextMode.HIDE:
+				return false
+			InstructionTextMode.SMART:
+				return not _text_container_smart_visibility
 	return false
 
 
@@ -2846,6 +3308,14 @@ func _go_to_end_of_dialog_line():
 	_set_dialog_line_index(_dialog_lines.size() - 1)
 func _go_to_start_of_dialog_line():
 	_set_dialog_line_index(0)
+
+
+func _erase_dialog_line(index : int) -> void:
+	_dialog_actors.remove_at(index)
+	_dialog_lines.remove_at(index)
+	
+	if _dialog_line_index > index:
+		_dialog_line_index -= 1
 
 
 var _currently_speaking_name := ""
@@ -2856,7 +3326,7 @@ func _on_name_label_updated(
 	is_name_container_visible: bool
 ):
 	_currently_speaking_name = actor_name
-	_currently_speaking_visible = is_name_container_visible and name_style == NameStyle.NameLabel
+	_currently_speaking_visible = is_name_container_visible and name_style == NameStyle.NAME_LABEL
 
 func get_subaddress() -> String:
 	return str(Parser.page_index, ".", line_index, ".", _dialog_line_index)
@@ -2864,7 +3334,7 @@ func get_subaddress() -> String:
 ## returns length 3 if text or length 2 if not text
 func get_subaddress_arr(fill_with_zero := true) -> Array:
 	var result := [Parser.page_index, line_index]
-	if line_type == DIISIS.LineType.Text and Pages.use_dialog_syntax:
+	if line_type == DIISIS.LineType.TEXT and Pages.use_dialog_syntax:
 		result.append(_dialog_line_index)
 	elif fill_with_zero:
 		result.append(0)
@@ -2882,16 +3352,16 @@ func _on_body_label_text_changed(old_text: String,
 	if _currently_speaking_name in blank_names:
 		name_prefix = "    "
 	elif _currently_speaking_visible:
-		name_prefix = str("[b]", _get_full_prefix(_currently_speaking_name, false), "[/b]: ")
+		name_prefix = str(_get_full_prefix(_currently_speaking_name, false), ": ")
 	else:
 		name_prefix == ""
 	Parser.call_deferred("append_to_history", (str(name_prefix, new_text)))
 
 
 func _get_full_prefix(actor_key : String, include_separator := true) -> String:
-	if name_style == NameStyle.None:
+	if name_style == NameStyle.NONE:
 		return ""
-	elif name_style == NameStyle.NameLabel and not _currently_speaking_visible:
+	elif name_style == NameStyle.NAME_LABEL and not _currently_speaking_visible:
 		return ""
 	var display_name: String = _get_actor_name(current_raw_name)
 	var wrappers := _get_actor_color_prepend_tag_pair(current_raw_name)
@@ -2909,13 +3379,14 @@ func _get_full_prefix(actor_key : String, include_separator := true) -> String:
 
 
 func _on_comment(comment: String, pos : int):
-	prints(str(Parser.get_address(), ":", pos), comment)
+	#Color("7a7a7ad9")
+	print_rich(str("[color=7a7a7ad9]", Parser.get_address(), ":", pos, " "), comment, "[/color]")
 
 
 #region InstructionHandler
 enum CallMode {
-	Call,
-	Func
+	CALL,
+	FUNC,
 }
 
 var _delay_before := 0.0
@@ -2924,7 +3395,9 @@ var _delay_after := 0.0:
 		_delay_after = value
 		_delay_after_max = _delay_after
 var _delay_after_max : float
-var _execution_text := ""
+# NOTE: keep this public because at least loner dog needed that
+## Currently running instruction. Check for [member is_executing] first.
+var execution_text := ""
 ## This variable determines if [LineReader] is currently awaiting the callback of [method Parser.function_acceded].
 ## [br][b]Do not write to it.[/b]
 var is_executing := false
@@ -2936,7 +3409,7 @@ func _serialize_instruction_handler_data() -> Dictionary:
 	return {
 		"delay_before" : _delay_before,
 		"delay_after" : _delay_after,
-		"_execution_text" : _execution_text,
+		"execution_text" : execution_text,
 		"is_executing" : is_executing,
 		"_has_executed" : _has_executed,
 		"_has_received_execute_callback" : _has_received_execute_callback,
@@ -2951,9 +3424,9 @@ func finish_waiting_for_instruction():
 	_has_received_execute_callback = true
 	
 	if not _emitted_complete and _delay_after <= 0:
-		ParserEvents.instruction_completed.emit(_execution_text, _delay_after)
+		ParserEvents.instruction_completed.emit(execution_text, _delay_after)
 		_on_instruction_wrapped_completed()
-		ParserEvents.instruction_completed_after_delay.emit(_execution_text, _delay_after)
+		ParserEvents.instruction_completed_after_delay.emit(execution_text, _delay_after)
 		is_executing = false
 		_emitted_complete = true
 
@@ -2961,11 +3434,11 @@ func _wrapper_execute(text : String, delay_before_seconds := 0.0, delay_after_se
 	await get_tree().process_frame
 	_delay_after = delay_after_seconds
 	_delay_before = delay_before_seconds
-	_execution_text = text
+	execution_text = text
 	_has_executed = false
 	is_executing = true
 	_has_received_execute_callback = true
-	ParserEvents.instruction_started.emit(_execution_text, _delay_before)
+	ParserEvents.instruction_started.emit(execution_text, _delay_before)
 	_emitted_complete = false
 
 func _get_property_from_self_or_autoload(property:String):
@@ -2982,10 +3455,11 @@ func _get_property_from_self_or_autoload(property:String):
 	
 	return result
 
+
 ## Calls a function in itself with the signalute of [param text].[br]
 ## If [param call_mode] is Call, [signal ParserEvents.function_called] will be emitted. A [param call_position] of -1 means it was called by an instruction line. Positive integers are the text indices for inline calls using the [code]<call:>[/code] tag.[br][br]
 ## CallMode Func returns the string representation of the return value. This is used internally for [code]<func:>[/code] tags.
-func call_from_string(text:String, call_mode := CallMode.Call, call_position := -1):
+func call_from_string(text:String, call_mode := CallMode.CALL, call_position := -1):
 	var func_name = text.split("(")[0]
 	var autoload : String
 	if "." in func_name:
@@ -3010,10 +3484,8 @@ func call_from_string(text:String, call_mode := CallMode.Call, call_position := 
 			arg_string = arg_string.trim_prefix(" ")
 		while arg_string.ends_with(" "):
 			arg_string = arg_string.trim_suffix(" ")
-		var default = Parser.get_custom_method_defaults(func_name).get(arg_names[i])
-		if arg_string == "*" and default != null:
-			arg_string = str(default)
-		args.append(Parser._str_to_typed(arg_string, type))
+		
+		args.append(_str_to_typed(arg_string, type))
 		
 		i += 1
 	
@@ -3024,9 +3496,9 @@ func call_from_string(text:String, call_mode := CallMode.Call, call_position := 
 	else:
 		result = callv(func_name, args)
 	match call_mode:
-		CallMode.Func:
+		CallMode.FUNC:
 			return str(result)
-		CallMode.Call:
+		CallMode.CALL:
 			ParserEvents.function_called.emit(func_name, args, call_position, result)
 			return result
 
@@ -3048,6 +3520,16 @@ func _execute(instruction_text: String) -> bool:
 		push_error(str("Function ", instruction_name, " not found in ", name,"."))
 		return false
 	var result = call_from_string(instruction_text)
+	if result is bool:
+		var r : bool = result
+		if _delay_after_max > 0:
+			r = true
+		if _delay_before > 0:
+			r = true
+		_text_container_smart_visibility = r
+	else:
+		_text_container_smart_visibility = false
+		
 	if not result is bool:
 		if warn_on_non_bool_function_return:
 			push_warning(str("Function ", instruction_name, " in ", name, " should return true or false."))
@@ -3056,10 +3538,10 @@ func _execute(instruction_text: String) -> bool:
 
 #endregion
 
-## Returns an array of all actors that speak in this line. If [param empty_if_not_text] is true (default), the array will be empty if the current line isn't of type [enum DIISIS.LineType.Text].
+## Returns an array of all actors that speak in this line. If [param empty_if_not_text] is true (default), the array will be empty if the current line isn't of type [enum DIISIS.LineType.TEXT].
 func get_actor_names_in_line(empty_if_not_text:=true) -> Array:
 	if empty_if_not_text:
-		if line_type != DIISIS.LineType.Text:
+		if line_type != DIISIS.LineType.TEXT:
 			return []
 	var result := []
 	for actor in _dialog_actors:
@@ -3067,10 +3549,10 @@ func get_actor_names_in_line(empty_if_not_text:=true) -> Array:
 			result.append(actor)
 	return result
 
-func set_chatlog_enabled(value:bool):
+func set_chatlog_enabled(value:bool) -> void:
 	chatlog_enabled = value
 
-func set_custom_text_speed_override(value:int):
+func set_custom_text_speed_override(value:int) -> void:
 	custom_text_speed_override = value
 
 #func _fit_to_max_line_count(lines: Array):
@@ -3092,13 +3574,13 @@ func set_custom_text_speed_override(value:int):
 		#
 		#var name_prefix:String
 		#var name_length:int
-		#if name_style == NameStyle.Prepend:
+		#if name_style == NameStyle.PREPEND:
 			#var actor_name = _dialog_actors[_dialog_line_index]
 			#var display_name: String = name_map.get(_dialog_actors[_dialog_line_index], _dialog_actors[_dialog_line_index])
 			#display_name = display_name.substr(0, display_name.find("{"))
 			#name_prefix = str(_wrap_in_color_tags_if_present(actor_name), _get_prepend_separator_sequence())
 			#name_length = display_name.length() + _get_prepend_separator_sequence().length()
-		#elif name_style == NameStyle.NameLabel:
+		#elif name_style == NameStyle.NAME_LABEL:
 			#name_prefix = ""
 			#name_length = 0
 		#
@@ -3164,7 +3646,7 @@ func set_custom_text_speed_override(value:int):
 	#label.queue_free()
 
 func is_at_end_of_line(non_text_return_value:=true) -> bool:
-	if line_type != DIISIS.LineType.Text:
+	if line_type != DIISIS.LineType.TEXT:
 		return non_text_return_value
 	return body_label.visible_ratio == 1 and _dialog_line_index == _dialog_lines.size() - 1
 
@@ -3173,3 +3655,23 @@ func is_at_end_of_line(non_text_return_value:=true) -> bool:
 ## [br]Useful for text speed previews in options menus
 static func get_body_label_progress_step(text_speed : float, parsed_text : String, delta) -> float:
 	return (text_speed / parsed_text.length()) * delta
+
+
+func _str_to_typed(value:String, type:int):
+	match type:
+		TYPE_FLOAT:
+			return float(value)
+		TYPE_INT:
+			return int(value)
+		TYPE_BOOL:
+			var cast : bool = true if value == "true" else false
+			return cast
+	return String(value)
+
+
+func _get_next_natural_line(for_type : DIISISGlobal.LineType = DIISISGlobal.LineType.TEXT):
+	return Parser.get_next_natural_line_address(Parser.page_index, line_index, for_type)
+
+
+func is_reading_blank_name() -> bool:
+	return current_raw_name in blank_names

@@ -40,7 +40,14 @@ func serialize() -> Dictionary:
 	
 	return result
 
-func deserialize(data):
+var last_data : Dictionary = {}
+func deserialize(data : Dictionary) -> void:
+	# sometimes we'll update the page but not have any data changes,
+	# e.g. when opening a window or using go_to while already on this page
+	# this is a slight performance increase then
+	if DiisisEditorUtil.dictionary_equals(data, last_data):
+		return
+	last_data = data
 	for c in $ChoiceList.get_children():
 		c.queue_free()
 	
@@ -51,7 +58,7 @@ func deserialize(data):
 	choice_order = data.get("choice_order", [])
 	find_child("ChoiceTitleLineEdit").text = Pages.get_text(title_id)
 	for d in choices:
-		add_choice(-1, d)
+		add_choice(-1, d, true)
 	
 	set_auto_switch(auto_switch)
 	
@@ -60,7 +67,7 @@ func deserialize(data):
 	call_deferred_thread_group("set_editing_view", data.get("meta.editing_view", 0))
 	
 
-func add_choice(at_index:=-1, choice_data:={}):
+func add_choice(at_index:=-1, choice_data:={}, ignore_update := false):
 	var choice = preload("res://addons/diisis/editor/src/choice_edit.tscn").instantiate()
 	$ChoiceList.add_child(choice)
 	choice.init()
@@ -69,13 +76,15 @@ func add_choice(at_index:=-1, choice_data:={}):
 	choice.deserialize(choice_data)
 	choice.set_editing_view(editing_view)
 	choice.connect("move_choice_edit", request_move_choice_edit)
-	choice.grab_focus()
-	update()
-	Pages.apply_font_size_overrides(choice)
+	
+	if not ignore_update:
+		choice.grab_focus()
+		update()
+
 
 func request_add_choice():
 	var undo_redo = Pages.editor.undo_redo
-	var address :String= DiisisEditorUtil.get_address(self, DiisisEditorUtil.AddressDepth.Line)
+	var address :String= DiisisEditorUtil.get_address(self, DiisisEditorUtil.AddressDepth.LINE)
 	var item_address := str(address, ".", get_choice_item_count())
 	undo_redo.create_action("Add Choice")
 	DiisisEditorActions.blank_override_choice_item_addresses.append(item_address)
@@ -85,9 +94,9 @@ func request_add_choice():
 
 func request_move_choice_edit(choice_edit: ChoiceEdit, direction:int):
 	var undo_redo = Pages.editor.undo_redo
-	var address = DiisisEditorUtil.get_address(choice_edit, DiisisEditorUtil.AddressDepth.ChoiceItem)
+	var address = DiisisEditorUtil.get_address(choice_edit, DiisisEditorUtil.AddressDepth.CHOICE_ITEM)
 	var switched_item : ChoiceEdit = choice_list.get_child(choice_edit.get_index() + direction)
-	var switched_address :String= DiisisEditorUtil.get_address(switched_item, DiisisEditorUtil.AddressDepth.ChoiceItem)
+	var switched_address :String= DiisisEditorUtil.get_address(switched_item, DiisisEditorUtil.AddressDepth.CHOICE_ITEM)
 	undo_redo.create_action("Move Choice Item")
 	undo_redo.add_do_method(DiisisEditorActions.move_choice_item.bind(address, direction))
 	undo_redo.add_undo_method(DiisisEditorActions.move_choice_item.bind(switched_address, -direction))
@@ -109,8 +118,8 @@ func get_item(at_index:int) -> ChoiceEdit:
 	return choice_list.get_child(at_index)
 
 func set_page_view(view:DiisisEditor.PageView):
-	find_child("TitleContainer").visible = view != DiisisEditor.PageView.Minimal
-	find_child("Controls").visible = view != DiisisEditor.PageView.Minimal
+	find_child("TitleContainer").visible = view != DiisisEditor.PageView.MINIMAL
+	find_child("Controls").visible = view != DiisisEditor.PageView.MINIMAL
 
 func _on_add_button_pressed() -> void:
 	request_add_choice()

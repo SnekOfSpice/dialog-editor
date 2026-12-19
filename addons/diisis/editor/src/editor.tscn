@@ -151,26 +151,22 @@ prefer_global_menu = false
 unique_name_in_owner = true
 size = Vector2i(159, 228)
 content_scale_aspect = 4
-theme_override_font_sizes/font_size = 16
-theme_override_font_sizes/font_separator_size = 16
 item_count = 4
-item_0/text = "New    (N)"
+item_0/text = "New    (Ctrl+N)"
 item_0/id = 9
-item_1/text = "Save    (S)"
+item_1/text = "Save    (Ctrl+S)"
 item_1/id = 0
 item_2/text = "Save As..."
 item_2/id = 1
-item_3/text = "Open    (O)"
+item_3/text = "Open    (Ctrl+O)"
 item_3/id = 2
 
 [node name="Editor" type="PopupMenu" parent="VBoxContainer/ScrollContainer/Core/MarginContainer/HBoxContainer2/VBoxContainer/HBoxContainer/FileControl/MarginContainer/HBoxContainer/ToolbarContainer/HBoxContainer/MenuBar" unique_id=5012722]
 unique_name_in_owner = true
-theme_override_font_sizes/font_size = 16
-theme_override_font_sizes/font_separator_size = 16
 item_count = 6
 item_0/text = "Reload DIISIS editor"
 item_0/id = 0
-item_1/text = "Punctuation & replacement rules..."
+item_1/text = "Step through pages"
 item_1/id = 1
 item_2/id = 2
 item_2/separator = true
@@ -185,13 +181,11 @@ item_5/id = 5
 unique_name_in_owner = true
 auto_translate_mode = 1
 size = Vector2i(209, 100)
-theme_override_font_sizes/font_size = 16
-theme_override_font_sizes/font_separator_size = 16
-item_count = 7
+item_count = 8
 item_0/text = "Search"
 item_0/id = 6
 item_0/separator = true
-item_1/text = "Text Search    (F)"
+item_1/text = "Text Search    (Ctrl+F)"
 item_1/id = 1
 item_2/text = "Actor Search"
 item_2/id = 4
@@ -200,15 +194,15 @@ item_3/id = 5
 item_3/separator = true
 item_4/text = "Word & Character Count"
 item_4/id = 0
-item_5/text = "Ingestion Actors    (I)"
-item_5/id = 2
-item_6/text = "Step through pages"
-item_6/id = 3
+item_5/text = "Punctuation & replacement rules..."
+item_5/id = 3
+item_6/text = "Mass Text Prettification..."
+item_6/id = 7
+item_7/text = "Bake Readable Text IDs"
+item_7/id = 8
 
 [node name="LibraryOfBabel" type="PopupMenu" parent="VBoxContainer/ScrollContainer/Core/MarginContainer/HBoxContainer2/VBoxContainer/HBoxContainer/FileControl/MarginContainer/HBoxContainer/ToolbarContainer/HBoxContainer/MenuBar/Utility" unique_id=549865233]
 unique_name_in_owner = true
-theme_override_font_sizes/font_size = 16
-theme_override_font_sizes/font_separator_size = 16
 item_count = 2
 item_0/text = "Entire Script"
 item_0/id = 0
@@ -219,30 +213,30 @@ item_1/id = 1
 unique_name_in_owner = true
 auto_translate_mode = 1
 size = Vector2i(113, 197)
-theme_override_font_sizes/font_size = 16
-theme_override_font_sizes/font_separator_size = 16
-item_count = 7
-item_0/text = "Edit"
-item_0/id = 0
+item_count = 9
+item_0/text = "Writing"
+item_0/id = 23
 item_0/separator = true
-item_1/text = "Stringkits    (D)"
-item_1/id = 2
-item_2/text = "Functions & Variables    (R)"
-item_2/id = 3
-item_3/text = "Dialog Config    (H)"
-item_3/id = 8
-item_4/text = "View"
-item_4/id = 4
-item_4/separator = true
-item_5/text = "Facts    (Shift+F)"
-item_5/id = 5
-item_6/text = "Pages    (T)"
-item_6/id = 6
+item_1/text = "Pages    (Ctrl+T)"
+item_1/id = 6
+item_2/text = "Stringkits    (Ctrl+D)"
+item_2/id = 2
+item_3/text = "Ingestion Actors    (Ctrl+I)"
+item_3/id = 7
+item_4/text = "Skillcheck Completion..."
+item_4/id = 9
+item_5/text = "Runtime Interaction"
+item_5/id = 35
+item_5/separator = true
+item_6/text = "Facts    (Ctrl+Shift+F)"
+item_6/id = 5
+item_7/text = "Functions & Parameters    (Ctrl+R)"
+item_7/id = 3
+item_8/text = "Dialog Config    (Ctrl+H)"
+item_8/id = 8
 
 [node name="TemplatesMenu" type="PopupMenu" parent="VBoxContainer/ScrollContainer/Core/MarginContainer/HBoxContainer2/VBoxContainer/HBoxContainer/FileControl/MarginContainer/HBoxContainer/ToolbarContainer/HBoxContainer/MenuBar/Setup" unique_id=429030119]
 unique_name_in_owner = true
-theme_override_font_sizes/font_size = 16
-theme_override_font_sizes/font_separator_size = 16
 item_count = 1
 item_0/text = "Visual Novel"
 item_0/id = 0
@@ -527,14 +521,6 @@ icon_alignment = 1
 script = ExtResource("7_7syci")
 page_view = 2
 
-[node name="TextSizeButton" type="OptionButton" parent="VBoxContainer/ScrollContainer/Core/MarginContainer/HBoxContainer2/VBoxContainer/PageControl/PageNav/ViewTypes/HBoxContainer" unique_id=1515539244]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Font Size"
-focus_mode = 0
-theme_override_font_sizes/font_size = 14
-allow_reselect = true
-
 [node name="Label" type="Label" parent="VBoxContainer/ScrollContainer/Core/MarginContainer/HBoxContainer2/VBoxContainer/PageControl/PageNav/ViewTypes" unique_id=2127840181]
 auto_translate_mode = 1
 layout_mode = 2
@@ -543,6 +529,7 @@ text = "view"
 horizontal_alignment = 1
 
 [node name="PageContainer" type="MarginContainer" parent="VBoxContainer/ScrollContainer/Core" unique_id=18877755]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 2
@@ -586,6 +573,8 @@ theme_override_font_sizes/mono_font_size = 14
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 8
+tooltip_text = "awawa"
+mouse_filter = 0
 theme_override_font_sizes/font_size = 14
 
 [node name="NotificationContainer" type="VBoxContainer" parent="." unique_id=2099306740]
@@ -603,7 +592,21 @@ grow_horizontal = 0
 wait_time = 5.0
 autostart = true
 
+[node name="ArgHint" parent="." unique_id=2017472624 instance=ExtResource("28_g0iye")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_right = 12.0
+offset_bottom = 10.0
+
 [node name="Popups" type="Node" parent="." unique_id=864969664]
+
+[node name="MassTextPrettificationWindow" parent="Popups" unique_id=511013998 instance=ExtResource("34_ajvyk")]
+title = "Mass Text Prettification"
+visible = false
+container_path = "uid://c7iym85dftjoi"
 
 [node name="FDSave" type="FileDialog" parent="Popups" unique_id=719783803]
 transparent_bg = true
@@ -739,7 +742,7 @@ visible = false
 theme_override_font_sizes/title_font_size = 16
 container_path = "uid://cqfaywphjr2k2"
 
-[node name="RegionConfigWindow" parent="Popups" unique_id=511013998 instance=ExtResource("34_ajvyk")]
+[node name="RegionConfigWindow" parent="Popups" unique_id=1959565343 instance=ExtResource("34_ajvyk")]
 title = "Configure Regions"
 visible = false
 container_path = "uid://rqflj6uhel4l"
@@ -747,9 +750,10 @@ container_path = "uid://rqflj6uhel4l"
 [node name="LocalizationWindow" parent="Popups" unique_id=1380706662 instance=ExtResource("33_m63dd")]
 visible = false
 
-[node name="ArgHint" parent="." unique_id=2017472624 instance=ExtResource("28_g0iye")]
-size = Vector2i(12, 10)
-theme_override_font_sizes/title_font_size = 30
+[node name="SkillcheckSetupWindow" parent="Popups" unique_id=502601679 instance=ExtResource("34_ajvyk")]
+title = "Skillcheck Completion"
+visible = false
+container_path = "uid://c1ra21dwh2wsd"
 
 [node name="OpeningCover" type="ColorRect" parent="." unique_id=1500427879]
 unique_name_in_owner = true
@@ -840,6 +844,36 @@ theme_override_font_sizes/font_size = 14
 text = "Booting up import..."
 horizontal_alignment = 1
 
+[node name="UpdatingAnchor" type="Control" parent="." unique_id=1371958186]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UpdatingAnchor" unique_id=997434708]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -58.5
+offset_top = 22.0
+offset_right = 58.5
+offset_bottom = 62.0
+grow_horizontal = 2
+alignment = 1
+
+[node name="UpdatingLabel" type="Label" parent="UpdatingAnchor/HBoxContainer" unique_id=1614043694]
+layout_mode = 2
+text = "thinking..."
+
+[node name="UpdatingPuppyLabel" type="Label" parent="UpdatingAnchor/HBoxContainer" unique_id=1161430210]
+unique_name_in_owner = true
+layout_mode = 2
+text = ">.w.<"
+horizontal_alignment = 1
+
 [connection signal="pressed" from="VBoxContainer/ScrollContainer/Core/FunnyDebugButton" to="." method="_on_funny_debug_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/ScrollContainer/Core/MarginContainer/HBoxContainer2/VBoxContainer/HBoxContainer/FileControl/MarginContainer/HBoxContainer/ToolbarContainer/HBoxContainer/RefreshButton" to="." method="_on_refresh_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/ScrollContainer/Core/MarginContainer/HBoxContainer2/VBoxContainer/HBoxContainer/FileControl/MarginContainer/HBoxContainer/ToolbarContainer/HBoxContainer/UndoButton" to="." method="_on_undo_button_pressed"]
@@ -864,7 +898,6 @@ horizontal_alignment = 1
 [connection signal="pressed" from="VBoxContainer/ScrollContainer/Core/MarginContainer/HBoxContainer2/VBoxContainer/PageControl/PageNav/JumpContainer2/HBoxContainer/AddAfter" to="." method="_on_add_after_pressed"]
 [connection signal="pressed" from="VBoxContainer/ScrollContainer/Core/MarginContainer/HBoxContainer2/VBoxContainer/PageControl/PageNav/JumpContainer2/HBoxContainer/AddLast" to="." method="_on_add_last_pressed"]
 [connection signal="pressed" from="VBoxContainer/ScrollContainer/Core/MarginContainer/HBoxContainer2/VBoxContainer/PageControl/PageNav/VBoxContainer/HBoxContainer/AddLineButton" to="." method="_on_add_line_button_pressed"]
-[connection signal="item_selected" from="VBoxContainer/ScrollContainer/Core/MarginContainer/HBoxContainer2/VBoxContainer/PageControl/PageNav/ViewTypes/HBoxContainer/TextSizeButton" to="." method="_on_text_size_button_item_selected"]
 [connection signal="timeout" from="InstructionDefinitionTimer" to="." method="_on_instruction_definition_timer_timeout"]
 [connection signal="file_selected" from="Popups/FDSave" to="." method="_on_fd_save_file_selected"]
 [connection signal="file_selected" from="Popups/FDExportLocales" to="." method="_on_fd_export_locales_file_selected"]
@@ -873,3 +906,4 @@ horizontal_alignment = 1
 [connection signal="file_selected" from="Popups/FDIngest" to="." method="_on_fd_ingest_file_selected"]
 [connection signal="close_requested" from="Popups/FileConfigPopup" to="." method="_on_file_config_popup_close_requested"]
 [connection signal="close_requested" from="Popups/HandlerWindow" to="." method="_on_handler_window_close_requested"]
+[connection signal="visibility_changed" from="UpdatingAnchor" to="." method="_on_updating_anchor_visibility_changed"]

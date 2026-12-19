@@ -3,22 +3,53 @@ extends Node
 ##
 ## uwu
 
+
+const MAX_LINE_LENGTH := 10
+
+
+signal line_started(line)
+signal page_terminated(page_index: int)
+signal page_finished(page_index: int)
+
+
+enum RollbackDeclineReason {
+	HIT_CHOICE = 1,
+	HIT_FOLDER = 3,
+	BEGINNING = 0,
+}
+## Enables dialine split detection. See the tooltip in DIISIS > File > Localization
+## for more information.
+enum DialineSplitDetection {
+	## Parsed once iat [method load_file].
+	## Makes it necessary to call [method load_file] again to apply
+	## locale changes, and adds a bit of extra bake time to Parser startup.
+	BAKED,
+	## At runtime. Every call to [method get_text] dynamically fetches the correct text.
+	## This makes locale changes (mostly) real-time, possibly leading to slight slowdowns at runtime.
+	DYNAMIC,
+	## Disables split detection from imported csv l10n files.
+	## [Parser] will assume all l10n keys that end with [code]:0[/code] to denote
+	## the start of a set of l10n keys that should be fused together.
+	## If this is undesirable to you, e.g. because of a bespoke
+	## text key naming convention, you can disable this behavior here.
+	DISABLED,
+}
+
 ## Set this to manually set any DIISIS-generated file to be used as source, irregardless of project.
 @export_file("*.json") var source_file_override: String
 ## Number of entries the history will save. If set to [code]-1[/code] (default),
 ## the history is not limited. Otherwise, the latest history entry will be erased when 
 ## a new one is entered while at max length.
 @export var max_history_length := -1
-## Folder containing all l10n files (starting with "diisis_l10n_").
-## [br]Leave empty to forego l10n.
-@export_file("*.json") var localization_file
+@export var dialine_split_detection := DialineSplitDetection.DYNAMIC
 
-@export_group("Choices")
+@export_group("Choices in History", "history_choices_")
 ## If [code]true[/code], will append the text of choice buttons to the history.
-@export var append_choices_to_history := true
-##A space will be inserted between this String and the text of the choice made.[br]
+@export var history_choices_enabled := true
+##When logging a choice to the history, a space will be inserted between this
+## String and the text of the choice made.[br]
 ## If this is an empty string, no space will be inserted.
-@export var choice_appendation_string := "Choice made:"
+@export var history_choices_prefix := "Choice made:"
 
 @export_group("Progress")
 ## When calling [method _get_game_progress], the Parser will assume that any terminating page means full progress (1.0).
@@ -52,37 +83,28 @@ var paused := true
 var page_index := 0
 var line_index := 0
 var lines := []
+var page_id : String
+var line_id : String
+var terminated_line_index := -1
+var terminated_page_index := -1
 
 var facts := {}
 var starting_facts := {}
-var full_custom_method_defaults := {}
 
 var max_line_index_on_page := 0
 
-const MAX_LINE_LENGTH := 10
-
-
-signal read_new_line(line)
-signal page_terminated(page_index: int)
-signal page_finished(page_index: int)
-signal read_new_page(page_index: int)
 
 var history := []
 
 var address_trail_index := -1
 var address_trail := []
 
-var last_modified_time = 0
+var _last_modified_time = 0
+var _region_end : String
 
 ## dynamically built helper array to speed up some function calls
 var page_keys := []
 
-
-enum RollbackDeclineReason {
-	HIT_CHOICE = 1,
-	HIT_FOLDER = 3,
-	BEGINNING = 0,
-}
 
 func _get_current_path(suppress_error := false) -> String:
 	if source_file_override:
@@ -111,7 +133,7 @@ func _get_data(path:String) -> Dictionary:
 	
 
 func _ready() -> void:
-	full_initialize(ProjectSettings.get_setting("diisis/project/file/path"))
+	load_file(ProjectSettings.get_setting("diisis/project/file/path"))
 	
 	ParserEvents.choice_pressed.connect(_on_choice_pressed)
 	ParserEvents.rollback_declined.connect(_on_rollback_declined)
@@ -132,17 +154,13 @@ func _on_rollback_declined(reason : RollbackDeclineReason):
 ## [ProjectSettings], which DIISIS handles automatically when you save a file.
 ## [br]Call this function with a path to a file at runtime to manually load a file.
 ## This is useful if your game is split across files.
-func full_initialize(path : String):
+func load_file(path : String):
 	var data = _get_data(path)
 	
-	last_modified_time = FileAccess.get_modified_time(_get_current_path())
+	_last_modified_time = FileAccess.get_modified_time(_get_current_path())
 	
 	_initialize(data)
-	
-	if localization_file:
-		var file := FileAccess.open(localization_file, FileAccess.READ)
-		l10n = JSON.parse_string(file.get_as_text())
-		file.close()
+	_apply_debug_fact_payload()
 
 
 func _initialize(data:Dictionary):
@@ -166,9 +184,7 @@ func _initialize(data:Dictionary):
 	stringkits = data.get("stringkits", {})
 	file_config = data.get("file_config", {})
 	Pages.evaluator_paths = file_config.get("evaluator_paths", [])
-	Pages.custom_method_defaults = file_config.get("custom_method_defaults", {})
 	Pages.custom_method_stringkit_limiters = file_config.get("custom_method_stringkit_limiters", {})
-	full_custom_method_defaults = data.get("full_custom_method_defaults", {})
 	text_data = data.get("text_data", {})
 	_default_locale = data.get("default_locale", "en_US")
 	regions = data.get("regions", regions)
@@ -177,9 +193,18 @@ func _initialize(data:Dictionary):
 	page_keys.clear()
 	for pdata in page_data.values():
 		page_keys.append(pdata.get("page_key", ""))
+	
+	# stitch text together
+	if dialine_split_detection == DialineSplitDetection.BAKED:
+		for id : String in text_data.keys():
+			var translated : String = _get_stitched_dialines(id)
+			if translated.is_empty():
+				continue
+			var translation := Translation.new()
+			translation.add_message(id, translated)
+			translation.locale = TranslationServer.get_locale()
+			TranslationServer.add_translation(translation)
 
-func get_custom_method_defaults(method_name:String) -> Dictionary:
-	return full_custom_method_defaults.get(method_name, {})
 
 func _process(delta: float) -> void:
 	if not OS.has_feature("editor"):
@@ -188,7 +213,7 @@ func _process(delta: float) -> void:
 	# hot reload support
 	var source_path := _get_current_path(true)
 	var modified_time = FileAccess.get_modified_time(source_path)
-	if modified_time != last_modified_time:
+	if modified_time != _last_modified_time and (not address_trail.is_empty()) and address_trail_index > -1:
 		var current_address : String = address_trail[address_trail_index]
 		var current_id : String = get_line_data(current_address).get("id")
 		while not FileAccess.file_exists(source_path):
@@ -200,7 +225,7 @@ func _process(delta: float) -> void:
 		var target_indices := _get_hot_reload_position(current_id)
 		
 		read_page(target_indices.x, target_indices.y)
-	last_modified_time = FileAccess.get_modified_time(source_path)
+	_last_modified_time = FileAccess.get_modified_time(source_path)
 
 # This is an internal function that implements project lookback
 # returns the target page in x and target line in y
@@ -245,23 +270,29 @@ func _get_hot_reload_position(current_id : String) -> Vector2:
 	
 	return Vector2(page, line)
 
-## Call this one for a blank, new game.
-func reset_and_start(start_page_index := 0, start_line_index := 0):
-	line_reader.terminated = false
-	set_paused(false)
-	reset_facts()
-	
-	# ok so this is a horrible artifact from xxu
+
+func _apply_debug_fact_payload():
+# ok so this is a horrible artifact from xxu
 	# i couldnt get gradle to run without a debug export
 	# but i dont want this to do shit on the android distributable
 	# so here we are
 	if OS.has_feature("debug") and (OS.has_feature("editor_hint") or OS.has_feature("editor_runtime")):
 		for change : ParserFactChange in startup_fact_payload:
 			change_fact_through_res(change)
+
+
+## Call this one for a blank, new game.
+func reset_and_start(start_page_index := 0, start_line_index := 0):
+	line_reader.terminated = false
+	set_paused(false)
+	reset_facts()
+	
+	_apply_debug_fact_payload()
 	
 	read_page(start_page_index, start_line_index)
 	history = []
 	selected_choices = []
+	presented_choices = []
 
 ## Pauses the Parser. If [param suppress_event] is true, [signal ParserEvents.pause_change]
 ## won't be emitted.
@@ -296,12 +327,28 @@ func get_facti(fact: String) -> int:
 		push_warning("Fact %s is not an int or doesn't exist. Returning 0.")
 		return 0
 
-func get_facts_of_value(b: bool) -> Array:
+func get_facts_of_value(b: Variant) -> Array:
 	var result := []
 	for fact in facts:
 		if facts.get(fact) == b:
 			result.append(fact)
 	return result
+
+
+func set_factb(fact_name : String, value : bool, suppress_event := false) -> void:
+	var change := ParserFactChange.new(
+		fact_name,
+		DIISISGlobal.FactDataType.BOOL,
+		value
+	)
+	change_fact_through_res(change, suppress_event)
+func set_facti(fact_name : String, value : int, suppress_event := false) -> void:
+	var change := ParserFactChange.new(
+		fact_name,
+		DIISISGlobal.FactDataType.INT,
+		value
+	)
+	change_fact_through_res(change, suppress_event)
 
 func get_address() -> String:
 	return str(page_index, ".", line_index)
@@ -330,27 +377,23 @@ var loopback_trigger_page:=-1
 var loopback_trigger_line:=-1
 
 var selected_choices := []
+var presented_choices := []
 
 func _on_choice_pressed(
-	do_jump_page:bool,
-	target_page:int,
-	target_line:int,
-	set_loopback:bool,
-	loopback_target_page:int,
-	loopback_target_line:int,
-	choice_text:String
+	choice_data : Dictionary
 ):
-	if append_choices_to_history:
+	var choice_text : String = choice_data.get("text")
+	if history_choices_enabled:
 		var prefix:String
-		if not choice_appendation_string.is_empty():
+		if not history_choices_prefix.is_empty():
 			prefix = ""
 		else:
-			prefix = str(choice_appendation_string, " ")
+			prefix = str(history_choices_prefix, " ")
 		call_deferred("append_to_history", str(prefix, choice_text))
 
 
 
-func build_history_string(separator_string:="\n", from:=0, to:=-1) -> String:
+func build_history_string(separator_string:="\n", from:=0, to:=-1, filter := "") -> String:
 	var result  := ""
 	
 	var i := 0
@@ -359,6 +402,9 @@ func build_history_string(separator_string:="\n", from:=0, to:=-1) -> String:
 			i += 1
 			continue
 		if to != -1 and i > to:
+			i += 1
+			continue
+		if not filter.is_empty() and not s.containsn(filter):
 			i += 1
 			continue
 		result += s
@@ -373,12 +419,14 @@ func build_history_string(separator_string:="\n", from:=0, to:=-1) -> String:
 func get_page_number(key:String) -> int:
 	return page_keys.find(key)
 
+
 func read_page_by_key(key:String, starting_line_index := 0):
 	var number = get_page_number(key)
 	if number == -1:
 		push_error(str("Couldn't find page with key \"", key, "\"."))
 		return
 	read_page(number, starting_line_index)
+
 
 func read_page(starting_page_index: int, starting_line_index := 0):
 	if not page_data.keys().has(starting_page_index):
@@ -387,13 +435,13 @@ func read_page(starting_page_index: int, starting_line_index := 0):
 	
 	if page_data.get(starting_page_index).get("skip", false):
 		if is_terminating(starting_page_index):
-			emit_signal("page_terminated", starting_page_index)
+			page_terminated.emit(starting_page_index)
 			return
 		read_page(get_next(starting_page_index), starting_line_index)
 		return
 	
 	set_paused(false)
-	ParserEvents.read_new_page.emit(starting_page_index)
+	ParserEvents.page_started.emit(starting_page_index)
 	page_index = starting_page_index
 	lines = page_data.get(page_index).get("lines")
 	max_line_index_on_page = lines.size() - 1
@@ -419,24 +467,24 @@ func get_game_progress(dir:String) -> float:
 	data = data.get("Parser", {})
 	return data.get("Parser.game_progress", 0.0)
 
-
-## Best used for kinetic VNs in combination with DIISIS' linearize option.
-## [br]Nonlinear VNs get kinda nonsense values
-func _get_game_progress() -> float:
+## [param containing] is the page index that has to be present in the trail
+func get_page_trail(from_page : int, containing := -1) -> Array:
 	var index_trails := []
 	var handled_page_indices := []
 	var page_count : int = max(page_data.size(), 1)
 	var current_trail := []
-	var current_handled_page := 0
+	var current_handled_page := from_page
 	while handled_page_indices.size() < page_count:
 		current_trail.append(current_handled_page)
 		handled_page_indices.append(current_handled_page)
-		var terminate : bool = page_data.get(current_handled_page).get("terminate", false)
-		if terminate:
+		var page_terminates : bool = page_data.get(current_handled_page).get("terminate", false)
+		if page_terminates:
 			index_trails.append(current_trail.duplicate(true))
 			current_trail.clear()
 			if handled_page_indices.size() >= page_count:
 				break
+			
+			# set current_handled_page to a new index we haven't started from yet.
 			for i in page_count:
 				if not i in handled_page_indices:
 					current_handled_page = i
@@ -444,16 +492,35 @@ func _get_game_progress() -> float:
 		else:
 			current_handled_page = page_data.get(current_handled_page).get("next")
 	
+	var required_page : int
+	if containing == -1:
+		required_page = from_page
+	else:
+		required_page = containing
 	var trail : Array
 	for t : Array in index_trails:
-		if page_index in t:
+		if required_page in t:
 			trail = t
 			break
 	
 	if trail.is_empty() and not current_trail.is_empty():
-		trail = current_trail
+		if containing == -1 or (containing != -1 and containing in current_trail):
+			trail = current_trail
 	
 	if not trail:
+		push_warning("Trail could not be built. Returning an empty array.")
+		return []
+	
+	return trail
+
+
+
+## Best used for kinetic VNs in combination with DIISIS' linearize option.
+## [br]Nonlinear VNs get kinda nonsense values
+func _get_game_progress() -> float:
+	var trail : Array = get_page_trail(0, page_index)
+	
+	if trail.is_empty():
 		return 0.0
 	
 	var calc_lines = page_data.get(page_index).get("lines")
@@ -472,13 +539,18 @@ func _get_game_progress() -> float:
 	
 	var dialine_progress := 0.0
 	if line_reader:
-		if line_reader.line_type == DIISIS.LineType.Text and line_reader._dialog_lines.size() > 0:
+		if line_reader.line_type == DIISIS.LineType.TEXT and line_reader._dialog_lines.size() > 0:
 			dialine_progress = float(line_reader._dialog_line_index) / float(line_reader._dialog_lines.size())
 	
 	return page_progress + (line_progress / float(trail_size)) + ((dialine_progress / float(line_count_on_page)) / float(trail_size))
 
 
-func get_line_type(address:String) -> DIISIS.LineType:
+func get_line_type(page : int, line : int) -> DIISIS.LineType:
+	return get_line_type_by_address(str(page, ".", line))
+	
+
+
+func get_line_type_by_address(address:String) -> DIISIS.LineType:
 	return int(get_line_data(address).get("line_type")) as DIISIS.LineType
 
 
@@ -509,8 +581,34 @@ func get_line_data(address:String) -> Dictionary:
 	return page_data.get(prev_page).get("lines")[prev_line]
 
 
+func _get_stitched_dialines(id : String) -> String:
+	var translated := ""
+	var dialine_translation := tr(id + ":0")
+	var has_dialine_split = dialine_translation != (id + ":0")
+	if dialine_split_detection == DialineSplitDetection.DISABLED:
+		has_dialine_split = false
+	if has_dialine_split:
+		var parts := []
+		var i := 0
+		while has_dialine_split:
+			var dialine_key := (id + ":%s" % i)
+			dialine_translation = tr(id + ":%s" % i)
+			has_dialine_split = dialine_translation != dialine_key
+			if not has_dialine_split or dialine_translation.is_empty():
+				break
+			i += 1
+			parts.append(dialine_translation)
+			
+		translated = "[]>".join(parts)
+		translated = str("[]>", translated)
+	return translated
+
+
 func get_text(id:String, keep_as_l10n_key := false) -> String:
 	var translated := tr(id)
+	if not _get_stitched_dialines(id).is_empty() and dialine_split_detection == DialineSplitDetection.DYNAMIC:
+		translated = _get_stitched_dialines(id)
+	
 	if translated == id: # means we don't have a translation set up
 		return text_data.get(id, "")
 	if keep_as_l10n_key: # useful for choice labels etc
@@ -527,10 +625,8 @@ func get_previous_address_line_type() -> DIISIS.LineType:
 	var prev_page = parts[0]
 	var prev_line = parts[1]
 	
-	return get_line_type(previous_address)
+	return get_line_type_by_address(previous_address)
 
-
-var region_end : String
 
 ## Returns a dictionary with the following keys:
 ## [br] - [code]actors[/code]: An [Array] containing the keys of all speakers within this region.
@@ -558,13 +654,6 @@ func get_region_end() -> String:
 	return get_region().get("region_end", "")
 
 
-func get_line_type_by_address(address:String) -> DIISIS.LineType:
-	var parts = DiisisEditorUtil.get_split_address(address)
-	var prev_page = parts[0]
-	var prev_line = parts[1]
-	
-	return int(page_data.get(prev_page).get("lines")[prev_line].get("line_type"))
-
 
 
 
@@ -575,15 +664,15 @@ func _get_rollback() -> int:
 	var lookback := 1
 	var max_lookback := address_trail_index
 	while lookback <= max_lookback:
-		var line_type : DIISIS.LineType = get_line_type(address_trail[address_trail_index - lookback])
+		var line_type : DIISIS.LineType = get_line_type_by_address(address_trail[address_trail_index - lookback])
 		
-		if line_type == DIISIS.LineType.Choice and block_rollback_on_choices:
+		if line_type == DIISIS.LineType.CHOICE and block_rollback_on_choices:
 			ParserEvents.rollback_declined.emit(RollbackDeclineReason.HIT_CHOICE)
 			return 0
-		if line_type == DIISIS.LineType.Folder and block_rollback_on_folders:
+		if line_type == DIISIS.LineType.FOLDER and block_rollback_on_folders:
 			ParserEvents.rollback_declined.emit(RollbackDeclineReason.HIT_FOLDER)
 			return 0
-		if line_type == DIISIS.LineType.Text:
+		if line_type == DIISIS.LineType.TEXT:
 			return -lookback
 		
 		lookback += 1
@@ -598,7 +687,7 @@ func rollback():
 		ParserEvents.rollback_declined.emit(RollbackDeclineReason.BEGINNING)
 		trail_shift = 0
 	
-	if line_reader._attempt_read_previous_dialine() and line_reader.line_type == DIISIS.LineType.Text:
+	if line_reader._attempt_read_previous_dialine() and line_reader.line_type == DIISIS.LineType.TEXT:
 		var subaddr = line_reader.get_subaddress_arr()
 		ParserEvents.rollback_accepted.emit(subaddr[0], subaddr[1], subaddr[2])
 		return
@@ -606,9 +695,11 @@ func rollback():
 	var instruction_stack := []
 	var instruction_finder := 0
 	while instruction_finder > trail_shift:
+		if address_trail_index + instruction_finder >= address_trail.size():
+			break
 		# build instruction stack
 		var address_type = get_line_type_by_address(address_trail[address_trail_index + instruction_finder])
-		if address_type == DIISIS.LineType.Instruction:
+		if address_type == DIISIS.LineType.INSTRUCTION:
 			var address_content = get_line_content(address_trail[address_trail_index + instruction_finder])
 			instruction_stack.append(address_content)
 		instruction_finder -= 1
@@ -624,7 +715,7 @@ func rollback():
 	await get_tree().process_frame
 	address_trail_index += trail_shift
 	if address_trail_index >= address_trail.size():
-		address_trail_index = address_trail.size() - 1
+		address_trail_index = max(address_trail.size() - 1, 0)
 	var previous_address = address_trail[address_trail_index]
 	var parts = DiisisEditorUtil.get_split_address(previous_address)
 	var prev_page = parts[0]
@@ -653,8 +744,6 @@ func rollback():
 	address_trail_index = address_trail.size() - 1
 	address_trail.resize(address_trail_index + 1)
 
-var page_id : String
-var line_id : String
 
 func read_line(index: int):
 	if lines.size() == 0:
@@ -668,23 +757,24 @@ func read_line(index: int):
 	
 	line_index = index
 	address_trail_index += 1
-
-		
-	var new_address := str(page_index, ".", line_index)
-
-	address_trail.append(new_address)
+	
+	terminated_line_index = -1
+	terminated_page_index = -1
 	
 	var new_region_end = get_region_end()
-	if new_region_end != region_end:
+	if new_region_end != _region_end:
 		ParserEvents.region_changed.emit()
-	region_end = new_region_end
+	_region_end = new_region_end
 	
 	var line_data : Dictionary = lines[index]
 	line_id = line_data.get("id", "")
-	emit_signal("read_new_line", line_data)
+	emit_signal("line_started", line_data)
 	
 
 func read_next_line(finished_line_index: int):
+	if page_index == terminated_page_index and finished_line_index == terminated_line_index:
+		return
+	
 	if loopback_trigger_page == page_index and loopback_trigger_line == finished_line_index:
 		loopback_trigger_line = -1
 		loopback_trigger_page = -1
@@ -698,9 +788,7 @@ func read_next_line(finished_line_index: int):
 		
 	if finished_line_index >= max_line_index_on_page:
 		if is_terminating(page_index):
-			ParserEvents.page_finished.emit(page_index)
-			ParserEvents.page_terminated.emit(page_index)
-			emit_signal("page_terminated", page_index)
+			terminate()
 		else:
 			var next = int(page_data.get(page_index).get("next"))
 			if page_data.keys().has(next):
@@ -708,16 +796,27 @@ func read_next_line(finished_line_index: int):
 				ParserEvents.page_finished.emit(page_index)
 				read_page(next)
 			else:
-				emit_signal("page_terminated", page_index)
-				ParserEvents.page_finished.emit(page_index)
-				ParserEvents.page_terminated.emit(page_index)
+				terminate()
 				push_warning(str("tried to read non-existent page ", next, " after non-terminating page ", page_index))
 		return
 	
 	read_line(finished_line_index + 1)
 
+
+## Call this to terminate early before the end of a page.
+func terminate():
+	if not is_active():
+		return
+	terminated_line_index = line_index
+	terminated_page_index = page_index
+	page_terminated.emit(page_index)
+	ParserEvents.page_finished.emit(page_index)
+	ParserEvents.page_terminated.emit(page_index)
+
+
 func is_terminating(page_index:int) -> bool:
 	return bool(page_data.get(page_index).get("terminate"))
+
 
 func get_next(page_index:int) -> int:
 	if is_terminating(page_index):
@@ -787,10 +886,13 @@ func serialize() -> Dictionary:
 	result["Parser.max_line_index_on_page"] = max_line_index_on_page
 	result["Parser.page_index"] = page_index
 	result["Parser.line_index"] = line_index
+	result["Parser.terminated_page_index"] = terminated_page_index
+	result["Parser.terminated_line_index"] = terminated_line_index
 	result["Parser.history"] = history
 	result["Parser.line_reader"] = line_reader._serialize()
 	result["Parser.game_progress"] = _get_game_progress()
 	result["Parser.selected_choices"] = selected_choices
+	result["Parser.presented_choices"] = presented_choices
 	result["address_trail"] = address_trail
 	result["address_trail_index"] = address_trail_index
 	
@@ -799,6 +901,7 @@ func serialize() -> Dictionary:
 func deserialize(data: Dictionary):
 	lines = data.get("Parser.lines")
 	selected_choices = data.get("Parser.selected_choices")
+	presented_choices = data.get("Parser.presented_choices")
 	max_line_index_on_page = int(data.get("Parser.max_line_index_on_page"))
 	
 	address_trail_index = data.get("address_trail_index")
@@ -806,6 +909,8 @@ func deserialize(data: Dictionary):
 	
 	page_index = int(data.get("Parser.page_index", 0))
 	line_index = int(data.get("Parser.line_index", 0))
+	terminated_page_index = int(data.get("Parser.terminated_page_index", terminated_page_index))
+	terminated_line_index = int(data.get("Parser.terminated_line_index", terminated_line_index))
 	apply_facts(data.get("Parser.facts", {}))
 	history = data.get("Parser.history", [])
 	var line_reader_data : Dictionary = data.get("Parser.line_reader", {})
@@ -862,16 +967,6 @@ func load_parser_state(save_dir_name: String, pause_after_load:=false) -> Dictio
 	
 	return data.get("Custom", {})
 
-func _str_to_typed(value:String, type:int):
-	match type:
-		TYPE_FLOAT:
-			return float(value)
-		TYPE_INT:
-			return int(value)
-		TYPE_BOOL:
-			var cast : bool = true if value == "true" else false
-			return cast
-	return String(value)
 
 ## After you call a function from LineReader that returns [code]true[/code], [Parser] and [LineReader] will be in a suspended state, waiting to continue until this function is called.
 ## Call this from anywhere to continue reading the script when such a function is done.
@@ -888,6 +983,7 @@ func function_acceded():
 
 func get_next_line_data() -> Dictionary:
 	return _get_next_line_data_custom(line_index, page_data.get(page_index, {}))
+
 
 func _get_next_line_data_custom(from_line:int, local_page_data:Dictionary) -> Dictionary:
 	var page_lines : Array = local_page_data.get("lines", [])
@@ -929,6 +1025,7 @@ func _get_next_line_data_custom(from_line:int, local_page_data:Dictionary) -> Di
 	
 	return _get_next_line_data_custom(0, page_data_to_visit_next)
 
+
 func _ensure_actor_dir_exists(parent_dir : String):
 	var access = DirAccess.open(parent_dir)
 	var actor_dir := str(parent_dir, "/actors")
@@ -942,9 +1039,47 @@ func _save_actor_config(dir : String):
 		var res_path := str(dir, "/actors/", actor, ".tres")
 		ResourceSaver.save(line_reader.actor_config.get(actor), res_path)
 
+
 func _load_actor_config(dir:String):
 	_ensure_actor_dir_exists(dir)
 	for actor in line_reader.actor_config.keys():
 		var res_path := str(dir, "/actors/", actor, ".tres")
 		var res = ResourceLoader.load(res_path)
 		line_reader.actor_config[actor] = res
+
+
+func is_active() -> bool:
+	if paused:
+		return false
+	if line_reader:
+		if line_reader.terminated:
+			return false
+	if not line_reader:
+		return false
+	return true
+
+
+func has_fact(fact_name : String) -> bool:
+	return facts.has(fact_name)
+
+
+func get_next_natural_line_address(
+	from_page : int,
+	from_line : int,
+	for_type : DIISISGlobal.LineType = DIISISGlobal.LineType.TEXT) -> String:
+	var trail := get_page_trail(from_page)
+	for page : int in trail:
+		for line in range(
+			(from_line if page == from_page else 0),
+			get_line_count(page)
+		):
+			var line_type : DIISIS.LineType = get_line_type(page, line)
+			if line_type == for_type:
+				return str(page, ".", line)
+	
+	push_warning("Couldn't find next natural line address from %s.%s" % [from_page, from_line])
+	return str(from_page, ".", from_line)
+
+
+func get_line_count(page : int) -> int:
+	return page_data.get(page, {}).get("lines", []).size()

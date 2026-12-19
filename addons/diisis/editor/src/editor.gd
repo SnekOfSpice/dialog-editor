@@ -4,15 +4,13 @@ class_name DiisisEditor
 
 
 enum PageView {
-	Full,
-	Truncated,
-	Minimal
+	FULL,
+	TRUNCATED,
+	MINIMAL,
 }
 
 signal request_template_setup(template_id : int)
 
-signal scale_editor_up()
-signal scale_editor_down()
 signal open_new_file()
 #signal save_path_set(active_dir:String, active_file_name:String)
 signal save_path_set(path:String)
@@ -33,8 +31,7 @@ var undo_redo_count_at_last_save := 0
 var no_refresh_after_save := false
 
 var undo_redo = UndoRedo.new()
-var core:Control
-var page_container:Control
+var arg_hint : DIISISArgHint
 
 var content_scale := 1.0
 
@@ -76,14 +73,14 @@ var was_playing_scene := false
 
 
 func get_current_page() -> Page:
-	if page_container.get_child_count() > 0:
-		if page_container.get_child(0) is Page:
-			return page_container.get_child(0)
+	if %PageContainer.get_child_count() > 0:
+		if %PageContainer.get_child(0) is Page:
+			return %PageContainer.get_child(0)
 	return null
 
 
 func refresh_text():
-	var goto_has_focus : bool = find_child("GoTo").address_bar_has_focus()
+	var goto_has_focus : bool = %GoTo.address_bar_has_focus()
 	
 	var page := get_current_page()
 	if not page:
@@ -91,18 +88,18 @@ func refresh_text():
 	
 	for line : Line in page.lines.get_children():
 		if line.line_type in [
-				DIISIS.LineType.Text,
+				DIISIS.LineType.TEXT,
 			]:
 			line.refresh_text()
 	
 	
 	await get_tree().process_frame
 	if goto_has_focus:
-		find_child("GoTo")._address_bar_grab_focus()
+		%GoTo.address_bar_grab_focus()
 
 
 func refresh(serialize_before_load:=true, fragile:=false):
-	var goto_has_focus : bool = find_child("GoTo").address_bar_has_focus()
+	var goto_has_focus : bool = %GoTo.address_bar_has_focus()
 	var cpn:int
 	if get_current_page():
 		cpn = get_current_page().number
@@ -119,9 +116,14 @@ func refresh(serialize_before_load:=true, fragile:=false):
 	
 	await get_tree().process_frame
 	if goto_has_focus:
-		find_child("GoTo")._address_bar_grab_focus()
+		%GoTo.address_bar_grab_focus()
+
+const DEFAULT_THEME := "res://addons/diisis/editor/visuals/theme/amber_cherryblossom.tres"
 
 
+func _ready() -> void:
+	if get_parent() == get_tree().root:
+		init(ProjectSettings.get_setting("diisis/project/file/path"))
 
 func init(active_file_path:="") -> void:
 	Pages.editor = self
@@ -133,8 +135,6 @@ func init(active_file_path:="") -> void:
 	Pages.clear()
 	DiisisEditorActions.clear()
 	opening = true
-	core = find_child("Core")
-	page_container = core.find_child("PageContainer")
 	
 	Pages.connect("pages_modified", update_controls)
 	
@@ -146,30 +146,39 @@ func init(active_file_path:="") -> void:
 	update_controls()
 	
 	%GoTo.init()
+	%UpdatingAnchor.hide()
 	
-	var text_size_button : OptionButton = %TextSizeButton
-	text_size_button.clear()
+	arg_hint = %ArgHint
+	if DiisisEditorUtil.embedded:
+		arg_hint_window = Window.new()
+		arg_hint_window.visible = false
+		arg_hint_window.wrap_controls = true
+		arg_hint_window.borderless = true
+		#arg_hint_window.transient = false
+		arg_hint_window.always_on_top = false
+		arg_hint_window.unfocusable = true
+		#arg_hint_window.transparent = true
+		add_child(arg_hint_window)
+		
+		arg_hint.reparent(arg_hint_window, false)
 	
-	for s in Pages.FONT_SIZES:
-		text_size_button.add_item(str(s))
-	text_size_button.select(2)
 	
 	tree_entered.connect(on_tree_entered)
-	
-	core.visible = true
 	undo_redo.version_changed.connect(update_undo_redo_buttons)
 	
 	for popup : Window in $Popups.get_children():
 		popup.visible = false
 		popup.exclusive = DiisisEditorUtil.embedded
-		popup.always_on_top = not DiisisEditorUtil.embedded
+		popup.always_on_top = false
 		popup.wrap_controls = true
-		popup.transient = DiisisEditorUtil.embedded
+		popup.minimize_disabled = true
+		popup.transient = true
 		popup.popup_window = false
 		popup.initial_position = Window.WINDOW_INITIAL_POSITION_CENTER_SCREEN_WITH_MOUSE_FOCUS
 		popup.theme = theme
 		popup.close_requested.connect(save_preferences)
-		popup.add_to_group("diisis_scalable_popup")
+		popup.about_to_popup.connect(_scale_popup_children.bind(popup))
+		popup.size_changed.connect(_scale_popup_children.bind(popup))
 	
 	find_child("ShowErrorsButton").button_pressed = false
 	var file_item : PopupMenu = %File
@@ -184,36 +193,38 @@ func init(active_file_path:="") -> void:
 	file_item.add_submenu_node_item("Recent", recents_item)
 	update_recents_item()
 	file_item.add_separator()
-	file_item.add_item("Import    (Shift+I)", 6)
-	file_item.add_item("Export    (Shift+E)", 5)
+	file_item.add_item("Import    (Ctrl+Shift+I)", 6)
+	file_item.add_item("Export    (Ctrl+Shift+E)", 5)
 	file_item.add_item("Configure Regions...")
 	file_item.add_separator()
 	# nts those submenus have to be invisible otherwise they break for the first hover
 	
 	
-	file_item.add_item("Localization")
-	file_item.add_item("Open with Ctrl + ...")
-	file_item.set_item_disabled(file_item.item_count - 1, true)
+	file_item.add_item("Localization...")
 	
 	%Editor.set_item_disabled(0, DiisisEditorUtil.embedded)
-	%TextSizeButton.visible = not DiisisEditorUtil.embedded
+	hide_arg_hint()
 	
 	var utility_item : PopupMenu = %Utility
 	if Pages.silly:
 		utility_item.add_separator("Silly")
 		utility_item.add_submenu_node_item("Find in Library of Babel", %LibraryOfBabel)
-	utility_item.add_item("Open with Ctrl + ...")
-	utility_item.set_item_disabled(utility_item.item_count - 1, true)
 	
 	if DiisisEditorUtil.embedded:
 		%Setup.add_separator("Project")
 		%Setup.add_submenu_node_item("Templates", %TemplatesMenu)
-	%Setup.add_item("Open with Ctrl + ...")
-	%Setup.set_item_disabled(%Setup.item_count - 1, true)
 	
 	open_from_path(active_file_path)
 	
 	undo_redo.version_changed.connect(set.bind("altered_history", true))
+	
+	
+	if Pages.theme != DEFAULT_THEME:
+		if Pages.theme.is_empty():
+			theme = null
+		else:
+			theme = load(Pages.theme)
+	
 	
 	if not Pages.shader.is_empty():
 		var layer = CanvasLayer.new()
@@ -237,7 +248,6 @@ func init(active_file_path:="") -> void:
 		
 		await get_tree().process_frame
 		
-		
 		var d = DirAccess.remove_absolute("user://import_override_temp.json")
 		await get_tree().process_frame
 		load_page(0)
@@ -248,16 +258,12 @@ func init(active_file_path:="") -> void:
 		opening = false
 		Pages.ensure_line_reader_scripts()
 	
-	%EmbedHint.visible = DiisisEditorUtil.embedded
+	%FilePathLabel.visible = DiisisEditorUtil.embedded
 	if DiisisEditorUtil.embedded:
 		%UpdateAvailable.check_for_updates()
-		%SillyCompanionEmbedLabel.text = Pages.make_puppy() if Pages.silly else ""
+		_update_silly_companion()
 		if active_file_path.is_empty():
 			%FilePathLabel.text = DIISIS.UNSAVED_FILE_PATH
-	if not DiisisEditorUtil.embedded:
-		# CRITICAL do not touch this camera. i can't remember why we need it but the editor won't be visible without it lmao
-		var cam := Camera2D.new()
-		add_child(cam)
 	
 	var plugin := Engine.get_meta("DIISISPlugin")
 	if not DiisisEditorEventBus.quit.window_reload.is_connected(plugin.on_editor_window_reload_requested):
@@ -266,11 +272,43 @@ func init(active_file_path:="") -> void:
 		DiisisEditorEventBus.quit.new_file.connect(plugin.on_new_file_requested)
 	
 	save_to_recent_files(active_file_path)
+	
+	await get_tree().process_frame
+	%UpdateAvailable.check_for_updates()
+
+
+func _scale_popup_children(popup : Window) -> void:
+	popup.oversampling_override = 0.0
+	var editor_scale : float = (EditorInterface.get_editor_settings().get_setting("diisis/plugin/view/editor_scale"))
+	if editor_scale == 1.0:
+		return
+	for child in popup.get_children():
+		if child is Control:
+			child.pivot_offset_ratio = Vector2.ZERO
+			child.position = popup.size * 0.25
+			child.scale = Vector2.ONE * editor_scale
+			child.set_deferred("size", popup.size * (1.0 / editor_scale))
+			child.position = Vector2.ZERO
+			
+			# ok so fun story time
+			# - > child.custom_maximum_size = popup.size * (1.0 / editor_scale)
+			# the above line + a copy with child.custom_minimum_size possibly
+			# deep-killed windows once / or at least some really deep process
+			# that made everything super unresponsive
+			# like 6 minute shutdown sequence
+			# can't reload firefox tabs anymore deep
+			# so note to self: maybe be careful with doing shit with windows directly?
+			# maybe this didn't mesh well with wrap_controls?
 
 
 func on_tree_entered():
 	for c in get_tree().get_nodes_in_group("editor_popup_button"):
 		c.init()
+
+
+func _update_silly_companion() -> void:
+	%SillyCompanionEmbedLabel.text = Pages.make_puppy() if Pages.silly else ""
+	%SillyCompanionEmbedLabel.visible = Pages.silly
 
 
 func set_content_scale(factor:float):
@@ -283,6 +321,7 @@ func set_content_scale(factor:float):
 	for window : Window in $Popups.get_children():
 		window.content_scale_factor = content_scale
 
+
 func update_page_view(view:PageView):
 	Pages.editor_page_view = view
 	for node in get_tree().get_nodes_in_group("diisis_page_view_sensitive"):
@@ -291,19 +330,21 @@ func update_page_view(view:PageView):
 func load_page(number: int, discard_without_saving:=false):
 	if opening:
 		return
+	if Pages.show_updating_status:
+		%UpdatingAnchor.show()
+	
 	await get_tree().process_frame
 	number = clamp(number, 0, Pages.get_page_count() - 1)
-	for page in page_container.get_children():
+	for page in %PageContainer.get_children():
 		if not discard_without_saving:
 			page.save()
 	
 	var page_instance:Page
-	if page_container.get_child_count() == 0:
+	if %PageContainer.get_child_count() == 0:
 		page_instance = preload("res://addons/diisis/editor/src/page.tscn").instantiate()
-		page_container.add_child(page_instance)
-		Pages.apply_font_size_overrides(page_instance)
+		%PageContainer.add_child(page_instance)
 	else:
-		page_instance = page_container.get_child(0)
+		page_instance = %PageContainer.get_child(0)
 	if not page_instance.is_connected("request_delete", request_delete_current_page):
 		page_instance.request_delete.connect(request_delete_current_page)
 	
@@ -317,7 +358,7 @@ func load_page(number: int, discard_without_saving:=false):
 
 
 func get_selected_line_type() -> int:
-	var line_type:=DIISIS.LineType.Text
+	var line_type:=DIISIS.LineType.TEXT
 	
 	for button in find_child("LineTypes").get_children():
 		if not button is LineTypeButton:
@@ -338,7 +379,7 @@ func select_line_type(line_type:int):
 
 
 func get_selected_page_view() -> PageView:
-	var view:=PageView.Full
+	var view:=PageView.FULL
 	
 	for button : PageViewButton in find_child("ViewTypesButtonContainer").get_children():
 		if button.button_pressed:
@@ -440,7 +481,7 @@ func _shortcut_input(event):
 					else:
 						get_current_page().set_editing_page_key(true)
 				KEY_G:
-					find_child("GoTo").toggle_active()
+					%GoTo.toggle_active()
 				KEY_N:
 					try_new_file()
 				KEY_S:
@@ -456,7 +497,8 @@ func _shortcut_input(event):
 					else:
 						open_window_by_string("TextSearchPopup")
 				KEY_T:
-					open_popup($Popups.get_node("MovePagePopup"))
+					if not event.shift_pressed:
+						open_popup($Popups.get_node("MovePagePopup"))
 				KEY_D:
 					open_popup($Popups.get_node("StringkitWindow"))
 				KEY_H:
@@ -480,17 +522,13 @@ func _shortcut_input(event):
 				#KEY_A:
 					#add_line_to_end_of_page()
 				KEY_1:
-					select_line_type(DIISIS.LineType.Text)
+					select_line_type(DIISIS.LineType.TEXT)
 				KEY_2:
-					select_line_type(DIISIS.LineType.Choice)
+					select_line_type(DIISIS.LineType.CHOICE)
 				KEY_3:
-					select_line_type(DIISIS.LineType.Instruction)
+					select_line_type(DIISIS.LineType.INSTRUCTION)
 				KEY_4:
-					select_line_type(DIISIS.LineType.Folder)
-				KEY_MINUS:
-					emit_signal("scale_editor_down")
-				KEY_PLUS:
-					emit_signal("scale_editor_up")
+					select_line_type(DIISIS.LineType.FOLDER)
 		if event.is_alt_pressed():
 			match event.key_label:
 				KEY_LEFT, KEY_A:
@@ -511,14 +549,18 @@ func _shortcut_input(event):
 				
 	
 func update_controls():
+	if Pages.show_updating_status:
+		%UpdatingAnchor.show()
+		await RenderingServer.frame_post_draw
+	
 	var current_page := get_current_page()
 	if not current_page:
 		await get_tree().process_frame
 		if not current_page:
 			#var page_instance:Page
-			#if page_container.get_child_count() == 0:
+			#if %PageContainer.get_child_count() == 0:
 				#page_instance = _page.instantiate()
-				#page_container.add_child(page_instance)
+				#%PageContainer.add_child(page_instance)
 #
 			#if not page_instance.is_connected("request_delete", request_delete_current_page):
 					#page_instance.request_delete.connect(request_delete_current_page)
@@ -527,11 +569,14 @@ func update_controls():
 	find_child("Prev").disabled = current_page.number <= 0
 	find_child("Next").disabled = current_page.number >= Pages.get_page_count() - 1
 	find_child("Last").disabled = current_page.number >= Pages.get_page_count() - 1
-	find_child("GoTo").set_current_page_count(str(current_page.number))
-	find_child("GoTo").set_page_count(str(Pages.get_page_count() - 1))
+	%GoTo.set_current_page_count(str(current_page.number))
+	%GoTo.set_page_count(str(Pages.get_page_count() - 1))
 	
 	await get_tree().process_frame
 	current_page.update()
+	#await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	%UpdatingAnchor.hide()
 
 func get_current_page_number() -> int:
 	if not get_current_page():
@@ -834,8 +879,6 @@ func open_from_path(path:String):
 			button.pressed.connect(update_page_view.bind(button.page_view))
 	
 	await get_tree().process_frame
-	set_text_size(Pages.editor_text_size_id)
-	%TextSizeButton.select(Pages.editor_text_size_id)
 	update_page_view(Pages.editor_page_view)
 	
 	await get_tree().process_frame
@@ -861,14 +904,15 @@ func request_load_page(number:int, action_message:=""):
 	request_go_to_address(str(number), action_message)
 
 func notify(message:String, duration:=5.0):
-	var notification = load("res://addons/diisis/editor/src/editor_notification.tscn").instantiate()
+	var notification : DIISISEditorNotification = load("res://addons/diisis/editor/src/editor_notification.tscn").instantiate()
 	%NotificationContainer.add_child(notification)
 	%NotificationContainer.move_child(notification, 0)
 	notification.init(message, duration)
-	Pages.apply_font_size_overrides(notification)
+
 
 func _on_add_line_button_pressed() -> void:
 	add_line_to_end_of_page()
+
 
 func add_line_to_end_of_page(data:={}):
 	undo_redo.create_action("Add Line")
@@ -887,7 +931,7 @@ func update_error_text_box():
 	var invalid_instructions : String = Pages.get_all_invalid_instructions()
 	error_text_box.text = ""
 	if not error_text_box.text.is_empty() and Pages.evaluator_paths.is_empty():
-		error_text_box.text += "Function errors are present but no evaluating LineReader has been defined. Consider defining one in [url=open-HandlerWindow-1]Setup > Functions & Variables[/url]. "
+		error_text_box.text += "Function errors are present but no evaluating LineReader has been defined. Consider defining one in [url=open-HandlerWindow-1]Setup > Functions & Parameters[/url]. "
 	
 	error_text_box.text += invalid_instructions
 	error_text_box.text += Pages.get_all_invalid_address_pointers()
@@ -1015,10 +1059,9 @@ var has_unsaved_changes:bool:
 func _on_editor_id_pressed(id: int) -> void:
 	match id:
 		0:
-			
 			try_reload_editor_window()
 		1:
-			open_window_by_string("PunctuationRulesWindow")
+			step_through_pages()
 		3:
 			# config
 			open_window_by_string("FileConfigPopup")
@@ -1068,12 +1111,17 @@ func _on_utility_id_pressed(id: int) -> void:
 			popup_accept_dialogue(dialog_text, "Word & Character Count")
 		1: 
 			open_window_by_string("TextSearchPopup")
-		2:
-			open_window_by_string("IngestionActorSetupWindow")
 		3:
-			step_through_pages()
+			open_window_by_string("PunctuationRulesWindow")
 		4:
 			open_window_by_string("ActorSearchWindow")
+		7:
+			open_window_by_string("MassTextPrettificationWindow")
+		8:
+			refresh()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			await Pages.bake_readable_text_ids()
 
 
 func _on_setup_id_pressed(id: int) -> void:
@@ -1091,46 +1139,71 @@ func _on_setup_id_pressed(id: int) -> void:
 				notify("No pages in file.") # popup relies on there being pages
 				return
 			open_popup($Popups.get_node("MovePagePopup"))
+		7:
+			open_window_by_string("IngestionActorSetupWindow")
 		8:
 			open_window_by_string("DialogConfigWindow")
+		9:
+			open_window_by_string("SkillcheckSetupWindow")
 
 #endregion
-
 
 func request_arg_hint(text_box:Control):
 	if not (text_box is LineEdit or text_box is TextEdit):
 		push_error(str("Tried calling request_arg_hint with object of type ", text_box.get_class()))
 		return
 	
-	var caret_pos = Vector2i.ZERO
-	#if text_box is TextEdit:
-	caret_pos += Vector2i(text_box.get_caret_draw_pos())
+	var caret_pos : Vector2 = text_box.global_position
+	
+	if DiisisEditorUtil.embedded:
+		caret_pos += EditorInterface.get_base_control().get_screen_position()
+		#caret_pos = global_position.direction_to(text_box.global_position)
+		#caret_pos += get_current_page().get_scroll_value()
+		#caret_pos -= text_box.position
+		#caret_pos += text_box.position
+		#caret_pos -= text_box.global_position.direction_to(global_position)
 	
 	
+	if text_box is TextEdit:
+		caret_pos += Vector2(text_box.get_caret_draw_pos())# - caret_pos
+	#
+	#
 	if text_box is LineEdit:
+		#caret_pos = get_current_page().get_scroll_value()
 		caret_pos.x -= 50
-		caret_pos.x = text_box.get_theme_font("font").get_string_size(text_box.text.substr(0, text_box.get_caret_column())).x
-		#caret_pos.y += text_box.size.y
-		caret_pos.y += Vector2i(text_box.global_position).y
-	elif text_box is TextEdit:
-		caret_pos += Vector2i(text_box.global_position)
-	caret_pos *= content_scale
-	caret_pos += Vector2(0, 10) * content_scale
+		caret_pos.x += text_box.get_theme_font("font").get_string_size(text_box.text.substr(0, text_box.get_caret_column())).x
+		caret_pos.y += text_box.size.y
+	
+	
 	
 	_place_arg_hint(caret_pos)
 	
 	text_box.set_caret_column(text_box.get_caret_column())
 	text_box.call_deferred("grab_focus")
 
+var arg_hint_window : Window
+
 func _place_arg_hint(at:Vector2):
-	(find_child("ArgHint") as DIISISArgHint).position = Vector2i(at)
+	if DiisisEditorUtil.embedded:
+		arg_hint_window.popup()
+		arg_hint_window.position = Vector2i(at)
+	else:
+		arg_hint.global_position = Vector2i(at)
+
 
 func build_arg_hint(instruction_name:String, full_arg_text:String, caret_column:int, on_node : Control = null):
-	(find_child("ArgHint") as DIISISArgHint).build(instruction_name, full_arg_text, caret_column, on_node)
-	(find_child("ArgHint") as DIISISArgHint).popup()
+	arg_hint.build(instruction_name, full_arg_text, caret_column, on_node)
+	arg_hint.show()
+	if DiisisEditorUtil.embedded:
+		arg_hint_window.size = arg_hint.size
+		arg_hint.position = Vector2.ZERO
+		arg_hint_window.popup()
 
 func hide_arg_hint():
-	find_child("ArgHint").hide()
+	if DiisisEditorUtil.embedded:
+		arg_hint_window.hide()
+	else:
+		arg_hint.hide()
 
 func step_through_pages():
 	var next_page = get_current_page_number() + 1
@@ -1151,7 +1224,8 @@ func step_through_pages():
 
 
 func _on_funny_debug_button_pressed() -> void:
-	print(Pages.custom_method_stringkit_limiters)
+	Pages.bake_readable_text_ids()
+	#print(Pages.custom_method_stringkit_limiters)
 
 func _on_fd_export_locales_file_selected(path: String) -> void:
 	var l10n := {}
@@ -1274,14 +1348,6 @@ func _on_show_errors_button_toggled(toggled_on: bool) -> void:
 		
 
 
-func _on_text_size_button_item_selected(index: int) -> void:
-	set_text_size(index)
-	
-func set_text_size(size_index:int):
-	Pages.editor_text_size_id = size_index
-	var label_size = Pages.FONT_SIZES[size_index]
-	Pages.set_size_override(Pages.get_editor_window(), label_size)
-
 
 func popup_ingest_file_dialog(context:Array):
 	ingest_context = context
@@ -1324,8 +1390,9 @@ func popup_confirm_dialogue(rich_text:="", title:="", confirm_callable:=Callable
 	dialog.content_scale_factor = content_scale
 	if not title.is_empty():
 		dialog.title = title
-	Pages.apply_font_size_overrides(dialog)
 	return dialog
+
+
 func popup_accept_dialogue(rich_text:="", title:="", at:=Vector2.ZERO) -> RichTextAcceptDialog:
 	var dialog = preload("res://addons/diisis/editor/src/rich_text_accept_dialog.tscn").instantiate()
 	$Popups.add_child(dialog)
@@ -1339,7 +1406,6 @@ func popup_accept_dialogue(rich_text:="", title:="", at:=Vector2.ZERO) -> RichTe
 		dialog.position = at
 	if Pages.silly:
 		dialog.ok_button_text = Pages.make_puppy()
-	Pages.apply_font_size_overrides(dialog)
 	return dialog
 
 # returns true if the prompt got opened
@@ -1357,11 +1423,11 @@ func try_prompt_fact_deletion_confirmation(address:String, delete_callable:Calla
 	var text := ""
 	var object_type_str : String
 	match DiisisEditorUtil.get_address_depth(address):
-		DiisisEditorUtil.AddressDepth.Page:
+		DiisisEditorUtil.AddressDepth.PAGE:
 			object_type_str = "Page"
-		DiisisEditorUtil.AddressDepth.Line:
+		DiisisEditorUtil.AddressDepth.LINE:
 			object_type_str = "Line"
-		DiisisEditorUtil.AddressDepth.ChoiceItem:
+		DiisisEditorUtil.AddressDepth.CHOICE_ITEM:
 			object_type_str = "Choice"
 	
 	var page_text := ""
@@ -1369,11 +1435,11 @@ func try_prompt_fact_deletion_confirmation(address:String, delete_callable:Calla
 	var choice_text := ""
 	for address_in_payload in fact_data.keys():
 		for fact : Dictionary in fact_data.get(address_in_payload).values():
-			if DiisisEditorUtil.get_address_depth(address_in_payload) == DiisisEditorUtil.AddressDepth.Page:
+			if DiisisEditorUtil.get_address_depth(address_in_payload) == DiisisEditorUtil.AddressDepth.PAGE:
 				page_text += str("    ", address_in_payload, ": ", fact.get("fact_name"), ": ", fact.get("fact_value"), "\n")
-			if DiisisEditorUtil.get_address_depth(address_in_payload) == DiisisEditorUtil.AddressDepth.Line:
+			if DiisisEditorUtil.get_address_depth(address_in_payload) == DiisisEditorUtil.AddressDepth.LINE:
 				line_text += str("    ", address_in_payload, ": ", fact.get("fact_name"), ": ", fact.get("fact_value"), "\n")
-			if DiisisEditorUtil.get_address_depth(address_in_payload) == DiisisEditorUtil.AddressDepth.ChoiceItem:
+			if DiisisEditorUtil.get_address_depth(address_in_payload) == DiisisEditorUtil.AddressDepth.CHOICE_ITEM:
 				choice_text += str("    ", address_in_payload, ": ", fact.get("fact_name"), ": ", fact.get("fact_value"), "\n")
 	
 	if not page_text.is_empty(): page_text = "  = In Page:\n" + page_text
@@ -1397,7 +1463,7 @@ func try_prompt_fact_deletion_confirmation(address:String, delete_callable:Calla
 
 func _on_handler_window_close_requested() -> void:
 	await get_tree().process_frame
-	Pages.update_all_compliances()
+	#Pages.update_all_compliances()
 	await get_tree().process_frame
 	refresh()
 
@@ -1494,7 +1560,7 @@ func _on_templates_menu_id_pressed(id: int) -> void:
 
 func _on_active_path_set(path : String):
 	%FilePathLabel.text = path
-	%SillyCompanionEmbedLabel.text = Pages.make_puppy() if Pages.silly else ""
+	_update_silly_companion()
 
 
 func update_recents_item():
@@ -1518,8 +1584,8 @@ func save_preferences():
 	var plugin := Engine.get_meta("DIISISPlugin")
 	if not plugin._embedded:
 		if is_instance_valid(plugin.dia_editor_window):
-			if is_instance_valid(plugin.dia_editor_window.editor_window):
-				config.set_value("editor", "content_scale", plugin.dia_editor_window.editor_window.content_scale_factor)
+			#if is_instance_valid(plugin.dia_editor_window.editor_window):
+				#config.set_value("editor", "content_scale", plugin.dia_editor_window.editor_window.content_scale_factor)
 			config.set_value("editor", "size", plugin.dia_editor_window.size)
 			config.set_value("editor", "position", plugin.dia_editor_window.position)
 			config.set_value("editor", "mode", plugin.dia_editor_window.mode)
@@ -1546,6 +1612,10 @@ func _load_preferences():
 		dia_editor_window.size = config.get_value("editor", "size", dia_editor_window.size)
 		dia_editor_window.position = config.get_value("editor", "position", dia_editor_window.position)
 		dia_editor_window.mode = config.get_value("editor", "mode", dia_editor_window.mode)
-		
-		await get_tree().process_frame
-		dia_editor_window.update_content_scale(scale)
+
+
+func _on_updating_anchor_visibility_changed() -> void:
+	if Pages.silly:
+		%UpdatingPuppyLabel.text = Pages.make_puppy()
+	else:
+		%UpdatingPuppyLabel.text = ""

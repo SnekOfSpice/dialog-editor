@@ -4,17 +4,26 @@ class_name TextContent
 
 signal drop_focus()
 
+const ID_CAPITALIZE := 0
+const ID_WHITESPACE := 1
+const ID_PUNCTUATION := 2
+const ID_SKILLCHECK_INDENT := 3
+const ID_TEXT_ID := 5
+const ID_LOCK := 7
+var submenu_offset := 0
+
+
 const WORD_SEPARATORS :=  ["[", "]", "{", "}", ">", "<", ".", ",", "|", " ", ":", ";", "#", "*", "+", "~", "'"]
 const BBCODE_TAGS := ["b", "i", "u", "s", "img", "url", "font_size", "font", "rainbow", "pulse", "wave", "tornado", "shake", "fade", "code", "char", "center", "left", "right", "color", "bgcolor", "fgcolor", "outline_size", "outline_color"]
 const BBCODE_TAGS_WITH_EQUALS_PARAMETER := ["url", "font_size", "font","char", "color", "bgcolor", "fgcolor", "outline_size", "outline_color"]
 const BBCODE_TAGS_WITH_ARGUMENTS := [
-
-"rainbow",
-"pulse",
-"wave",
-"tornado",
-"shake",
-"fade",]
+	"rainbow",
+	"pulse",
+	"wave",
+	"tornado",
+	"shake",
+	"fade",
+]
 
 var active_actors := [] # list of character names
 
@@ -83,7 +92,9 @@ func init() -> void:
 	text_actions.add_item("Neaten Whitespace", ID_WHITESPACE)
 	text_actions.set_item_tooltip(ID_WHITESPACE + submenu_offset + 1, Pages.TOOLTIP_NEATEN_WHITESPACE)
 	text_actions.add_item("Fix Punctuation", ID_PUNCTUATION)
-	text_actions.set_item_tooltip(ID_PUNCTUATION + submenu_offset + 1, Pages.TOOLTIP_NEATEN_WHITESPACE)
+	text_actions.set_item_tooltip(ID_PUNCTUATION + submenu_offset + 1, Pages.TOOLTIP_FIX_PUNCTUATION)
+	text_actions.add_item("Indent Skillchecks", ID_SKILLCHECK_INDENT)
+	text_actions.set_item_tooltip(ID_SKILLCHECK_INDENT + submenu_offset + 1, Pages.TOOLTIP_FIX_SKILLCHECK_INDENTATION)
 	text_actions.add_separator("Meta")
 	text_actions.add_item("Set Text ID...", ID_TEXT_ID)
 	text_actions.add_item("Lock", ID_LOCK)
@@ -98,12 +109,6 @@ func _populate_prepend_actors():
 	for actor in Pages.get_speakers():
 		actor_prepend_popup_menu.add_item(actor)
 
-const ID_CAPITALIZE := 0
-const ID_WHITESPACE := 1
-const ID_PUNCTUATION := 2
-const ID_TEXT_ID := 4
-const ID_LOCK := 6
-var submenu_offset := 0
 	
 func serialize() -> Dictionary:
 	if not text_id:
@@ -123,6 +128,7 @@ func serialize() -> Dictionary:
 func deserialize(data: Dictionary):
 	text_id = data.get("text_id", Pages.get_new_id())
 	text_box.text = Pages.get_text(text_id)
+	text_box.size.y = 0
 	if text_box.text.is_empty(): # compat
 		text_box.text = data.get("content", "")
 	active_actors = data.get("active_actors", [])
@@ -132,19 +138,19 @@ func deserialize(data: Dictionary):
 		text_actions.set_item_checked(ID_LOCK+submenu_offset, data.get("meta.locked", false))
 
 func set_page_view(view:DiisisEditor.PageView):
-	find_child("DialogSyntaxContainer").visible = view == DiisisEditor.PageView.Full
+	find_child("DialogSyntaxContainer").visible = view == DiisisEditor.PageView.FULL
 	if not text_box:
 		return
 	match view:
-		DiisisEditor.PageView.Full:
+		DiisisEditor.PageView.FULL:
 			text_box.custom_minimum_size.y = 100
 			text_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			text_box.scroll_fit_content_height = true
-		DiisisEditor.PageView.Truncated:
+		DiisisEditor.PageView.TRUNCATED:
 			text_box.custom_minimum_size.y = 25
 			text_box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			text_box.scroll_fit_content_height = true
-		DiisisEditor.PageView.Minimal:
+		DiisisEditor.PageView.MINIMAL:
 			text_box.custom_minimum_size.y = 25
 			text_box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			text_box.scroll_fit_content_height = false
@@ -229,6 +235,16 @@ func is_current_line_empty():
 	return text_box.get_line(text_box.get_caret_line()).is_empty()
 
 
+func _get_actor_in_current_dialine() -> String:
+	var text := text_box.get_line(text_box.get_caret_line())
+	text = text.trim_prefix("[]>")
+	text = text.split("{")[0]
+	text = text.split(":")[0]
+	if text in active_actors:
+		return text
+	return ""
+
+
 # CRITICAL
 # DON'T FORGET
 # to make this work, also give the correct things to text_box.code_completion_prefixes on startup!
@@ -270,6 +286,11 @@ func _on_text_box_caret_changed() -> void:
 			if a in DIISIS.CONTROL_SEQUENCES_WITH_COLON:
 				full_tag += ":"
 			full_tag += ">"
+			
+			if a == "skillcheck": # add newlines for this skillcheck
+				var current_actor = _get_actor_in_current_dialine()
+				full_tag += "\n[]>%s:\n[]>%s: " % [current_actor, current_actor]
+			
 			if a in DIISIS.CONTROL_SEQUENCES_WITH_CLOSING_TAG:
 				full_tag += "</%s>" % a
 			text_box.add_code_completion_option(CodeEdit.KIND_PLAIN_TEXT, a, full_tag)
@@ -294,6 +315,14 @@ func _on_text_box_caret_changed() -> void:
 		elif is_text_before_caret("name:") or is_text_before_caret("clname:"):
 			for fact in active_actors:
 				text_box.add_code_completion_option(CodeEdit.KIND_PLAIN_TEXT, fact, fact)
+		elif is_text_before_caret("skillcheck:"):
+			var skillcheck_options = []
+			if not Pages.stringkit_title_for_skillchecks.is_empty():
+				skillcheck_options = Pages.stringkits.get(
+					Pages.stringkit_title_for_skillchecks
+				)
+			for option : String in skillcheck_options:
+				text_box.add_code_completion_option(CodeEdit.KIND_PLAIN_TEXT, option, "%s," % option)
 		text_box.update_code_completion_options(true)
 	elif is_text_before_caret("&"):
 			for key : String in DIISIS.HTML_ENTITIES.keys():
@@ -367,7 +396,7 @@ func _on_text_box_caret_changed() -> void:
 func update_tag_hint():
 	index_all_tags()
 	update_inline_tag_prompt()
-	update_compliance_prompt()
+	#update_compliance_prompt()
 
 func update():
 	fill_active_actors()
@@ -434,6 +463,8 @@ func _on_text_box_focus_entered() -> void:
 	fill_active_actors()
 	if text_box.text.is_empty() and Pages.use_dialog_syntax:
 		prepare_line_for_text_insertion()
+	
+	update_inline_tag_prompt()
 
 
 func _on_text_box_text_changed() -> void:
@@ -512,6 +543,8 @@ func _on_text_actions_id_pressed(id: int) -> void:
 			text_box.text = Pages.neaten_whitespace(text_box.text)
 		ID_PUNCTUATION:
 			text_box.text = Pages.fix_punctuation(text_box.text)
+		ID_SKILLCHECK_INDENT:
+			text_box.text = Pages.fix_skillcheck_indentation(text_box.text).text
 		ID_TEXT_ID:
 			if not text_id:
 				text_id = Pages.get_new_id()
@@ -521,6 +554,7 @@ func _on_text_actions_id_pressed(id: int) -> void:
 			var text_actions : PopupMenu = find_child("Text Actions")
 			text_actions.set_item_checked(ID_LOCK+submenu_offset, not is_locked)
 			text_box.editable = is_locked
+
 
 func get_overall_compliance() -> String:
 	for compliance : String in get_compliances().values():
@@ -635,6 +669,42 @@ func get_compliances() -> Dictionary:
 		if not text_box.text.ends_with(">"):
 			compliances["Full Body Replacement Function"] = "text cannot end with anything other than >"
 	
+	if text_box.text.contains("<skillcheck:"):
+		var skillcheck_regex := RegEx.create_from_string("<skillcheck:\\s*\\w+,\\s*\\d+>")
+		var correct_skillcheck_count :int = skillcheck_regex.search_all(text_box.text).size()
+		var attempted_skillcheck_count : int = text_box.text.count("<skillcheck:")
+		if correct_skillcheck_count < attempted_skillcheck_count:
+			compliances["%s Malformatted Skillcheck(s)" % (attempted_skillcheck_count - correct_skillcheck_count)] = "Skillcheck should contain skill name and threshold value"
+		
+		if not Pages.stringkit_title_for_skillchecks.is_empty():
+			var invalid_skillcheck_names := []
+			var skillcheck_stringkit_regex := RegEx.create_from_string("<skillcheck:\\s*\\w+,")
+			for m : RegExMatch in skillcheck_stringkit_regex.search_all(text_box.text):
+				var entity_match : String  = m.strings[0]
+				var skillcheck_name := entity_match.trim_prefix("<skillcheck:").trim_suffix(",")
+				if not skillcheck_name in Pages.stringkits.get(Pages.stringkit_title_for_skillchecks):
+					invalid_skillcheck_names.append(skillcheck_name)
+			if invalid_skillcheck_names.size() > 0:
+				compliances["Invalid skillcheck arguments"] = "Skillcheck names %s are not valid under stringkit %s" %[
+					" ,".join(invalid_skillcheck_names),
+					Pages.stringkit_title_for_skillchecks,
+				]
+				
+	
+	for tag : String in DIISIS.CONTROL_SEQUENCES_WITH_CLOSING_TAG:
+		var closing_count : int = text_box.text.count("</%s>" % tag)
+		var opening_count : int = text_box.text.count("<%s" % tag)
+		#printt(tag, opening_count, closing_count)
+		if closing_count < opening_count:
+			compliances["Tag balance"] = "More open <%s> tags than closed tags." % tag
+		if closing_count > opening_count:
+			compliances["Tag balance"] = "More closed </%s> tags than opened tags." % tag
+	
+	var indent_error : Pages.IndentResult = Pages.fix_skillcheck_indentation(text_box.text)
+	compliances["Skillcheck nesting"] = indent_error.fail_string
+	
+	
+	
 	return compliances
 
 func index_all_tags():
@@ -716,6 +786,14 @@ func _on_text_box_gui_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if event.pressed and event.keycode == KEY_V and event.is_command_or_control_pressed() and event.shift_pressed:
 			_on_import_ingest_from_clipboard()
+		if event.pressed and event.keycode == KEY_T and event.is_command_or_control_pressed() and event.shift_pressed:
+			if event.alt_pressed:
+				print("a")
+				text_box.text = DIISIS.remove_leading_tabs(text_box.text)
+			else:
+				print("b")
+				_on_text_actions_id_pressed(ID_SKILLCHECK_INDENT)
+			
 	if event is InputEventMouseButton:
 		if event.is_command_or_control_pressed() and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			await get_tree().process_frame
@@ -761,7 +839,7 @@ func _on_import_ingest_from_clipboard() -> void:
 
 
 func _on_import_ingest_from_file() -> void:
-	var address = DiisisEditorUtil.get_address(self, DiisisEditorUtil.AddressDepth.Line)
+	var address = DiisisEditorUtil.get_address(self, DiisisEditorUtil.AddressDepth.LINE)
 	Pages.editor.popup_ingest_file_dialog([
 		address,
 		find_child("Ingest").build_payload()])

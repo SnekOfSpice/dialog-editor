@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://dvsaciv3t8qey"]
+[gd_scene format=3 uid="uid://dvsaciv3t8qey"]
 
 [ext_resource type="Script" uid="uid://c5vyvijg3vwh5" path="res://addons/diisis/editor/src/autoload_instruction_selector.gd" id="1_lk1xf"]
 
-[node name="AutoloadInstructionSelector" type="Control"]
+[node name="AutoloadInstructionSelector" type="Control" unique_id=688253550]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_lk1xf")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1395272727]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,17 +19,22 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
+[node name="RichTextLabel" type="RichTextLabel" parent="VBoxContainer" unique_id=2041995001]
+layout_mode = 2
+text = "Choose any number of autoloads to also be included in function hints!"
+fit_content = true
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1122565545]
 visible = false
 layout_mode = 2
 
-[node name="SaveButton" type="Button" parent="VBoxContainer/HBoxContainer"]
+[node name="SaveButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1840917375]
 layout_mode = 2
 text = "save"
 
-[node name="ResetButton" type="Button" parent="VBoxContainer/HBoxContainer"]
+[node name="ResetButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=579867058]
 layout_mode = 2
 text = "reset"
 
-[node name="Buttons" type="VBoxContainer" parent="VBoxContainer"]
+[node name="Buttons" type="VBoxContainer" parent="VBoxContainer" unique_id=2093100464]
 layout_mode = 2
