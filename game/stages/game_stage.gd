@@ -43,7 +43,7 @@ func _ready():
 	
 	
 	ParserEvents.page_terminated.connect(go_to_main_menu)
-	ParserEvents.instruction_started.connect(on_instruction_started)
+	ParserEvents.instruction_started.connect(_on_instruction_started)
 	
 	tree_exiting.connect(_on_tree_exit)
 	
@@ -215,7 +215,7 @@ func show_ui():
 func hide_ui():
 	%VNUI.visible = false
 
-func on_instruction_started(
+func _on_instruction_started(
 	_instruction_text : String,
 	_delay : float,
 ):

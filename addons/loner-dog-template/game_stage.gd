@@ -18,7 +18,10 @@ const PATH := "res://game/loner-dog-template/game_stage.tscn"
 
 var background : String = ""
 
+var block_about_new_actor_handling := false
 var hidden_ui_reset_target_override := -1
+var actor_by_portrait_index := {}
+var emit_insutrction_complete_on_cg_hide: bool
 
 @export_group("Devmode", "devmode_")
 @export var devmode_enabled := false
@@ -49,6 +52,9 @@ var screen_close_blocker := false
 
 var target_lod := 0.0
 var target_mix := 0.0
+var shock_tween
+var shock_enabled : bool
+var control_tween
 
 @onready var windows : Array = find_child("Windows").get_children()
 var last_body_label_target := 0
@@ -97,11 +103,11 @@ func _ready():
 	%DevModeLabel.visible = devmode_enabled
 	target_label_id_by_actor = get_default_targets()
 	
-	find_child("StartCover").visible = true
+	%StartCover.visible = true
 	ParserEvents.actor_name_changed.connect(on_actor_name_changed)
 	ParserEvents.actor_name_about_to_change.connect(on_actor_name_about_to_change)
 	ParserEvents.page_terminated.connect(go_to_main_menu)
-	ParserEvents.instruction_started.connect(on_instruction_started)
+	ParserEvents.instruction_started.connect(_on_instruction_started)
 	ParserEvents.line_started.connect(on_read_new_line)
 	ParserEvents.dialog_line_args_passed.connect(on_dialog_line_args_passed)
 	
@@ -112,7 +118,7 @@ func _ready():
 	line_reader.auto_continue_delay = Options.auto_continue_delay
 	
 	
-	tree_exiting.connect(on_tree_exit)
+	tree_exiting.connect(_on_tree_exit)
 	
 	hide_cg()
 	
@@ -125,22 +131,15 @@ func _ready():
 		Parser.reset_and_start()
 	
 	await get_tree().process_frame
-	find_child("StartCover").visible = false
+	%StartCover.visible = false
 	set_enable_dither(Options.enable_dither)
+
 
 func set_enable_dither(value:bool):
 	
 	find_child("DitherLayer").visible = value
 	find_child("DitherLayer2").visible = value
 	find_child("DitherColorCorrection").visible = value
-
-
-#var targets_by_subaddress := {}
-##var window_visibilities_by_subaddress := {}
-#func on_go_back_accepted(page:int, line:int, dialine:int):
-	#var targets = GoBackHandler.fetch_prev_from_subaddress(targets_by_subaddress, page, line, dialine)
-	#for actor in targets.keys():
-		#set_target_labels(actor, targets.get(actor), false)
 
 
 func get_window_visibilities() -> Dictionary:
@@ -161,6 +160,7 @@ func conditional_hide():
 				if next_data.get("content").get("name") in transitionable_function_names:
 					hide_ui()
 					break
+
 
 func on_read_new_line(_line_index:int):
 	if Parser.line_reader.line_type != DIISIS.LineType.INSTRUCTION:
@@ -185,19 +185,19 @@ func get_default_targets() -> Dictionary:
 	return result
 
 
-func on_tree_exit():
+func _on_tree_exit():
 	Game.game_stage = null
 
 
-func on_instruction_started(
+func _on_instruction_started(
 	_instruction_text : String,
 	_delay : float,
 ):
-	find_child("StartCover").visible = false
+	%StartCover.visible = false
 
 
 func show_start_cover():
-	find_child("StartCover").visible = true
+	%StartCover.visible = true
 
 
 func go_to_main_menu(_unused):
@@ -226,14 +226,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				var notification_popup = preload("res://game/systems/notification.tscn").instantiate()
 				var global_path := ProjectSettings.globalize_path(path)
 				var global_dir := global_path.substr(0, global_path.rfind("/"))
-				find_child("VNUIRoot").add_child(notification_popup)
+				%VNUIRoot.add_child(notification_popup)
 				notification_popup.init(str("Saved to [url=", global_dir, "]", global_path, "[/url]"))
 			if InputMap.action_has_event("toggle_auto_continue", event):
 				line_reader.auto_continue = not line_reader.auto_continue
 				Options.auto_continue = line_reader.auto_continue
 				Options.save_prefs()
 			if InputMap.action_has_event("toggle_ui", event):
-				if find_child("VNUI").visible:
+				if %VNUI.visible:
 					hide_ui()
 				else:
 					show_ui()
@@ -264,22 +264,21 @@ func attempt_advance(event:InputEvent):
 		if root.visible and emit_insutrction_complete_on_cg_hide:
 			hide_cg()
 			return
-	if not find_child("VNUI").visible:
+	if not %VNUI.visible:
 		return
 	line_reader.request_advance()
 
+
 func show_ui():
-	if is_instance_valid(find_child("VNUI")):
-		find_child("VNUI").visible = true
+	if is_instance_valid(%VNUI):
+		%VNUI.visible = true
+
 
 func hide_ui():
-	find_child("VNUI").visible = false
+	%VNUI.visible = false
+
 
 func set_cg(cg_name:String, fade_in_duration:float, cg_root:Control):
-	#if stylebox_cg:
-		#var ui1panel : PanelContainer = find_child("TextContainer1").find_child("Panel")
-		#ui1panel.add_theme_stylebox_override("panel", stylebox_cg)
-	
 	cg_root.modulate.a = 0.0 if cg_root.get_child_count() == 0 else 1.0
 	cg_root.visible = true
 	
@@ -402,12 +401,15 @@ func hide_portrait():
 		if container.use_portrait:
 			container.find_child("Portrait").visible = false
 
-func get_portrait_node(target_id) -> TextureRect:
+
+func get_portrait_node(target_id : int) -> TextureRect:
 	for container : SnuppyTextContainer in %TextContainers.get_children():
 		if container.target_id == target_id:
 			return container.find_child("Portrait")
 	return null
-func set_game_stage_portrait(target_id:int, actor:String):
+
+
+func set_game_stage_portrait(target_id : int, actor : String):
 	if actor in Parser.line_reader.blank_names:
 		var portrait := get_portrait_node(target_id)
 		if portrait:
@@ -418,7 +420,7 @@ func set_game_stage_portrait(target_id:int, actor:String):
 		portrait.texture = load("res://game/loner-dog-template/portraits/%s.png" % actor)
 		
 
-func on_actor_name_about_to_change(actor:String):
+func on_actor_name_about_to_change(actor : String):
 	if block_about_new_actor_handling:
 		block_about_new_actor_handling = false
 		return
@@ -426,8 +428,9 @@ func on_actor_name_about_to_change(actor:String):
 
 
 
-func set_callable_upon_blocker_clear(callable:Callable):
+func set_callable_upon_blocker_clear(callable : Callable):
 	callable_upon_blocker_clear = callable
+
 
 func serialize() -> Dictionary:
 	var result := {}
@@ -437,7 +440,7 @@ func serialize() -> Dictionary:
 	result["base_cg_offset"] = base_cg_offset
 	result["background"] = background
 	
-	result["start_cover_visible"] = find_child("StartCover").visible
+	result["start_cover_visible"] = %StartCover.visible
 	result["fade_out_lod"] = overlay_fade_out.get_material().get_shader_parameter("lod")
 	result["fade_out_mix_percentage"] = overlay_fade_out.get_material().get_shader_parameter("mix_percentage")
 	result["shock_enabled"] = shock_enabled
@@ -448,8 +451,6 @@ func serialize() -> Dictionary:
 	result["psychedelics"] = line_reader.psychedelics_enabled
 	result["portrait_visible"] = find_child("Portrait").visible
 	
-	#result["window_visibilities_by_subaddress"] = window_visibilities_by_subaddress
-	#result["target_label_history_by_subaddress"] = target_label_history_by_subaddress
 	result["are_words_being_spoken"] = are_words_being_spoken
 	result["actor_by_portrait_index"] = actor_by_portrait_index
 	
@@ -463,6 +464,7 @@ func serialize() -> Dictionary:
 	
 	return result
 
+
 func serialize_text_content(root:Control) -> Dictionary:
 	var result := {}
 	result["root_visible"] = root.visible
@@ -470,14 +472,16 @@ func serialize_text_content(root:Control) -> Dictionary:
 	result["body_text"] = root.find_child("BodyLabel").text
 	result["visible_characters"] = root.find_child("BodyLabel").visible_characters
 	return result
+
+
 func deserialize_text_content(root:Control, data:Dictionary) -> void:
 	root.visible = data.get("root_visible", false)
 	root.rotation_degrees = data.get("rotation_degrees", 0)
 	root.find_child("BodyLabel").text = data.get("body_text", "")
 	root.find_child("BodyLabel").visible_characters = data.get("visible_characters", -1)
 
+
 func deserialize(data:Dictionary):
-	
 	%Camera2D.deserialize(data.get("camera", {}))
 	
 	var cg_name : String = data.get("cg", "")
@@ -492,7 +496,7 @@ func deserialize(data:Dictionary):
 			push_warning("cg_position isn't top or bottom")
 			hide_cg()
 	
-	find_child("StartCover").visible = data.get("start_cover_visible", false)
+	%StartCover.visible = data.get("start_cover_visible", false)
 	
 	target_lod = data.get("fade_out_lod", 0.0)
 	target_mix = data.get("fade_out_mix_percentage", 0.0)
@@ -505,8 +509,6 @@ func deserialize(data:Dictionary):
 	for actor in target_label_id_by_actor.keys():
 		set_target_labels(actor, target_label_id_by_actor.get(actor), false)
 	
-	#window_visibilities_by_subaddress = data.get("window_visibilities_by_subaddress", {})
-	#targets_by_subaddress = data.get("targets_by_subaddress", get_ready_targets_by_subaddress())
 	are_words_being_spoken = data.get("are_words_being_spoken", are_words_being_spoken)
 	actor_by_portrait_index = data.get("actor_by_portrait_index", actor_by_portrait_index)
 	for index in actor_by_portrait_index.keys():
@@ -536,9 +538,6 @@ func deserialize(data:Dictionary):
 	set_shock_overlay(data.get("shock_enabled", false), 0)
 	show_ui()
 
-var actor_by_portrait_index := {}
-var emit_insutrction_complete_on_cg_hide :bool
-
 
 func _on_history_button_pressed() -> void:
 	Game.set_screen(CONST.SCREEN_HISTORY)
@@ -552,8 +551,9 @@ func set_fade_out(lod:float, mix:float):
 	target_lod = lod
 	target_mix = mix
 
+
 func get_chatlog_window(id:int) -> ChatLogWindow:
-	var vnui : Control = find_child("VNUI")
+	var vnui : Control = %VNUI
 	var window : ChatLogWindow = vnui.find_child("ChatLogWindow%s"%id)
 	return window
 
@@ -623,7 +623,7 @@ func set_target_labels(actor:String, target_id:int, force_show:=true, as_voice_m
 		%LineReader.body_label_suffix = ""
 		%LineReader.keep_past_lines = false
 	else:
-		var vnui : Control = find_child("VNUI")
+		var vnui : Control = %VNUI
 		var window : ChatLogWindow = vnui.find_child("ChatLogWindow%s"%target_id)
 		%LineReader.set_body_label(window.get_body_label(), false)
 		%LineReader.set_name_controls(window.get_name_label(), window.get_name_container())
@@ -659,12 +659,13 @@ func set_target_labels(actor:String, target_id:int, force_show:=true, as_voice_m
 
 	last_body_label_target = target_id
 
-var block_about_new_actor_handling := false
+
 func on_dialog_line_args_passed(
 	actor: String,
 	dialog_line_args: Dictionary):
 		block_about_new_actor_handling = true
 		set_target_labels(actor, int(dialog_line_args.get("target", target_label_id_by_actor.get(actor))), true, dialog_line_args.has("is_voice"))
+
 
 func hide_all_windows(reset_to_default:=true):
 	for window : CustomWindow in windows:
@@ -674,9 +675,11 @@ func hide_all_windows(reset_to_default:=true):
 	if reset_to_default:
 		set_all_target_labels(0, false)
 
+
 func set_all_target_labels(target_id:int, force_show := true):
 	for actor in target_label_id_by_actor.keys():
 		set_target_labels(actor, target_id, force_show)
+
 
 func set_background(new_bg_key:String, fade_time:=0.0):
 	if new_bg_key == "none" or new_bg_key == "null" or new_bg_key.is_empty():
@@ -724,7 +727,8 @@ func set_background(new_bg_key:String, fade_time:=0.0):
 		fade_tween.finished.connect(old_node.queue_free)
 	
 	background = new_bg_key
-		
+
+
 func hide_window(id:int):
 	for window : CustomWindow in windows:
 		if window.id == id:
@@ -748,7 +752,6 @@ func clear_text_bodies():
 			window.get_body_label().text = ""
 
 
-var control_tween
 func _on_line_reader_start_accepting_advance() -> void:
 	if control_tween:
 		control_tween.kill()
@@ -789,8 +792,6 @@ func is_window_overlapping(window_to_check:CustomWindow):
 	return false
 
 
-var shock_tween
-var shock_enabled : bool
 func set_shock_overlay(enabled:bool, fade_time:float):
 	shock_enabled = enabled
 	if shock_tween:
@@ -817,8 +818,8 @@ func set_shock_overlay(enabled:bool, fade_time:float):
 	shock_tween.tween_method(set_shock_param.bind("saturation_mult"), current_saturation_mult, target_saturation_mult, fade_time)
 	
 	shock_tween.tween_method(set_shock_param.bind("brightness_add"), current_brightness_add, target_brightness_add, fade_time)
-	#shock_tween.set_parallel()
 	shock_tween.tween_method(set_shock_param.bind("contrast_mult"), current_contrast_mult, target_contrast_mult, fade_time)
+
 
 func set_shock_param(value:float, param:String):
 	%ShockDesaturationLayer.get_child(0).get_material().set_shader_parameter(param, value)
@@ -834,12 +835,11 @@ func _on_line_reader_start_show_cg(cg_name: String, fade_in: float, on_top: bool
 		emit_insutrction_complete_on_cg_hide = true
 		set_cg_top(cg_name, fade_in)
 	else:
-		#var t = get_tree().create_timer(fade_in)
-		#t.timeout.connect(Parser.function_acceded)
 		set_cg_bottom(cg_name, fade_in)
 
 
-# function called by splash text and black fade etc. clean up the ui back to its default state
+# function called by splash text and black fade etc.
+# clean up the ui back to its default state
 func hidden_ui_reset():
 	set_fade_out(0, 0)
 	hide_cg()

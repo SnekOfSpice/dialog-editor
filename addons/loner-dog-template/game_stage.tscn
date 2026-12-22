@@ -224,6 +224,7 @@ mouse_filter = 2
 [node name="VNUICanvasLayer" type="CanvasLayer" parent="LineReader/SubViewportContainer/SubViewport/Camera2D" unique_id=1124209125]
 
 [node name="VNUIRoot" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer" unique_id=495993326]
+unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -255,6 +256,7 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="VNUI" type="Control" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=1174971078]
+unique_name_in_owner = true
 auto_translate_mode = 1
 layout_mode = 1
 anchors_preset = 15
@@ -698,6 +700,7 @@ layout_mode = 1
 anchors_preset = 15
 
 [node name="StartCover" type="ColorRect" parent="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot" unique_id=512787440]
+unique_name_in_owner = true
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -798,3 +801,5 @@ mouse_filter = 2
 [connection signal="start_black_fade" from="LineReader" to="LineReader/SubViewportContainer/SubViewport/Camera2D/BlackLayer/BlackFade" method="_on_line_reader_start_black_fade"]
 [connection signal="start_show_cg" from="LineReader" to="." method="_on_line_reader_start_show_cg"]
 [connection signal="pressed" from="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/AndroidHackButton" to="." method="_on_android_hack_button_pressed"]
+[connection signal="pressed" from="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/ControlsContainer/HistoryButton" to="." method="_on_history_button_pressed"]
+[connection signal="pressed" from="LineReader/SubViewportContainer/SubViewport/Camera2D/VNUICanvasLayer/VNUIRoot/VNUI/ControlsContainer/MenuButton" to="." method="_on_menu_button_pressed"]
